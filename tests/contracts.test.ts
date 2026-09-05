@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { safeReturnTo } from "../src/server/auth";
-import { CREDIT_COSTS } from "../src/server/audio-provider";
+import { CREDIT_COSTS, downloadAudioResult } from "../src/server/audio-provider";
 import { planForProductId, productIdForPlan } from "../src/server/billing";
 import { verifyCreemWebhook } from "../src/server/creem";
 import type { AppEnv } from "../src/server/env";
-import { generateLyrics } from "../src/server/lyrics-provider";
+import { generateLyrics, parseLyricsStructure } from "../src/server/lyrics-provider";
 import { assessSafety } from "../src/server/safety";
 import { signSession, verifySession } from "../src/server/session";
 
@@ -63,4 +63,70 @@ test("fixture lyrics are local-only and production remains provider-blocked", as
   assert.equal(result.provider, "fixture");
   await assert.rejects(() => generateLyrics({ ...local, NODE_ENV: "production" }, input), /LYRICS_PROVIDER_NOT_SELECTED/);
   await assert.rejects(() => generateLyrics({ ...local, LYRICS_PROVIDER_MODE: "disabled" }, input), /LYRICS_PROVIDER_NOT_SELECTED/);
+});
+
+test("provider lyrics tags become a stable verse and hook structure", () => {
+  assert.deepEqual(parseLyricsStructure("[Verse 1]\nFirst bars\n\n[Chorus]\nMain refrain\n\n[Outro]\nLast line"), {
+    sections: [
+      { type: "verse", text: "First bars" },
+      { type: "hook", text: "Main refrain" },
+      { type: "verse", text: "Last line" },
+    ],
+  });
+});
+
+test("fal lyrics use the configured low-cost model and retain reported cost", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls: Array<{ url: string; body: string }> = [];
+  try {
+    globalThis.fetch = async (input, init) => {
+      calls.push({ url: String(input), body: String(init?.body ?? "") });
+      return new Response(JSON.stringify({
+        output: "[Verse 1]\nWe missed the last train but laughed through the rain\n\n[Hook]\nSame crew, same night, turn the memory bright",
+        partial: false,
+        usage: { cost: 0.00125 },
+      }), { headers: { "content-type": "application/json", "x-fal-request-id": "lyrics-request" } });
+    };
+    const result = await generateLyrics({
+      LYRICS_PROVIDER_MODE: "fal", FAL_KEY: "fake", FAL_LYRICS_MODEL: "qwen/qwen3-30b-a3b-instruct-2507",
+    } as AppEnv, {
+      mode: "rap", brief: "Our group missed the train and laughed in the rain all night.", tone: "playful", clean: true, structure: "short",
+    });
+    assert.equal(result.provider, "fal");
+    assert.equal(result.model, "qwen/qwen3-30b-a3b-instruct-2507");
+    assert.equal(result.costMicrousd, 1250);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].url, "https://fal.run/openrouter/router");
+    assert.equal(JSON.parse(calls[0].body).model, "qwen/qwen3-30b-a3b-instruct-2507");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("fal audio ingestion only accepts bounded MP3 data from fal media", async () => {
+  const originalFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = async () => new Response(new Uint8Array([0x49, 0x44, 0x33, 0x04, 0x00, 0x00]), {
+      headers: { "content-type": "audio/mpeg", "content-length": "6" },
+    });
+    const env = { FAL_KEY: "fake", MAX_PROVIDER_AUDIO_BYTES: "1024" } as AppEnv;
+    const downloaded = await downloadAudioResult(env, {
+      url: "https://v3b.fal.media/files/test.mp3",
+      contentType: "audio/mpeg",
+      fileSize: 6,
+      durationMs: null,
+      providerCostMicrousd: 150_000,
+    });
+    assert.equal(downloaded.bytes.byteLength, 6);
+    assert.equal(downloaded.mimeType, "audio/mpeg");
+    await assert.rejects(() => downloadAudioResult(env, {
+      url: "https://example.com/untrusted.mp3",
+      contentType: "audio/mpeg",
+      fileSize: 6,
+      durationMs: null,
+      providerCostMicrousd: 150_000,
+    }), /FAL_AUDIO_URL_UNTRUSTED/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });

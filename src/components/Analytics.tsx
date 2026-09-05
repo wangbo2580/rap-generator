@@ -1,6 +1,7 @@
 "use client";
 
 import Script from "next/script";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 type Consent = "accepted" | "rejected" | null;
@@ -13,6 +14,7 @@ function readConsent(): Consent {
 }
 
 export function AnalyticsAndConsent() {
+  const pathname = usePathname();
   const [consent, setConsent] = useState<Consent>(null);
   const [open, setOpen] = useState(false);
   const gaId = process.env.NEXT_PUBLIC_GA4_ID;
@@ -21,19 +23,22 @@ export function AnalyticsAndConsent() {
   const ahrefsId = process.env.NEXT_PUBLIC_AHREFS_ANALYTICS_ID;
 
   useEffect(() => {
+    if (pathname.startsWith("/admin/feedback")) return;
     const saved = readConsent();
     setConsent(saved);
     setOpen(saved === null);
     const reopen = () => setOpen(true);
     window.addEventListener("rap-generator:cookie-settings", reopen);
     return () => window.removeEventListener("rap-generator:cookie-settings", reopen);
-  }, []);
+  }, [pathname]);
 
   const choose = (value: Exclude<Consent, null>) => {
     window.localStorage.setItem(CONSENT_KEY, value);
     setConsent(value);
     setOpen(false);
   };
+
+  if (pathname.startsWith("/admin/feedback")) return null;
 
   return (
     <>

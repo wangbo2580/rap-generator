@@ -5,8 +5,8 @@ export function json(data: unknown, status = 200, headers?: HeadersInit): Respon
   });
 }
 
-export function errorJson(code: string, message: string, status: number): Response {
-  return json({ error: { code, message } }, status);
+export function errorJson(code: string, message: string, status: number, headers?: HeadersInit): Response {
+  return json({ error: { code, message } }, status, headers);
 }
 
 export async function readJson<T>(request: Request, maxBytes = 64_000): Promise<T | null> {

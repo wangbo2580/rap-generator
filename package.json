@@ -6,13 +6,16 @@
     "dev": "next dev",
     "build": "next build",
     "build:worker": "opennextjs-cloudflare build",
+    "deploy": "opennextjs-cloudflare deploy",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "db:migrate:local": "wrangler d1 migrations apply rap-generator-db --local",
+    "provider:bakeoff": "node scripts/provider-bakeoff.mjs",
     "check": "npm run typecheck && npm run test && npm run build"
   },
   "dependencies": {
+    "@fal-ai/client": "^1.10.1",
     "@opennextjs/cloudflare": "1.20.2",
     "@phosphor-icons/react": "^2.1.10",
     "next": "16.3.4",

@@ -20,6 +20,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (code === "PROJECT_NOT_FOUND") return errorJson(code, "Project not found.", 404);
     if (code === "DAILY_REWRITE_LIMIT") return errorJson(code, "Today’s free rewrites are already used.", 429);
     if (code === "CONTENT_BLOCKED") return errorJson(code, "This rewrite crosses the safety boundary.", 400);
+    if (code === "LYRICS_OUTPUT_TOO_LARGE") return errorJson(code, "The rewritten lyrics were too long for a complete audio render.", 502);
     if (code === "LYRICS_PROVIDER_NOT_SELECTED" || code === "UNSAFE_PROVIDER_OUTPUT") return errorJson(code, "Rewrite generation is being verified.", 503);
     return errorJson("REWRITE_FAILED", "This section could not be rewritten.", 500);
   }

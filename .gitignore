@@ -14,3 +14,4 @@ npm-debug.log*
 qa/home-desktop.png
 qa/home-desktop-comparison.png
 qa/home-desktop-comparison-final.png
+artifacts/provider-bakeoff/

@@ -1,4 +1,5 @@
 import type { AppEnv } from "./env";
+import { positiveInt } from "./env";
 
 export type CreditSource = "subscription" | "purchase" | "trial" | "manual_adjustment";
 
@@ -135,10 +136,11 @@ export async function releaseReservation(env: AppEnv, generationId: string): Pro
 }
 
 export async function releaseStaleReservations(env: AppEnv): Promise<number> {
+  const ttlMinutes = positiveInt(env.AUDIO_RESERVATION_TTL_MINUTES, 60);
   const rows = await env.DB.prepare(
     `SELECT generation_id FROM credit_reservations
-     WHERE status = 'reserved' AND created_at < datetime('now', '-20 minutes') LIMIT 100`,
-  ).all<{ generation_id: string }>();
+     WHERE status = 'reserved' AND created_at < datetime('now', ?1) LIMIT 100`,
+  ).bind(`-${ttlMinutes} minutes`).all<{ generation_id: string }>();
   let released = 0;
   for (const row of rows.results) {
     if (await releaseReservation(env, row.generation_id)) {

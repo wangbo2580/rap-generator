@@ -1,14 +1,19 @@
 "use client";
 
-import { Check, ClipboardText, LockKey, SpinnerGap } from "@phosphor-icons/react";
-import { FormEvent, useState } from "react";
+import { Check, ClipboardText, LockKey, MagicWand, PencilSimpleLine, SignIn, SpinnerGap } from "@phosphor-icons/react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 
 import { trackEvent } from "@/lib/analytics";
+import { AudioFlow } from "@/components/sections/AudioFlow";
 import { BeatEyebrow } from "@/components/ui/BeatEyebrow";
 
 type Mode = "rap" | "diss" | "roast";
+type Source = "ai" | "own";
 type Result = { projectId: string; versionId: string; lyrics: string; safety: string };
+type User = { id: string; email: string; name: string | null; credits: number };
+type Health = { provider: { lyrics: string; audio: string }; authConfigured: boolean; paymentCheckoutEnabled: boolean };
 
+const STUDIO_STORAGE_KEY = "rap-generator-studio-v1";
 const modeCopy: Record<Mode, { label: string; question: string; placeholder: string }> = {
   rap: { label: "Rap", question: "What should the rap be about?", placeholder: "A late-night rooftop reunion with the same friends after everyone moved to different cities…" },
   diss: { label: "Diss", question: "What happened, and who is the playful diss for?", placeholder: "My friend always says he will carry the team, then disappears as soon as the match starts…" },
@@ -16,13 +21,20 @@ const modeCopy: Record<Mode, { label: string; question: string; placeholder: str
 };
 
 function responseMessage(code: string | undefined): string {
-  if (code === "DAILY_DRAFT_LIMIT") return "Today’s free lyric draft is already used on this device.";
-  if (code === "CONTENT_BLOCKED") return "That request crosses a safety boundary. Remove threats, private information, hate, or non-consensual targeting.";
-  if (code === "LYRICS_PROVIDER_NOT_SELECTED") return "The lyric engine is still being connected. Your brief has not been charged or shared.";
-  return "The draft could not be created. Your input is still here—please try again.";
+  if (code === "DAILY_DRAFT_LIMIT") return "Today’s free AI lyric draft is already used on this device.";
+  if (code === "CONTENT_BLOCKED") return "Remove threats, private information, hate, or non-consensual targeting.";
+  if (code === "LYRICS_PROVIDER_NOT_SELECTED" || code === "LYRICS_PROVIDER_UNAVAILABLE") return "The lyric engine is temporarily unavailable. Your brief is still here.";
+  if (code === "AUTH_REQUIRED") return "Sign in before saving and approving lyrics.";
+  return "That step could not be completed. Your lyrics are still here—please try again.";
+}
+
+async function errorCode(response: Response): Promise<string> {
+  const payload = await response.json().catch(() => null) as { error?: { code?: string } } | null;
+  return payload?.error?.code ?? "REQUEST_FAILED";
 }
 
 export function LyricStudio({ defaultMode = "rap", compact = false }: { defaultMode?: Mode; compact?: boolean }) {
+  const [source, setSource] = useState<Source>("ai");
   const [mode, setMode] = useState<Mode>(defaultMode);
   const [story, setStory] = useState("");
   const [person, setPerson] = useState("");
@@ -30,53 +42,230 @@ export function LyricStudio({ defaultMode = "rap", compact = false }: { defaultM
   const [limits, setLimits] = useState("");
   const [tone, setTone] = useState("playful");
   const [clean, setClean] = useState(true);
+  const [lyricsText, setLyricsText] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [message, setMessage] = useState("");
   const [result, setResult] = useState<Result | null>(null);
+  const [confirmedVersionId, setConfirmedVersionId] = useState<string | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [health, setHealth] = useState<Health | null>(null);
+  const [hydrated, setHydrated] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  const refreshUser = useCallback(async () => {
+    try {
+      const response = await fetch("/api/auth/me", { cache: "no-store" });
+      if (!response.ok) throw new Error("AUTH_STATUS_UNAVAILABLE");
+      const payload = await response.json() as { user: User | null };
+      setUser(payload.user);
+    } catch {
+      setUser(null);
+    } finally {
+      setAuthChecked(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    const stored = sessionStorage.getItem(STUDIO_STORAGE_KEY);
+    if (stored) {
+      try {
+        const value = JSON.parse(stored) as { source?: Source; mode?: Mode; lyricsText?: string; result?: Result | null; confirmedVersionId?: string | null };
+        if (value.source === "ai" || value.source === "own") setSource(value.source);
+        if (value.mode && modeCopy[value.mode]) setMode(value.mode);
+        if (typeof value.lyricsText === "string") setLyricsText(value.lyricsText.slice(0, 3500));
+        if (value.result && typeof value.result.lyrics === "string") {
+          setResult(value.result);
+          setState("ready");
+        }
+        if (typeof value.confirmedVersionId === "string") setConfirmedVersionId(value.confirmedVersionId);
+      } catch {
+        sessionStorage.removeItem(STUDIO_STORAGE_KEY);
+      }
+    }
+    setHydrated(true);
+    void refreshUser();
+    void fetch("/api/health", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error("HEALTH_UNAVAILABLE")))
+      .then((payload) => setHealth(payload as Health))
+      .catch(() => setHealth(null));
+  }, [refreshUser]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    if (!lyricsText && !result) {
+      sessionStorage.removeItem(STUDIO_STORAGE_KEY);
+      return;
+    }
+    sessionStorage.setItem(STUDIO_STORAGE_KEY, JSON.stringify({ source, mode, lyricsText, result, confirmedVersionId }));
+  }, [confirmedVersionId, hydrated, lyricsText, mode, result, source]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (story.trim().length < 20) { setMessage("Add at least one real detail so the bars have something to work with."); setState("error"); return; }
-    setState("loading"); setMessage("");
+    setMessage("");
+    setConfirmedVersionId(null);
+    if (source === "own") {
+      const lyrics = lyricsText.trim();
+      if (lyrics.length < 20 || lyrics.length > 3500) {
+        setMessage("Use between 20 and 3,500 characters so the complete lyrics fit the music model.");
+        setState("error");
+        return;
+      }
+      setResult({ projectId: "", versionId: "", lyrics, safety: "allowed" });
+      setLyricsText(lyrics);
+      setState("ready");
+      window.setTimeout(() => document.querySelector("#lyric-result")?.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
+      return;
+    }
+    if (story.trim().length < 20) {
+      setMessage("Add at least one real detail so the bars have something to work with.");
+      setState("error");
+      return;
+    }
+    setState("loading");
     trackEvent("tool_submit", { mode, page: window.location.pathname });
     const brief = [story, person ? `Who it is for: ${person}` : "", details ? `Details to mention: ${details}` : "", limits ? `Off-limits: ${limits}` : ""].filter(Boolean).join("\n");
     try {
-      const response = await fetch("/api/lyrics/generate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mode, brief, tone, clean, structure: compact ? "short" : "standard" }) });
-      const payload = await response.json() as Result & { error?: { code?: string } };
-      if (!response.ok) throw new Error(payload.error?.code ?? "GENERATION_FAILED");
-      setResult(payload); setState("ready");
+      const response = await fetch("/api/lyrics/generate", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ mode, brief, tone, clean, structure: compact ? "short" : "standard" }),
+      });
+      if (!response.ok) throw new Error(await errorCode(response));
+      const payload = await response.json() as Result;
+      setResult(payload);
+      setLyricsText(payload.lyrics);
+      setState("ready");
       trackEvent("tool_result_view", { mode, page: window.location.pathname });
       window.setTimeout(() => document.querySelector("#lyric-result")?.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
-    } catch (error) { setMessage(responseMessage(error instanceof Error ? error.message : undefined)); setState("error"); }
+    } catch (error) {
+      setMessage(responseMessage(error instanceof Error ? error.message : undefined));
+      setState("error");
+    }
   };
 
   const copy = async () => {
-    if (!result) return;
-    await navigator.clipboard.writeText(result.lyrics);
-    setCopied(true); trackEvent("copy_result_click", { mode, page: window.location.pathname });
+    await navigator.clipboard.writeText(lyricsText);
+    setCopied(true);
+    trackEvent("copy_result_click", { mode, page: window.location.pathname });
     window.setTimeout(() => setCopied(false), 1800);
   };
 
+  const approve = async () => {
+    if (!user || !result) return;
+    const lyrics = lyricsText.trim();
+    if (lyrics.length < 20 || lyrics.length > 3500) {
+      setMessage("Use between 20 and 3,500 characters before approving audio.");
+      setState("error");
+      return;
+    }
+    setState("loading");
+    setMessage("");
+    try {
+      let saved: Result;
+      if (!result.projectId || !result.versionId) {
+        const response = await fetch("/api/lyrics/manual", {
+          method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mode, lyrics }),
+        });
+        if (!response.ok) throw new Error(await errorCode(response));
+        saved = await response.json() as Result;
+      } else if (lyrics !== result.lyrics) {
+        const response = await fetch(`/api/projects/${encodeURIComponent(result.projectId)}`, {
+          method: "PATCH", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ parentVersionId: result.versionId, lyrics }),
+        });
+        if (!response.ok) throw new Error(await errorCode(response));
+        saved = { ...result, ...(await response.json() as { versionId: string; lyrics: string }) };
+      } else {
+        saved = result;
+      }
+      const confirm = await fetch(`/api/projects/${encodeURIComponent(saved.projectId)}/confirm`, {
+        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ versionId: saved.versionId }),
+      });
+      if (!confirm.ok) throw new Error(await errorCode(confirm));
+      setResult(saved);
+      setLyricsText(saved.lyrics);
+      setConfirmedVersionId(saved.versionId);
+      setState("ready");
+      setMessage("Lyrics saved and approved. Choose the usage you need before creating audio.");
+      trackEvent("lyrics_confirm", { mode, source });
+      await refreshUser();
+    } catch (error) {
+      setMessage(responseMessage(error instanceof Error ? error.message : undefined));
+      setState("error");
+    }
+  };
+
+  const switchSource = (next: Source) => {
+    if (next === source) return;
+    setSource(next);
+    setResult(null);
+    setLyricsText("");
+    setConfirmedVersionId(null);
+    setState("idle");
+    setMessage("");
+  };
+
+  const editLyrics = (value: string) => {
+    setLyricsText(value);
+    if (confirmedVersionId && value !== result?.lyrics) setConfirmedVersionId(null);
+  };
+
+  const loginHref = `/api/auth/login?returnTo=${encodeURIComponent("/?continue=audio#studio")}`;
+
   return (
     <section className={`studio-section${compact ? " studio-compact" : ""}`} id="studio">
-      <div className="section-heading"><BeatEyebrow from="Start with the truth" to="Shape the bars" centered /><h2>Start with the moment everyone remembers.</h2><p>The better the context, the more the bars sound like your story.</p></div>
+      <div className="section-heading"><BeatEyebrow from="Start with the truth" to="Shape the bars" centered /><h2>Start with the moment everyone remembers.</h2><p>Let AI shape the first draft, or bring your own lyrics. You approve every word before audio.</p></div>
       <div className="studio-shell">
         <form className="story-form" onSubmit={submit}>
-          <div className="mode-switch" role="group" aria-label="Choose a writing mode">{(Object.keys(modeCopy) as Mode[]).map((item) => <button key={item} type="button" className={mode === item ? "active" : ""} aria-pressed={mode === item} onClick={() => setMode(item)}>{modeCopy[item].label}</button>)}</div>
-          <label htmlFor="story">{modeCopy[mode].question}</label>
-          <textarea id="story" value={story} onChange={(event) => setStory(event.target.value)} placeholder={modeCopy[mode].placeholder} maxLength={6000} required />
-          <div className="field-grid">
-            <div><label htmlFor="person">Who is it for?</label><input id="person" value={person} onChange={(event) => setPerson(event.target.value)} placeholder="Name or nickname, with permission" /></div>
-            <div><label htmlFor="details">Details or inside jokes</label><input id="details" value={details} onChange={(event) => setDetails(event.target.value)} placeholder="The little things your people know" /></div>
-            <div><label htmlFor="limits">What is off-limits?</label><input id="limits" value={limits} onChange={(event) => setLimits(event.target.value)} placeholder="Sensitive topics to avoid" /></div>
-            <div><label htmlFor="tone">Tone</label><select id="tone" value={tone} onChange={(event) => setTone(event.target.value)}><option value="playful">Playful</option><option value="confident">Confident</option><option value="emotional">Emotional</option><option value="competitive">Competitive</option></select></div>
+          <div className="source-switch" role="group" aria-label="Choose how to start">
+            <button type="button" className={source === "ai" ? "active" : ""} aria-pressed={source === "ai"} onClick={() => switchSource("ai")}><MagicWand size={18} />AI writes a draft</button>
+            <button type="button" className={source === "own" ? "active" : ""} aria-pressed={source === "own"} onClick={() => switchSource("own")}><PencilSimpleLine size={18} />I have lyrics</button>
           </div>
-          <label className="clean-toggle"><input type="checkbox" checked={clean} onChange={(event) => setClean(event.target.checked)} /><span><strong>Keep it clean</strong><small>Turn off only if everyone involved is comfortable with explicit language.</small></span></label>
-          <div className="form-footer"><p><LockKey size={17} weight="fill" aria-hidden="true" />Your draft is private by default.</p><button className="button button-primary" type="submit" disabled={state === "loading"}>{state === "loading" ? <><SpinnerGap className="spin" size={20} />Writing bars…</> : `Write My ${modeCopy[mode].label} — Free`}</button></div>
+          <div className="mode-switch" role="group" aria-label="Choose a writing mode">{(Object.keys(modeCopy) as Mode[]).map((item) => <button key={item} type="button" className={mode === item ? "active" : ""} aria-pressed={mode === item} onClick={() => setMode(item)}>{modeCopy[item].label}</button>)}</div>
+
+          {source === "ai" ? <>
+            <label htmlFor="story">{modeCopy[mode].question}</label>
+            <textarea id="story" value={story} onChange={(event) => setStory(event.target.value)} placeholder={modeCopy[mode].placeholder} maxLength={6000} required />
+            <div className="field-grid">
+              <div><label htmlFor="person">Who is it for?</label><input id="person" value={person} onChange={(event) => setPerson(event.target.value)} placeholder="Name or nickname, with permission" /></div>
+              <div><label htmlFor="details">Details or inside jokes</label><input id="details" value={details} onChange={(event) => setDetails(event.target.value)} placeholder="The little things your people know" /></div>
+              <div><label htmlFor="limits">What is off-limits?</label><input id="limits" value={limits} onChange={(event) => setLimits(event.target.value)} placeholder="Sensitive topics to avoid" /></div>
+              <div><label htmlFor="tone">Tone</label><select id="tone" value={tone} onChange={(event) => setTone(event.target.value)}><option value="playful">Playful</option><option value="confident">Confident</option><option value="emotional">Emotional</option><option value="competitive">Competitive</option></select></div>
+            </div>
+            <label className="clean-toggle"><input type="checkbox" checked={clean} onChange={(event) => setClean(event.target.checked)} /><span><strong>Keep it clean</strong><small>Turn off only if everyone involved is comfortable with explicit language.</small></span></label>
+          </> : <>
+            <label htmlFor="own-lyrics">Paste or write your complete lyrics</label>
+            <textarea id="own-lyrics" className="manual-lyrics" value={lyricsText} onChange={(event) => setLyricsText(event.target.value)} placeholder={'[Verse 1]\nWrite your bars here…\n\n[Hook]\nAdd the line people remember…'} maxLength={3500} required />
+            <div className="manual-meta"><span>Section tags help the arrangement: [Verse], [Hook], [Bridge], [Outro]</span><b>{lyricsText.length.toLocaleString()} / 3,500</b></div>
+            <label htmlFor="manual-tone">Sound direction</label><select id="manual-tone" value={tone} onChange={(event) => setTone(event.target.value)}><option value="playful">Playful</option><option value="confident">Confident</option><option value="emotional">Emotional</option><option value="competitive">Competitive</option></select>
+          </>}
+
+          <div className="form-footer"><p><LockKey size={17} weight="fill" aria-hidden="true" />Your draft is private by default.</p><button className="button button-primary" type="submit" disabled={state === "loading"}>{state === "loading" ? <><SpinnerGap className="spin" size={20} />Working…</> : source === "ai" ? `Write My ${modeCopy[mode].label} — Free` : "Review My Lyrics"}</button></div>
           <p className={`form-status ${state === "error" ? "error" : ""}`} role="status" aria-live="polite">{message}</p>
         </form>
-        {result ? <article className="lyric-result" id="lyric-result"><div className="result-top"><div><span className="result-kicker">AI-assisted draft</span><h3>Your first bars are ready.</h3></div><button type="button" className="icon-button" onClick={copy}>{copied ? <Check size={21} weight="bold" /> : <ClipboardText size={21} />}<span>{copied ? "Copied" : "Copy"}</span></button></div><textarea aria-label="Editable generated lyrics" value={result.lyrics} onChange={(event) => setResult({ ...result, lyrics: event.target.value })} /><div className="result-next"><div><strong>Keep the good lines. Edit the rest.</strong><p>Audio stays locked until you sign in, approve the lyrics, and see the exact credit and rights option.</p></div><span className="locked-audio"><LockKey size={18} weight="fill" />Audio not enabled yet</span></div></article> : null}
+
+        {result ? <article className="lyric-result" id="lyric-result">
+          <div className="result-top"><div><span className="result-kicker">{source === "ai" ? "AI-assisted draft" : "Your lyrics"}</span><h3>Keep the lines that sound like you.</h3></div><button type="button" className="icon-button" onClick={copy}>{copied ? <Check size={21} weight="bold" /> : <ClipboardText size={21} />}<span>{copied ? "Copied" : "Copy"}</span></button></div>
+          <textarea aria-label="Editable lyrics" value={lyricsText} onChange={(event) => editLyrics(event.target.value)} maxLength={3500} />
+          <div className="lyric-count"><span>Edits are saved as a new version when you approve.</span><b>{lyricsText.length.toLocaleString()} / 3,500</b></div>
+
+          {!confirmedVersionId ? <div className="result-next"><div><strong>Approve the words before the music.</strong><p>Your guest draft stays in this tab through sign-in. The server claims it only from the signed guest cookie.</p></div>
+            {!authChecked ? <span className="locked-audio"><SpinnerGap className="spin" size={18} />Checking account…</span>
+              : user ? <button className="button button-light" type="button" onClick={approve} disabled={state === "loading"}>{state === "loading" ? "Saving…" : "Save & approve lyrics"}</button>
+                : health?.authConfigured ? <a className="button button-light" href={loginHref}><SignIn size={18} />Sign in to continue</a>
+                  : <span className="locked-audio"><LockKey size={18} weight="fill" />Sign-in configuration pending</span>}
+          </div> : null}
+
+          {confirmedVersionId && user && result.projectId ? <AudioFlow
+            projectId={result.projectId}
+            versionId={confirmedVersionId}
+            style={`${tone} original rap; clear vocal; use the confirmed lyrics exactly`}
+            balance={user.credits}
+            audioMode={health?.provider.audio ?? "disabled"}
+            onBalanceRefresh={refreshUser}
+          /> : null}
+        </article> : null}
       </div>
     </section>
   );

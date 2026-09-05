@@ -1,0 +1,37 @@
+[
+  {
+    "id": "fast-flow",
+    "name": "Fast-flow trap with short lines",
+    "targetSeconds": 45,
+    "style": "Clean modern trap rap, 148 BPM, sparse dark piano, tight 808 bass, crisp hi-hats, confident male rap vocal, fast articulate delivery, short intro, no sung chorus, finish cleanly without repeating verses",
+    "lyrics": "[Verse]\nQuick step, clean slate\nBeat drops, no wait\nWords snap, gears shift\nSmall room, big lift\nEyes up, plans drawn\nWork late, break dawn\nNo bluff, all proof\nOne mic, one truth\n\n[Hook]\nBuild it line by line\nMake the rhythm mine\nBuild it line by line\nRight on time"
+  },
+  {
+    "id": "fixed-details",
+    "name": "Roommate rap with three fixed details",
+    "targetSeconds": 50,
+    "style": "Playful clean boom-bap rap, 94 BPM, warm vinyl drums, bouncy bass, witty conversational male rap vocal, clear diction, short intro, one verse and one hook, no extra lyrics",
+    "lyrics": "[Verse]\nBlue mug parked by the kitchen sink\nTuesday pizza gone before I blink\nAlarm at six but you snooze till nine\nStill you call that chaos a grand design\nI label my snacks, you call it a map\nThen borrow my charger and vanish mid-rap\nNo hard feelings, this joke stays light\nJust wash that blue mug before Friday night\n\n[Hook]\nBlue mug, Tuesday slice, alarm at six\nThree little clues in the roommate mix\nBlue mug, Tuesday slice, alarm at six\nClean up the kitchen, then we call it fixed"
+  },
+  {
+    "id": "boom-bap",
+    "name": "Small-business boom-bap",
+    "targetSeconds": 60,
+    "style": "Clean 1990s-inspired boom-bap rap, 92 BPM, dusty drums, upright bass, restrained brass stabs, focused male rap vocal, multisyllabic rhyme feel, verse-hook structure",
+    "lyrics": "[Verse]\nStarted with a notebook, budget in the margin\nBuilt a little service while the bigger shops were charging\nMorning into midnight, testing every promise\nTurning plain feedback into something people wanted\nInvoices and roadmaps, patience in the process\nEvery tiny win became a signal we could progress\nNo borrowed spotlight, no imaginary crown\nJust a useful product and a name around the town\n\n[Hook]\nBrick by brick, let the small thing grow\nListen to the people, let the real work show\nBrick by brick, keep the numbers true\nBuild a little better every day you move"
+  },
+  {
+    "id": "birthday-roast",
+    "name": "Friendly birthday roast",
+    "targetSeconds": 45,
+    "style": "Playful clean party rap, 105 BPM, bright drums, funky bass, smiling group-energy vocal, comic timing, friendly not cruel, short hook",
+    "lyrics": "[Verse]\nJordan says seven but arrives at eight\nBrings half a cake and a legendary excuse late\nKeys in the freezer, phone under the chair\nStill somehow the loudest best friend anywhere\nTonight we forgive every calendar crime\nYou only get one birthday right on time\n\n[Hook]\nHappy birthday, Jordan, take the floor\nLate to the party, worth waiting for\nHappy birthday, Jordan, hear us say\nWe saved you a slice anyway"
+  },
+  {
+    "id": "short-video",
+    "name": "Short-form product-launch rap",
+    "targetSeconds": 35,
+    "style": "Clean high-energy social-video rap, 120 BPM, punchy drums, modern bass, immediate vocal in the first two seconds, clear call to action, no long intro, end decisively",
+    "lyrics": "[Hook]\nTap in, level up, make the first move\nFresh idea, fast beat, right in the groove\n\n[Verse]\nFrom a blank little page to a plan on screen\nKeep the message sharp and the workflow clean\nHit create, test quick, share what lands\nTurn a rough little thought into something that stands\n\n[Hook]\nTap in, level up, make the first move\nFresh idea, fast beat, right in the groove"
+  }
+]

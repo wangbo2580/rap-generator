@@ -20,7 +20,11 @@ export async function POST(request: Request): Promise<Response> {
     if (code === "DAILY_DRAFT_LIMIT") return errorJson(code, "Today’s free lyric draft is already used.", 429);
     if (code === "CONTENT_BLOCKED") return errorJson(code, "This request crosses the safety boundary.", 400);
     if (code === "UNSAFE_PROVIDER_OUTPUT") return errorJson(code, "The generated result did not pass the output safety check.", 503);
+    if (code === "LYRICS_OUTPUT_TOO_LARGE") return errorJson(code, "The generated lyrics were too long for a complete audio render. Try a shorter draft.", 502);
     if (code === "LYRICS_PROVIDER_NOT_SELECTED") return errorJson(code, "Lyrics generation is being connected.", 503);
+    if (["FAL_KEY_MISSING", "LYRICS_PROVIDER_FAILED", "LYRICS_PROVIDER_INVALID_OUTPUT"].includes(code)) {
+      return errorJson("LYRICS_PROVIDER_UNAVAILABLE", "Lyrics generation is temporarily unavailable.", 502);
+    }
     console.error("lyrics generation failed", { code });
     return errorJson("LYRICS_GENERATION_FAILED", "Lyrics could not be generated.", 500);
   }

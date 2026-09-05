@@ -1,7 +1,9 @@
 import type { AppEnv } from "./env";
 import { releaseStaleReservations, revokeActiveGrants } from "./credits";
+import { refreshPendingAudioGenerations } from "./generation";
 
 export async function runRetention(env: AppEnv): Promise<Record<string, number>> {
+  const audioJobsPolled = await refreshPendingAudioGenerations(env, 10);
   const staleReservations = await releaseStaleReservations(env);
   const anonymous = await env.DB.prepare(
     `DELETE FROM lyrics_projects
@@ -9,6 +11,12 @@ export async function runRetention(env: AppEnv): Promise<Record<string, number>>
   ).run();
   const limits = await env.DB.prepare(
     `DELETE FROM daily_usage_limits WHERE usage_date < date('now', '-90 days')`,
+  ).run();
+  const feedbackLimits = await env.DB.prepare(
+    `DELETE FROM feedback_rate_limits WHERE window_start < datetime('now', '-7 days')`,
+  ).run();
+  const feedback = await env.DB.prepare(
+    `DELETE FROM feedback_submissions WHERE created_at < datetime('now', '-24 months')`,
   ).run();
   const shares = await env.DB.prepare(
     `UPDATE share_links SET revoked_at = CURRENT_TIMESTAMP
@@ -48,6 +56,10 @@ export async function runRetention(env: AppEnv): Promise<Record<string, number>>
          WHERE user_id = ?1`,
       ).bind(user.id),
       env.DB.prepare(
+        `UPDATE feedback_submissions SET user_id = NULL, reply_email = NULL, follow_up_consent = 0,
+         follow_up_state = 'none', updated_at = CURRENT_TIMESTAMP WHERE user_id = ?1`,
+      ).bind(user.id),
+      env.DB.prepare(
         `UPDATE users SET google_sub = 'deleted:' || id, email = 'deleted:' || id || '@invalid.local', name = NULL,
          status = 'deleted', deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = ?1 AND status = 'deletion_pending'`,
       ).bind(user.id),
@@ -55,9 +67,12 @@ export async function runRetention(env: AppEnv): Promise<Record<string, number>>
     anonymized += 1;
   }
   return {
+    audioJobsPolled,
     staleReservations,
     anonymousProjects: anonymous.meta.changes ?? 0,
     oldDailyLimits: limits.meta.changes ?? 0,
+    oldFeedbackLimits: feedbackLimits.meta.changes ?? 0,
+    oldFeedback: feedback.meta.changes ?? 0,
     expiredShares: shares.meta.changes ?? 0,
     oldModerationEvents: moderation.meta.changes ?? 0,
     providerMetadataCleared: providerMetadata.meta.changes ?? 0,

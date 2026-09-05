@@ -1,6 +1,6 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
-export type ProviderMode = "disabled" | "fixture";
+export type ProviderMode = "disabled" | "fixture" | "fal";
 
 export interface AppEnv {
   DB: D1Database;
@@ -11,6 +11,8 @@ export interface AppEnv {
   GOOGLE_REDIRECT_URI: string;
   SESSION_SECRET: string;
   RATE_LIMIT_SECRET: string;
+  FEEDBACK_ADMIN_EMAILS: string;
+  FEEDBACK_SUBMISSIONS_PER_HOUR: string;
   CREEM_MODE: "test" | "prod";
   CREEM_API_KEY: string;
   CREEM_WEBHOOK_SECRET: string;
@@ -19,6 +21,12 @@ export interface AppEnv {
   PAYMENT_CHECKOUT_ENABLED: string;
   LYRICS_PROVIDER_MODE: ProviderMode;
   AUDIO_PROVIDER_MODE: ProviderMode;
+  FAL_KEY: string;
+  FAL_LYRICS_MODEL: string;
+  FAL_AUDIO_MODEL: string;
+  FAL_AUDIO_COST_MICROUSD: string;
+  MAX_PROVIDER_AUDIO_BYTES: string;
+  AUDIO_RESERVATION_TTL_MINUTES: string;
   PROVIDER_WEBHOOK_SECRET: string;
   MAINTENANCE_SECRET: string;
   FREE_FULL_DRAFTS_PER_DAY: string;

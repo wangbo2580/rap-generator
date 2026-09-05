@@ -1,19 +1,32 @@
 import type { AppEnv } from "./env";
-import { CREDIT_COSTS, submitAudioJob, type UsageTier } from "./audio-provider";
+import {
+  CREDIT_COSTS,
+  downloadAudioResult,
+  getAudioResult,
+  pollAudioJob,
+  submitAudioJob,
+  type UsageTier,
+} from "./audio-provider";
 import { releaseReservation, reserveCredits } from "./credits";
 import { sha256Hex } from "./http";
+import { assessSafety } from "./safety";
 
 export async function createAudioGeneration(
   env: AppEnv,
   input: { userId: string; projectId: string; lyricsVersionId: string; usageTier: UsageTier; style: string | null; idempotencyKey: string },
 ): Promise<{ id: string; status: string; estimatedCredits: number }> {
-  if (env.AUDIO_PROVIDER_MODE === "disabled" || env.NODE_ENV === "production") throw new Error("AUDIO_PROVIDER_NOT_SELECTED");
+  if (env.AUDIO_PROVIDER_MODE === "disabled" || (env.AUDIO_PROVIDER_MODE === "fixture" && env.NODE_ENV === "production")) {
+    throw new Error("AUDIO_PROVIDER_NOT_SELECTED");
+  }
   const version = await env.DB.prepare(
     `SELECT v.lyrics_text, p.status FROM lyrics_versions v
      JOIN lyrics_projects p ON p.id = v.project_id
-     WHERE v.id = ?1 AND p.id = ?2 AND p.user_id = ?3`,
+     WHERE v.id = ?1 AND p.id = ?2 AND p.user_id = ?3 AND p.confirmed_version_id = v.id`,
   ).bind(input.lyricsVersionId, input.projectId, input.userId).first<{ lyrics_text: string; status: string }>();
   if (!version || version.status !== "confirmed") throw new Error("LYRICS_NOT_CONFIRMED");
+  if (version.lyrics_text.length > 3500) throw new Error("AUDIO_LYRICS_TOO_LONG");
+  const styleSafety = assessSafety({ brief: "Create an original rap track.", style: input.style });
+  if (styleSafety.decision === "block") throw new Error("AUDIO_STYLE_BLOCKED");
   const existing = await env.DB.prepare(
     `SELECT id, status, estimated_credits FROM generations WHERE idempotency_key = ?1 AND user_id = ?2`,
   ).bind(input.idempotencyKey, input.userId).first<{ id: string; status: string; estimated_credits: number }>();
@@ -36,7 +49,7 @@ export async function createAudioGeneration(
   try {
     const submission = await submitAudioJob(env, {
       lyrics: version.lyrics_text,
-      style: input.style,
+      style: styleSafety.sanitizedStyle,
       usageTier: input.usageTier,
       idempotencyKey: input.idempotencyKey,
     });
@@ -64,7 +77,7 @@ export async function createAudioGeneration(
 
 export async function completeAudioGeneration(
   env: AppEnv,
-  input: { generationId: string; bytes: ArrayBuffer; mimeType: string; durationMs: number; providerCostMicrousd: number; licenseTier: string },
+  input: { generationId: string; bytes: ArrayBuffer; mimeType: string; durationMs: number | null; providerCostMicrousd: number; licenseTier: string },
 ): Promise<void> {
   const generation = await env.DB.prepare(
     `SELECT id, user_id, status FROM generations WHERE id = ?1`,
@@ -109,4 +122,104 @@ export async function failAudioGeneration(env: AppEnv, generationId: string, err
     `UPDATE generations SET status = ?2, error_code = ?3, updated_at = CURRENT_TIMESTAMP,
      completed_at = CURRENT_TIMESTAMP WHERE id = ?1 AND status IN ('reserved', 'submitted', 'processing')`,
   ).bind(generationId, released ? "refunded" : "failed", errorCode).run();
+}
+
+type PendingAudioRow = {
+  generation_id: string;
+  status: string;
+  usage_tier: UsageTier;
+  model: string;
+  external_job_id: string;
+};
+
+const TERMINAL_OUTPUT_ERRORS = new Set([
+  "FAL_AUDIO_INVALID_OUTPUT",
+  "FAL_AUDIO_URL_UNTRUSTED",
+  "FAL_AUDIO_TOO_LARGE",
+  "FAL_AUDIO_TYPE_INVALID",
+]);
+
+function errorCode(error: unknown): string {
+  return error instanceof Error ? error.message.slice(0, 120) : "PROVIDER_POLL_FAILED";
+}
+
+export async function refreshAudioGeneration(env: AppEnv, generationId: string): Promise<void> {
+  if (env.AUDIO_PROVIDER_MODE !== "fal") return;
+  const row = await env.DB.prepare(
+    `SELECT g.id AS generation_id, g.status, g.usage_tier, g.model, p.external_job_id
+     FROM generations g JOIN provider_jobs p ON p.generation_id = g.id
+     WHERE g.id = ?1 AND g.status IN ('submitted', 'processing') AND p.provider = 'fal'`,
+  ).bind(generationId).first<PendingAudioRow>();
+  if (!row) return;
+
+  // Claim this poll so concurrent browser requests do not fan out to fal.
+  const claim = await env.DB.prepare(
+    `UPDATE provider_jobs SET last_poll_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+     WHERE generation_id = ?1 AND (last_poll_at IS NULL OR last_poll_at < datetime('now', '-3 seconds'))`,
+  ).bind(generationId).run();
+  if (claim.meta.changes !== 1) return;
+
+  try {
+    const poll = await pollAudioJob(env, row.model, row.external_job_id);
+    await env.DB.prepare(
+      `UPDATE provider_jobs SET provider_status = ?2, raw_metadata_json = ?3, updated_at = CURRENT_TIMESTAMP
+       WHERE generation_id = ?1`,
+    ).bind(generationId, poll.providerStatus, JSON.stringify(poll.metadata)).run();
+    if (poll.state === "queued") return;
+    if (poll.state === "processing") {
+      await env.DB.prepare(
+        `UPDATE generations SET status = 'processing', updated_at = CURRENT_TIMESTAMP
+         WHERE id = ?1 AND status = 'submitted'`,
+      ).bind(generationId).run();
+      return;
+    }
+
+    const output = await getAudioResult(env, row.model, row.external_job_id);
+    const downloaded = await downloadAudioResult(env, output);
+    await completeAudioGeneration(env, {
+      generationId,
+      bytes: downloaded.bytes,
+      mimeType: downloaded.mimeType,
+      durationMs: output.durationMs,
+      providerCostMicrousd: output.providerCostMicrousd,
+      licenseTier: row.usage_tier,
+    });
+    await env.DB.prepare(
+      `UPDATE provider_jobs SET provider_status = 'COMPLETED_INGESTED', raw_metadata_json = ?2,
+       updated_at = CURRENT_TIMESTAMP WHERE generation_id = ?1`,
+    ).bind(generationId, JSON.stringify({ requestId: row.external_job_id, status: "COMPLETED_INGESTED" })).run();
+  } catch (error) {
+    const code = errorCode(error);
+    if (TERMINAL_OUTPUT_ERRORS.has(code)) {
+      await failAudioGeneration(env, generationId, code);
+      await env.DB.prepare(
+        `UPDATE provider_jobs SET provider_status = 'FAILED_OUTPUT', raw_metadata_json = ?2,
+         updated_at = CURRENT_TIMESTAMP WHERE generation_id = ?1`,
+      ).bind(generationId, JSON.stringify({ code })).run();
+      return;
+    }
+    // Transport/auth/result-fetch errors may be temporary while the provider job
+    // is still alive. Keep the reservation and let a later poll or stale-job
+    // maintenance resolve it; do not grant free provider work on a transient error.
+    await env.DB.batch([
+      env.DB.prepare(
+        `UPDATE generations SET retry_count = retry_count + 1, updated_at = CURRENT_TIMESTAMP
+         WHERE id = ?1 AND status IN ('submitted', 'processing')`,
+      ).bind(generationId),
+      env.DB.prepare(
+        `UPDATE provider_jobs SET provider_status = 'POLL_RETRY', raw_metadata_json = ?2,
+         updated_at = CURRENT_TIMESTAMP WHERE generation_id = ?1`,
+      ).bind(generationId, JSON.stringify({ code })),
+    ]);
+  }
+}
+
+export async function refreshPendingAudioGenerations(env: AppEnv, limit = 10): Promise<number> {
+  if (env.AUDIO_PROVIDER_MODE !== "fal") return 0;
+  const rows = await env.DB.prepare(
+    `SELECT id FROM generations WHERE status IN ('submitted', 'processing')
+     ORDER BY updated_at ASC LIMIT ?1`,
+  ).bind(Math.max(1, Math.min(limit, 50))).all<{ id: string }>();
+  for (const row of rows.results) await refreshAudioGeneration(env, row.id);
+  return rows.results.length;
 }

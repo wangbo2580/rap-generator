@@ -2,7 +2,7 @@ import { currentUser } from "./auth";
 import type { AppEnv } from "./env";
 import { positiveInt } from "./env";
 import { guestIdentity } from "./identity";
-import { generateLyrics, type LyricsMode } from "./lyrics-provider";
+import { generateLyrics, parseLyricsStructure, type LyricsMode } from "./lyrics-provider";
 import { claimDailyQuota } from "./quota";
 import { assessSafety } from "./safety";
 import { sha256Hex } from "./http";
@@ -14,6 +14,86 @@ export type LyricsInput = {
   clean?: boolean;
   structure?: "short" | "standard";
 };
+
+export type ManualLyricsInput = {
+  mode?: LyricsMode;
+  lyrics?: string;
+};
+
+function validateManualLyrics(env: AppEnv, input: ManualLyricsInput): { mode: LyricsMode; lyrics: string } {
+  const mode = input.mode;
+  const lyrics = input.lyrics?.trim() ?? "";
+  const maxLyrics = Math.min(positiveInt(env.MAX_LYRICS_CHARS, 3500), 3500);
+  if (!mode || !["rap", "diss", "roast"].includes(mode) || lyrics.length < 20 || lyrics.length > maxLyrics) {
+    throw new Error("INVALID_MANUAL_LYRICS");
+  }
+  return { mode, lyrics };
+}
+
+export async function createManualLyricsProject(env: AppEnv, userId: string, input: ManualLyricsInput) {
+  const { mode, lyrics } = validateManualLyrics(env, input);
+  const safety = assessSafety({ brief: lyrics });
+  if (safety.decision === "block") throw new Error("CONTENT_BLOCKED");
+  const projectId = crypto.randomUUID();
+  const versionId = crypto.randomUUID();
+  const structure = parseLyricsStructure(lyrics);
+  await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO lyrics_projects (id, user_id, mode, brief_json, safety_state, status)
+       VALUES (?1, ?2, ?3, '{"origin":"manual"}', ?4, 'lyrics_ready')`,
+    ).bind(projectId, userId, mode, safety.decision === "soft_filter" ? "soft_filtered" : "allowed"),
+    env.DB.prepare(
+      `INSERT INTO lyrics_versions
+       (id, project_id, source, lyrics_text, structure_json, provider, model, prompt_version, input_chars, output_chars)
+       VALUES (?1, ?2, 'user_edit', ?3, ?4, 'user', 'manual', 'manual-v1', ?5, ?5)`,
+    ).bind(versionId, projectId, lyrics, JSON.stringify(structure), lyrics.length),
+    env.DB.prepare(
+      `INSERT INTO moderation_events (id, user_id, project_id, category, decision, rule_version, input_hash, details_json)
+       VALUES (?1, ?2, ?3, ?4, ?5, 'manual-lyrics-safety-v1', ?6, ?7)`,
+    ).bind(crypto.randomUUID(), userId, projectId, safety.categories.join(",") || "none", safety.decision,
+      await sha256Hex(lyrics), JSON.stringify({ stage: "manual" })),
+  ]);
+  return { projectId, versionId, lyrics, structure, safety: safety.decision };
+}
+
+export async function saveLyricsVersion(
+  env: AppEnv,
+  userId: string,
+  input: { projectId: string; parentVersionId: string; lyrics: string },
+) {
+  const lyrics = input.lyrics.trim();
+  const maxLyrics = Math.min(positiveInt(env.MAX_LYRICS_CHARS, 3500), 3500);
+  if (lyrics.length < 20 || lyrics.length > maxLyrics) throw new Error("INVALID_MANUAL_LYRICS");
+  const parent = await env.DB.prepare(
+    `SELECT v.lyrics_text FROM lyrics_versions v JOIN lyrics_projects p ON p.id = v.project_id
+     WHERE p.id = ?1 AND v.id = ?2 AND p.user_id = ?3 AND p.deleted_at IS NULL`,
+  ).bind(input.projectId, input.parentVersionId, userId).first<{ lyrics_text: string }>();
+  if (!parent) throw new Error("PROJECT_NOT_FOUND");
+  if (parent.lyrics_text === lyrics) {
+    return { projectId: input.projectId, versionId: input.parentVersionId, lyrics, structure: parseLyricsStructure(lyrics), unchanged: true };
+  }
+  const safety = assessSafety({ brief: lyrics });
+  if (safety.decision === "block") throw new Error("CONTENT_BLOCKED");
+  const versionId = crypto.randomUUID();
+  const structure = parseLyricsStructure(lyrics);
+  await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO lyrics_versions
+       (id, project_id, parent_version_id, source, lyrics_text, structure_json, provider, model, prompt_version, input_chars, output_chars)
+       VALUES (?1, ?2, ?3, 'user_edit', ?4, ?5, 'user', 'manual-edit', 'user-edit-v1', ?6, ?6)`,
+    ).bind(versionId, input.projectId, input.parentVersionId, lyrics, JSON.stringify(structure), lyrics.length),
+    env.DB.prepare(
+      `UPDATE lyrics_projects SET status = 'lyrics_ready', confirmed_version_id = NULL, updated_at = CURRENT_TIMESTAMP
+       WHERE id = ?1 AND user_id = ?2`,
+    ).bind(input.projectId, userId),
+    env.DB.prepare(
+      `INSERT INTO moderation_events (id, user_id, project_id, category, decision, rule_version, input_hash, details_json)
+       VALUES (?1, ?2, ?3, ?4, ?5, 'user-edit-safety-v1', ?6, ?7)`,
+    ).bind(crypto.randomUUID(), userId, input.projectId, safety.categories.join(",") || "none", safety.decision,
+      await sha256Hex(lyrics), JSON.stringify({ stage: "user_edit", parentVersionId: input.parentVersionId })),
+  ]);
+  return { projectId: input.projectId, versionId, lyrics, structure, unchanged: false };
+}
 
 export async function createLyricsProject(env: AppEnv, request: Request, input: LyricsInput) {
   const mode = input.mode;
@@ -46,7 +126,8 @@ export async function createLyricsProject(env: AppEnv, request: Request, input: 
     clean: input.clean !== false,
     structure: input.structure ?? "standard",
   });
-  if (result.lyrics.length > positiveInt(env.MAX_LYRICS_CHARS, 12000)) throw new Error("LYRICS_OUTPUT_TOO_LARGE");
+  const maxLyrics = Math.min(positiveInt(env.MAX_LYRICS_CHARS, 3500), 3500);
+  if (result.lyrics.length > maxLyrics) throw new Error("LYRICS_OUTPUT_TOO_LARGE");
   const outputSafety = assessSafety({ brief: result.lyrics });
   if (outputSafety.decision === "block") {
     await env.DB.prepare(
@@ -118,6 +199,8 @@ export async function rewriteLyricsSection(
   if (safety.decision === "block") throw new Error("CONTENT_BLOCKED");
   const brief = `Rewrite only the ${input.section} section. Instruction: ${input.instruction}. Existing lyrics: ${row.lyrics_text}`;
   const result = await generateLyrics(env, { mode: row.mode, brief, tone: safety.sanitizedStyle, clean: true, structure: "short" });
+  const maxLyrics = Math.min(positiveInt(env.MAX_LYRICS_CHARS, 3500), 3500);
+  if (result.lyrics.length > maxLyrics) throw new Error("LYRICS_OUTPUT_TOO_LARGE");
   const outputSafety = assessSafety({ brief: result.lyrics });
   if (outputSafety.decision === "block") throw new Error("UNSAFE_PROVIDER_OUTPUT");
   const versionId = crypto.randomUUID();

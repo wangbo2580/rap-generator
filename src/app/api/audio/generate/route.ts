@@ -30,6 +30,8 @@ export async function POST(request: Request): Promise<Response> {
     const code = safeMessage(error);
     if (code === "AUDIO_PROVIDER_NOT_SELECTED") return errorJson(code, "Audio provider verification is still pending.", 503);
     if (code === "LYRICS_NOT_CONFIRMED") return errorJson(code, "Confirm a lyric version before audio.", 409);
+    if (code === "AUDIO_LYRICS_TOO_LONG") return errorJson(code, "Shorten the confirmed lyrics to 3,500 characters before audio.", 422);
+    if (code === "AUDIO_STYLE_BLOCKED") return errorJson(code, "Use an original style description without unsafe instructions.", 400);
     if (code === "INSUFFICIENT_CREDITS") return errorJson(code, "There are not enough active credits.", 402);
     console.error("audio generation failed", { code });
     return errorJson("AUDIO_GENERATION_FAILED", "Audio could not be started.", 502);

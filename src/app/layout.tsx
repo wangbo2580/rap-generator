@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 
 import { AnalyticsAndConsent } from "@/components/Analytics";
+import { FeedbackLauncher } from "@/components/feedback/FeedbackLauncher";
 import "./globals.css";
 
 const fraunces = localFont({ src: "./fonts/fraunces-600.woff2", variable: "--font-fraunces", display: "swap" });
@@ -21,5 +22,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#fbf7ee" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" className={`${fraunces.variable} ${manrope.variable}`}><body>{children}<AnalyticsAndConsent /></body></html>;
+  return <html lang="en" className={`${fraunces.variable} ${manrope.variable}`}><body>{children}<FeedbackLauncher /><AnalyticsAndConsent /></body></html>;
 }
