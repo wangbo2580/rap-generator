@@ -4,6 +4,7 @@ import { Check, ClipboardText, LockKey, MagicWand, PencilSimpleLine, SignIn, Spi
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
 import { trackEvent } from "@/lib/analytics";
+import { composeLyricsBrief, type StudioVariant } from "@/lib/lyrics-brief";
 import { AudioFlow } from "@/components/sections/AudioFlow";
 import { BeatEyebrow } from "@/components/ui/BeatEyebrow";
 
@@ -33,7 +34,7 @@ async function errorCode(response: Response): Promise<string> {
   return payload?.error?.code ?? "REQUEST_FAILED";
 }
 
-export function LyricStudio({ defaultMode = "rap", compact = false, direct = false }: { defaultMode?: Mode; compact?: boolean; direct?: boolean }) {
+export function LyricStudio({ defaultMode = "rap", compact = false, direct = false, variant = "standard" }: { defaultMode?: Mode; compact?: boolean; direct?: boolean; variant?: StudioVariant }) {
   const [source, setSource] = useState<Source>("ai");
   const [mode, setMode] = useState<Mode>(defaultMode);
   const [story, setStory] = useState("");
@@ -42,6 +43,11 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
   const [limits, setLimits] = useState("");
   const [tone, setTone] = useState("playful");
   const [clean, setClean] = useState(true);
+  const [perspective, setPerspective] = useState("first-person");
+  const [delivery, setDelivery] = useState("conversational");
+  const [hookAnchor, setHookAnchor] = useState("");
+  const [songShape, setSongShape] = useState("hook, verse 1, hook, verse 2, hook");
+  const [energyArc, setEnergyArc] = useState("build from reflective to confident");
   const [lyricsText, setLyricsText] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [message, setMessage] = useState("");
@@ -124,7 +130,7 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
     }
     setState("loading");
     trackEvent("tool_submit", { mode, page: window.location.pathname });
-    const brief = [story, person ? `Who it is for: ${person}` : "", details ? `Details to mention: ${details}` : "", limits ? `Off-limits: ${limits}` : ""].filter(Boolean).join("\n");
+    const brief = composeLyricsBrief({ story, person, details, limits, variant, perspective, delivery, hookAnchor, songShape, energyArc });
     try {
       const response = await fetch("/api/lyrics/generate", {
         method: "POST",
@@ -233,6 +239,26 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
               <div><label htmlFor="limits">What is off-limits?</label><input id="limits" value={limits} onChange={(event) => setLimits(event.target.value)} placeholder="Sensitive topics to avoid" /></div>
               <div><label htmlFor="tone">Tone</label><select id="tone" value={tone} onChange={(event) => setTone(event.target.value)}><option value="playful">Playful</option><option value="confident">Confident</option><option value="emotional">Emotional</option><option value="competitive">Competitive</option></select></div>
             </div>
+            {variant === "guided-ai" ? <fieldset className="direction-fields">
+              <legend>Direct the AI draft</legend>
+              <p>These choices change the voice and hook direction; they are not decorative filters.</p>
+              <div className="field-grid">
+                <div><label htmlFor="perspective">Point of view</label><select id="perspective" value={perspective} onChange={(event) => setPerspective(event.target.value)}><option value="first-person">First person — I / we</option><option value="direct-address">Direct address — you</option><option value="storyteller">Storyteller — third person</option></select></div>
+                <div><label htmlFor="delivery">Delivery</label><select id="delivery" value={delivery} onChange={(event) => setDelivery(event.target.value)}><option value="conversational">Conversational</option><option value="punchy">Punchy</option><option value="melodic">Melodic</option><option value="steady">Steady</option></select></div>
+              </div>
+              <label htmlFor="ai-hook-anchor">Hook anchor or must-use phrase</label>
+              <input id="ai-hook-anchor" value={hookAnchor} onChange={(event) => setHookAnchor(event.target.value)} placeholder="A short phrase the hook should revolve around" maxLength={160} />
+            </fieldset> : null}
+            {variant === "song-structure" ? <fieldset className="direction-fields">
+              <legend>Shape the whole song</legend>
+              <p>Choose how the sections repeat so the result reads like one song, not unrelated bars.</p>
+              <div className="field-grid">
+                <div><label htmlFor="song-shape">Song layout</label><select id="song-shape" value={songShape} onChange={(event) => setSongShape(event.target.value)}><option value="hook, verse 1, hook, verse 2, hook">Hook + two verses</option><option value="verse 1, hook, verse 2, hook">Verse-first + two hooks</option><option value="intro, hook, verse, hook, outro">Short song with intro and outro</option></select></div>
+                <div><label htmlFor="energy-arc">Energy arc</label><select id="energy-arc" value={energyArc} onChange={(event) => setEnergyArc(event.target.value)}><option value="build from reflective to confident">Build</option><option value="stay high-energy throughout">High throughout</option><option value="start bold, finish reflective">Turn reflective</option></select></div>
+              </div>
+              <label htmlFor="song-hook-anchor">Hook idea or repeatable phrase</label>
+              <input id="song-hook-anchor" value={hookAnchor} onChange={(event) => setHookAnchor(event.target.value)} placeholder="The line or idea listeners should remember" maxLength={160} />
+            </fieldset> : null}
             <label className="clean-toggle"><input type="checkbox" checked={clean} onChange={(event) => setClean(event.target.checked)} /><span><strong>Keep it clean</strong><small>Turn off only if everyone involved is comfortable with explicit language.</small></span></label>
           </> : <>
             <label htmlFor="own-lyrics">Paste or write your complete lyrics</label>

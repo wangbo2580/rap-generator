@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CookieSettingsButton } from "@/components/ui/CookieSettingsButton";
 
-const tools = [["Rap lyrics", "/rap-lyrics-generator"], ["Diss track", "/diss-track-generator"], ["Rap name", "/rap-name-generator"], ["Playful roast", "/ai-roast-generator"]];
+const tools = [["Rap lyrics", "/rap-lyrics-generator"], ["AI rap lyrics", "/ai-rap-lyrics-generator"], ["Rap song lyrics", "/rap-song-lyrics-generator"], ["Diss track", "/diss-track-generator"], ["Rap name", "/rap-name-generator"], ["Playful roast", "/ai-roast-generator"]];
 const legal = [["Privacy", "/privacy"], ["Terms", "/terms"], ["Acceptable Use", "/acceptable-use"], ["Refunds", "/refund"], ["Cookies", "/cookie-policy"], ["Copyright", "/copyright"]];
 
 export function Footer() {

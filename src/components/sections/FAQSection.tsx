@@ -5,8 +5,8 @@ import { useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 
 export const homeFaqs = [
-  ["Is the rap lyric generator free?", "Yes. You can create one complete lyric project and make five section rewrites per day without a payment card. Audio generation uses Studio Credits and is optional."],
-  ["Can I rewrite one line or section?", "Yes. Keep the bars that work and rewrite a verse, hook, or punchline without replacing the whole draft."],
+  ["Is the rap lyric generator free?", "Yes. You can create one complete lyric project per day without a payment card, then edit the draft in your browser. Audio generation uses Studio Credits and is optional."],
+  ["Can I edit one line or section?", "Yes. The generated lyrics stay editable, so you can keep the bars that work and change a verse, hook, or punchline before approval."],
   ["What does a finished song include?", "The planned paid render includes generated vocals, a beat, a mix, private playback, and an MP3 download. Exact formats and rights will be shown before paid generation opens."],
   ["Can I fine-tune the finished audio?", "Not inside Rap Generator. You can change the lyrics or direction and create a complete new version. For precise waveform, stem, mixing, or mastering changes, download the MP3 and continue in a professional audio tool."],
   ["What happens if generation fails?", "Reserved credits are returned when the provider fails, a safety check blocks the request, or the finished asset cannot be delivered."],
