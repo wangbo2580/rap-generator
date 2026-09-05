@@ -1,8 +1,11 @@
-import { CheckCircle, LockKey } from "@phosphor-icons/react/dist/ssr";
+import { CheckCircle } from "@phosphor-icons/react/dist/ssr";
 import Image from "next/image";
 
 import { BeatEyebrow } from "@/components/ui/BeatEyebrow";
 import { TrackedLink } from "@/components/ui/TrackedLink";
+import { featuredSample } from "@/lib/sample-tracks";
+
+import { SamplePlayer } from "./SamplePlayer";
 
 export function HeroSection() {
   return (
@@ -17,10 +20,10 @@ export function HeroSection() {
       </div>
       <div className="story-visual" aria-label="A real moment becoming editable rap bars">
         <div className="photo-arch"><Image src="/images/friends-rooftop.webp" alt="Five friends laughing together at a rooftop gathering" fill priority sizes="(max-width: 1000px) 100vw, 54vw" /></div>
+        <div className="hero-sample"><SamplePlayer track={featuredSample} compact /></div>
         <div className="lyric-ribbon">
           <Image className="ribbon-mark" src="/images/rap-bars-mark.png" alt="" width={64} height={64} />
-          <div className="lyric-copy"><span>Verse</span><p>Same crew, new chapter, still laughing too loud—</p><span>Hook</span><p>Turn that little moment up for the whole crowd.</p></div>
-          <a className="sample-status" href="/examples"><span><LockKey size={17} weight="bold" aria-hidden="true" /></span>Sample being verified</a>
+          <div className="lyric-copy"><span>Verse</span><p>Blue mug parked by the kitchen sink—</p><span>Hook</span><p>Three little clues in the roommate mix.</p></div>
         </div>
       </div>
     </section>
