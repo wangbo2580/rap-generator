@@ -1,0 +1,10 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { LockKey, PencilSimpleLine, ShieldCheck, Waveform } from "@phosphor-icons/react/dist/ssr";
+import { PageShell } from "@/components/layout/PageShell";
+
+export const metadata: Metadata = { title: "Rap Examples", description: "See what a verified Rap Generator example must prove before we publish it." };
+
+export default function ExamplesPage() {
+  return <PageShell><main className="info-page"><header className="info-hero"><p className="plain-eyebrow">Examples</p><h1>Hear the proof, not a polished placeholder.</h1><div className="info-intro"><p>Every public sample must come from a real provider run using the same product flow users receive.</p></div></header><section className="sample-standard"><div><p className="plain-eyebrow light">Sample 01 · pending blind test</p><h2>The Rooftop Story</h2><p>A warm, playful friend-group rap built from one shared night, a missed train, and an inside joke. The lyric brief is ready; audio publication is still locked.</p><div className="standard-list"><span><PencilSimpleLine size={21} />Editable lyric draft</span><span><ShieldCheck size={21} />Safety and rights reviewed</span><span><Waveform size={21} />Quality, cost and latency measured</span></div><Link href="/#studio" className="button button-light">Write a lyric draft</Link></div><div className="sample-lock"><span><Waveform size={38} /></span><LockKey size={24} weight="fill" /><strong>Audio sample not yet verified</strong><small>We will not fake playback or reviews</small></div></section><section className="criteria-grid"><article><span>01</span><h2>Same input</h2><p>Each provider receives the same confirmed lyrics and production brief.</p></article><article><span>02</span><h2>Measured output</h2><p>Quality, retries, wait time, cost and failed jobs are recorded.</p></article><article><span>03</span><h2>Rights checked</h2><p>Redistribution to end users is verified before a download button appears.</p></article></section></main></PageShell>;
+}

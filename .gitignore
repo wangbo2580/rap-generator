@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.open-next/
+.wrangler/
+.wrangler-pre-migrations/
+dist/
+build/
+.dev.vars
+.env*
+!.dev.vars.example
+!.env.example
+*.tsbuildinfo
+npm-debug.log*
+qa/home-desktop.png
+qa/home-desktop-comparison.png
+qa/home-desktop-comparison-final.png

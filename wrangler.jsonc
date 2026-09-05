@@ -1,0 +1,42 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rap-generator",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-09-05",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "rap-generator-db",
+      "database_id": "f3dbb973-c00e-4981-a80d-4f51a2ac139c",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "AUDIO",
+      "bucket_name": "rap-generator-audio"
+    }
+  ],
+  "vars": {
+    "APP_ORIGIN": "https://rapgenerator.tools",
+    "GOOGLE_REDIRECT_URI": "https://rapgenerator.tools/api/auth/callback/google",
+    "CREEM_MODE": "test",
+    "CREEM_PRODUCT_STARTER": "PLACEHOLDER_TEST_STARTER_PRODUCT",
+    "CREEM_PRODUCT_PRO_MONTHLY": "PLACEHOLDER_TEST_PRO_MONTHLY_PRODUCT",
+    "PAYMENT_CHECKOUT_ENABLED": "false",
+    "LYRICS_PROVIDER_MODE": "disabled",
+    "AUDIO_PROVIDER_MODE": "disabled",
+    "FREE_FULL_DRAFTS_PER_DAY": "1",
+    "FREE_REWRITES_PER_DAY": "5",
+    "STARTER_CREDITS": "600",
+    "PRO_MONTHLY_CREDITS": "1200",
+    "PURCHASE_CREDIT_TTL_DAYS": "365",
+    "MAX_BRIEF_CHARS": "6000",
+    "MAX_LYRICS_CHARS": "12000"
+  }
+}

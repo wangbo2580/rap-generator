@@ -1,0 +1,9 @@
+import type { Metadata } from "next";
+import { InfoPage } from "@/components/layout/InfoPage";
+export const metadata: Metadata = { title: "AI & Music Disclaimer", description: "Important limits that apply to AI-assisted lyrics and planned generated audio." };
+export default function DisclaimerPage() { return <InfoPage eyebrow="Before you publish" title="AI & Music Disclaimer" updated="September 4, 2026" intro={<p>AI output needs a human review. A fluent result can still be wrong, inappropriate, or too similar to existing material.</p>} notice={<>Audio remains unavailable until the selected provider's quality, cost and usage-rights terms are verified.</>} sections={[
+  { title: "Review every output", content: <p>Generated lyrics or audio may contain errors, unintended similarities, mispronunciations, inappropriate material, or factual statements that are not true. Rewrite and fact-check before sharing.</p> },
+  { title: "No rights guarantee", content: <p>We do not guarantee originality, uniqueness, accuracy, non-infringement, copyrightability, commercial suitability, or acceptance by any platform. Usage rights depend on the provider and rights option displayed before generation.</p> },
+  { title: "Keep people safe", content: <p>Do not impersonate a person, clone a voice, threaten or harass, expose private information, or falsely imply participation or endorsement. Consent, relationship and audience still matter for playful roasts.</p> },
+  { title: "Visible labels", content: <><blockquote>AI-assisted draft · Review and rewrite before use.</blockquote><blockquote>AI-generated audio · Review before sharing · Not guaranteed to be original, non-infringing, or copyrightable.</blockquote><p>Nothing in the product is legal, copyright, licensing or professional advice.</p></> },
+]} />; }

@@ -1,0 +1,27 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "rap-generator-backend-test",
+  "main": "./harness-worker.ts",
+  "compatibility_date": "2026-09-05",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "rap-generator-test-db",
+      "database_id": "00000000-0000-0000-0000-000000000001",
+      "migrations_dir": "../migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "AUDIO",
+      "bucket_name": "rap-generator-test-audio"
+    }
+  ],
+  "vars": {
+    "APP_ORIGIN": "http://localhost:3000",
+    "NODE_ENV": "test",
+    "CREEM_PRODUCT_PRO_MONTHLY": "test-pro-monthly",
+    "PRO_MONTHLY_CREDITS": "1200"
+  }
+}
