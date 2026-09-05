@@ -20,10 +20,17 @@ export function HeroSection() {
       </div>
       <div className="story-visual" aria-label="A real moment becoming editable rap bars">
         <div className="photo-arch"><Image src="/images/friends-rooftop.webp" alt="Five friends laughing together at a rooftop gathering" fill priority sizes="(max-width: 1000px) 100vw, 54vw" /></div>
-        <div className="hero-sample"><SamplePlayer track={featuredSample} compact /></div>
         <div className="lyric-ribbon">
           <Image className="ribbon-mark" src="/images/rap-bars-mark.png" alt="" width={64} height={64} />
-          <div className="lyric-copy"><span>Verse</span><p>Blue mug parked by the kitchen sink—</p><span>Hook</span><p>Three little clues in the roommate mix.</p></div>
+          <div className="sample-context">
+            <span className="sample-context-label">The moment we started with</span>
+            <p>Roommates, a blue mug, Tuesday pizza, and the alarm that rings at six.</p>
+            <div className="lyric-copy"><span>Hook</span><p>Three little clues in the roommate mix.</p></div>
+          </div>
+          <div className="sample-result">
+            <span>Hear the generated rap</span>
+            <SamplePlayer track={featuredSample} compact />
+          </div>
         </div>
       </div>
     </section>

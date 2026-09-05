@@ -33,7 +33,7 @@ async function errorCode(response: Response): Promise<string> {
   return payload?.error?.code ?? "REQUEST_FAILED";
 }
 
-export function LyricStudio({ defaultMode = "rap", compact = false }: { defaultMode?: Mode; compact?: boolean }) {
+export function LyricStudio({ defaultMode = "rap", compact = false, direct = false }: { defaultMode?: Mode; compact?: boolean; direct?: boolean }) {
   const [source, setSource] = useState<Source>("ai");
   const [mode, setMode] = useState<Mode>(defaultMode);
   const [story, setStory] = useState("");
@@ -214,8 +214,8 @@ export function LyricStudio({ defaultMode = "rap", compact = false }: { defaultM
   const loginHref = `/api/auth/login?returnTo=${encodeURIComponent("/?continue=audio#studio")}`;
 
   return (
-    <section className={`studio-section${compact ? " studio-compact" : ""}`} id="studio">
-      <div className="section-heading"><BeatEyebrow from="Start with the truth" to="Shape the bars" centered /><h2>Start with the moment everyone remembers.</h2><p>Let AI shape the first draft, or bring your own lyrics. You approve every word before audio.</p></div>
+    <section className={`studio-section${compact ? " studio-compact" : ""}${direct ? " studio-direct" : ""}`} id="studio">
+      {!direct ? <div className="section-heading"><BeatEyebrow from="Start with the truth" to="Shape the bars" centered /><h2>Start with one real moment.</h2><p>Tell us what happened—or paste your lyrics. You approve every word before audio.</p></div> : null}
       <div className="studio-shell">
         <form className="story-form" onSubmit={submit}>
           <div className="source-switch" role="group" aria-label="Choose how to start">
