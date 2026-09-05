@@ -10,14 +10,14 @@
 
 The implementation preserves the locked composition: restrained cream canvas, navy editorial headline, orange primary action, one real friend-group image, an arched photo frame, and a lyric ribbon that shows Verse and Hook as the product proof. It avoids the rejected metallic, crowded, or generic SaaS-tool treatment.
 
-The largest intentional change is the sample control. The source mock showed a playable sample, while the implementation shows `Sample being verified` because no provider output or downstream rights have passed the release gate. This is a truthful state, not a missing visual asset. The hero headline uses the locked two-line break and the responsive version becomes three lines on a narrow phone.
+The hero headline uses the locked two-line break and the responsive version becomes three lines on a narrow phone. The sample area uses only the verified MiniMax test outputs already approved for on-site listening; paid generation remains behind its release gates.
 
 ## Interaction and responsive checks
 
 - Header navigation, primary CTA, mobile menu, pricing links, FAQ accordion, tool modes, lyric form, result editing, result copy feedback, and rap-name generation are interactive.
 - Desktop and mobile screenshots show no horizontal overflow.
 - P0 pages retain the same typography, colors, borders, spacing rhythm, and light music cues.
-- Paid controls are visibly disabled; no false checkout, audio playback, testimonials, or provider output is presented.
+- Paid controls are visibly disabled; no false checkout, testimonials, or unverified provider output is presented.
 - Local fixture-backed lyric generation returns a real API result in the browser; paid audio remains disabled.
 
 ## Iterations
@@ -26,5 +26,45 @@ The largest intentional change is the sample control. The source mock showed a p
 2. Reduced headline scale and locked the desktop line break after visual comparison.
 3. Kept the provider-dependent audio state locked and explicit.
 4. Verified the mobile header, hero, menus, forms, and overflow at 390 px.
+
+## 2026-09-06 first-fold refinement
+
+- User reference: `C:\Users\WANGBO\AppData\Local\Temp\codex-clipboard-5e04d613-9bfb-4122-89f4-7fcb9634d36e.png` at 1920 x 1021 px.
+- Homepage implementation: `http://localhost:3001/?qa=desktop-first-fold`, captured in the in-app browser at 1280 x 720 CSS px, DPR 1.25.
+- Tool-page implementation: `http://localhost:3001/ai-rap-lyrics-generator?qa=compact-first-fold`, captured in the in-app browser at 1280 x 720 CSS px, DPR 1.25.
+- Comparison method: the supplied screenshot and the live 1280 x 720 implementation were rendered side by side in one in-app-browser comparison view before final review.
+
+The supplied reference exposed the bottom of the homepage example card below the fold. The revised desktop capture keeps the complete positioning statement, headline, supporting copy, free CTA, trust microcopy, use-case line, story image, prompt context, hook, and playable sample card inside the first viewport.
+
+The revised tool-page capture keeps the page-specific title and explanation concise and exposes the primary form, starting mode, writing mode, and first task field in the first viewport. The tool is no longer displaced by an oversized introduction.
+
+### Theme and hierarchy
+
+- Retained the approved warm editorial rap direction; no unrelated metal or rock styling was added.
+- Added a restrained stage-microphone icon to the primary CTA.
+- Added a small waveform icon to the generated-rap label.
+- Kept the existing beat-bar mark as the recurring product signature.
+- Reduced announcement, header, hero spacing, image height, and sample-card height without removing product evidence.
+- Reduced shared tool-page hero and direct-form spacing while preserving readable labels and touch targets.
+
+### Responsive review
+
+- Desktop 1280 x 720: primary homepage information and complete example card fit without scrolling.
+- Desktop 1280 x 720 tool page: core tool begins and the primary task field is visible without scrolling.
+- Narrow 910 x 794: content follows a single-column reading order; the value proposition and CTA remain visible first, while the richer example continues below because forcing both columns into that width would damage readability.
+- Mobile rules retain full-width CTA, single-column form fields, and compact header spacing.
+
+### Functional checks
+
+- Homepage CTA navigates to `#studio`.
+- Featured sample changes from Play to Pause and can be paused again.
+- Production check passed: TypeScript, 22 tests, and Next.js production build.
+
+### Issue log
+
+- P0: none
+- P1: none
+- P2: none
+- P3: none
 
 final result: passed

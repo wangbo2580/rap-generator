@@ -1,4 +1,4 @@
-import { CheckCircle } from "@phosphor-icons/react/dist/ssr";
+import { CheckCircle, MicrophoneStage, Waveform } from "@phosphor-icons/react/dist/ssr";
 import Image from "next/image";
 
 import { BeatEyebrow } from "@/components/ui/BeatEyebrow";
@@ -14,7 +14,7 @@ export function HeroSection() {
         <BeatEyebrow />
         <h1><span>Turn Your</span><span>Story Into Rap</span></h1>
         <p className="hero-lede">Tell us what happened, who it&apos;s for, and the details only your people know. Get editable lyrics free, then turn the version you approve into a song.</p>
-        <TrackedLink className="button button-primary hero-cta" href="#studio" location="hero">Write My Rap — Free</TrackedLink>
+        <TrackedLink className="button button-primary hero-cta" href="#studio" location="hero"><MicrophoneStage size={21} weight="bold" aria-hidden="true" />Write My Rap — Free</TrackedLink>
         <p className="microcopy">No card required. Audio is optional.</p>
         <p className="use-case-line"><CheckCircle size={23} weight="fill" aria-hidden="true" />For roasts, tributes, inside jokes, and short videos.</p>
       </div>
@@ -28,7 +28,7 @@ export function HeroSection() {
             <div className="lyric-copy"><span>Hook</span><p>Three little clues in the roommate mix.</p></div>
           </div>
           <div className="sample-result">
-            <span>Hear the generated rap</span>
+            <span><Waveform size={15} weight="bold" aria-hidden="true" />Hear the generated rap</span>
             <SamplePlayer track={featuredSample} compact />
           </div>
         </div>
