@@ -14,8 +14,8 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://rapgenerator.tools"),
   title: { default: "Rap Generator — Write Lyrics, Edit Bars, Make a Song", template: "%s | Rap Generator" },
   description: "Turn your story into editable rap lyrics. Keep the best bars, rewrite any section, and create audio only after the words feel right.",
-  openGraph: { type: "website", siteName: "Rap Generator", title: "Turn Your Story Into Rap", description: "Write editable lyrics free. Add the song only after the bars feel right.", images: ["/images/friends-rooftop.webp"] },
-  twitter: { card: "summary_large_image", title: "Turn Your Story Into Rap", description: "Write editable lyrics free. Add the song only after the bars feel right.", images: ["/images/friends-rooftop.webp"] },
+  openGraph: { type: "website", siteName: "Rap Generator", title: "Turn Your Story Into Rap", description: "Write editable lyrics free. Add the song only after the bars feel right.", images: ["/images/friends-home-studio-v2.jpg"] },
+  twitter: { card: "summary_large_image", title: "Turn Your Story Into Rap", description: "Write editable lyrics free. Add the song only after the bars feel right.", images: ["/images/friends-home-studio-v2.jpg"] },
   ...(gscVerification ? { verification: { google: gscVerification } } : {}),
 };
 

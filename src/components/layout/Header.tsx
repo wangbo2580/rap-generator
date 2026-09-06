@@ -15,7 +15,6 @@ export function Header() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <div className="announcement">Write the lyrics free. Add the song only when the words feel right.</div>
       <header className="site-header">
         <Link className="brand" href="/" aria-label="Rap Generator home">
           <Image src="/images/rap-bars-mark.png" alt="" width={54} height={54} priority />

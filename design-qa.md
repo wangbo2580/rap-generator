@@ -67,4 +67,45 @@ The revised tool-page capture keeps the page-specific title and explanation conc
 - P2: none
 - P3: none
 
+## 2026-09-06 homepage second-pass review
+
+- Source visual truth: `C:\Users\WANGBO\AppData\Local\Temp\codex-clipboard-0092b694-5a90-4042-b23c-bfc14836d87c.png`
+- Source pixels and CSS target: 1920 x 1021 px at the supplied desktop state.
+- Implementation route: `http://localhost:3001/?qa=second-pass`
+- Implementation capture: in-app-browser session capture at 1920 x 1021 CSS px, DPR 1.25; the browser capture is session evidence and is not persisted as a workspace file.
+- Comparison state: signed-out homepage, top of page, no consent overlay.
+- Comparison method: the source and implementation were rendered together in one 1920 x 1021 side-by-side comparison view.
+
+### Earlier findings and fixes
+
+- [P1] The persistent top strip looked like a non-dismissible notice. Removed it from the global header and moved the same message beside the homepage CTA as a small music-note promise.
+- [P1] Vertically centering a fixed viewport-height hero created a large empty band and pushed the lyric/audio card below the visible fold. Removed the viewport-height centering contract and reduced the hero, image, and card dimensions.
+- [P2] The prior live deployment did not show the microphone and waveform cues because the Worker deployment reused an old `.open-next` artifact. The local implementation visibly contains microphone, music-note, beat-mark, and waveform cues; the next release must run `build:worker` before deploy.
+- [P2] The rooftop group photo did not explain the product well enough. Replaced it with a generated editorial home-studio scene of friends writing and performing a playful rap together.
+
+### Post-fix evidence
+
+- At 1920 x 1021 the full homepage proposition, CTA, moved promise, use-case line, complete hero image, prompt context, hook, and playable audio card are visible without scrolling.
+- Follow-up [P2]: the first compact pass exposed the heading and form from the second section inside the first viewport, making the homepage feel over-compressed. The desktop hero now uses `min-height: calc(100svh - 80px)` and reserves the complete first viewport for the hero only; the next section begins after the first scroll.
+- The hero content was enlarged from the compact pass while keeping its full image and audio card safely inside the 1920 x 1021 viewport.
+- At 390 x 844 the hierarchy remains readable: brand and navigation, headline, explanation, full-width CTA, moved promise, and the top of the new image appear in logical order without horizontal overflow.
+- Homepage CTA and sample player were previously interaction-tested; this pass introduced no behavior changes to either control.
+- Browser console review at the final desktop state returned no warnings or errors.
+
+### Required fidelity surfaces
+
+- Fonts and typography: approved Fraunces/Manrope system retained; headline scale and wrapping remain readable at desktop and mobile.
+- Spacing and layout rhythm: top notification and artificial mid-page gap removed; desktop hero height follows the viewport minus the header, while narrower layouts remain content-driven; the audio card clears the desktop fold and the next section no longer leaks into it.
+- Colors and visual tokens: existing cream, navy, orange, and sage tokens retained; new music cues use existing orange/navy semantics.
+- Image quality and asset fidelity: new 1672 x 941 generated photograph is saved as an optimized 219 KB JPEG and crops cleanly inside the arch at desktop and mobile.
+- Copy and content: the removed strip's message is preserved verbatim in the CTA context; the lead paragraph avoids repeating the same promise.
+- Focused-region evidence: the direct 1920 x 1021 capture was reviewed at readable scale for the CTA/promise cluster and lyric/audio card, so no separate crop was required.
+
+### Remaining findings
+
+- P0: none
+- P1: none
+- P2: none
+- P3: none
+
 final result: passed
