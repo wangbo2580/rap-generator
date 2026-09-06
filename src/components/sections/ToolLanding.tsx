@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LyricStudio } from "./LyricStudio";
 import { FAQSection } from "./FAQSection";
 import { PageShell } from "@/components/layout/PageShell";
+import { HashLink } from "@/components/ui/HashLink";
 import type { StudioVariant } from "@/lib/lyrics-brief";
 
 type Mode = "rap" | "diss" | "roast";
@@ -66,7 +67,7 @@ function ToolProof({ proof }: { proof: ProofExample }) {
 }
 
 export function ToolPageHero({ eyebrow, title, description, href, cta, note }: { eyebrow: string; title: string; description: string; href: string; cta: string; note: string }) {
-  return <section className="subpage-hero tool-page-hero"><div className="tool-page-copy"><p className="plain-eyebrow">{eyebrow}</p><h1>{title}</h1><p>{description}</p></div><div className="tool-page-action"><a className="button button-primary" href={href}>{cta}</a><span>{note}</span></div></section>;
+  return <section className="subpage-hero tool-page-hero"><div className="tool-page-copy"><p className="plain-eyebrow">{eyebrow}</p><h1>{title}</h1><p>{description}</p></div><div className="tool-page-action"><HashLink className="button button-primary" href={href}>{cta}</HashLink><span>{note}</span></div></section>;
 }
 
 export function RelatedTools() {
