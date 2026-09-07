@@ -130,6 +130,7 @@ type PendingAudioRow = {
   usage_tier: UsageTier;
   model: string;
   external_job_id: string;
+  retry_count: number;
 };
 
 const TERMINAL_OUTPUT_ERRORS = new Set([
@@ -147,7 +148,7 @@ function errorCode(error: unknown): string {
 export async function refreshAudioGeneration(env: AppEnv, generationId: string): Promise<void> {
   if (env.AUDIO_PROVIDER_MODE !== "fal") return;
   const row = await env.DB.prepare(
-    `SELECT g.id AS generation_id, g.status, g.usage_tier, g.model, p.external_job_id
+    `SELECT g.id AS generation_id, g.status, g.usage_tier, g.model, g.retry_count, p.external_job_id
      FROM generations g JOIN provider_jobs p ON p.generation_id = g.id
      WHERE g.id = ?1 AND g.status IN ('submitted', 'processing') AND p.provider = 'fal'`,
   ).bind(generationId).first<PendingAudioRow>();
@@ -191,7 +192,7 @@ export async function refreshAudioGeneration(env: AppEnv, generationId: string):
     ).bind(generationId, JSON.stringify({ requestId: row.external_job_id, status: "COMPLETED_INGESTED" })).run();
   } catch (error) {
     const code = errorCode(error);
-    if (TERMINAL_OUTPUT_ERRORS.has(code)) {
+    if (TERMINAL_OUTPUT_ERRORS.has(code) || (code === "FAL_AUDIO_DOWNLOAD_FAILED" && row.retry_count >= 3)) {
       await failAudioGeneration(env, generationId, code);
       await env.DB.prepare(
         `UPDATE provider_jobs SET provider_status = 'FAILED_OUTPUT', raw_metadata_json = ?2,
