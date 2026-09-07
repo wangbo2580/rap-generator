@@ -4,6 +4,8 @@ import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { ANALYTICS_CONFIG } from "@/lib/analytics-config";
+
 type Consent = "accepted" | "rejected" | null;
 const CONSENT_KEY = "rg_analytics_consent_v1";
 
@@ -17,9 +19,9 @@ export function AnalyticsAndConsent() {
   const pathname = usePathname();
   const [consent, setConsent] = useState<Consent>(null);
   const [open, setOpen] = useState(false);
-  const gaId = process.env.NEXT_PUBLIC_GA4_ID;
+  const gaId = ANALYTICS_CONFIG.ga4Id;
   const clarityId = process.env.NEXT_PUBLIC_CLARITY_ID;
-  const plausibleDomain = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN;
+  const plausibleDomain = ANALYTICS_CONFIG.plausibleDomain;
   const ahrefsId = process.env.NEXT_PUBLIC_AHREFS_ANALYTICS_ID;
 
   useEffect(() => {
@@ -47,7 +49,7 @@ export function AnalyticsAndConsent() {
 
   return (
     <>
-      {consent === "accepted" && plausibleDomain ? <Script defer data-domain={plausibleDomain} src="https://plausible.io/js/script.js" strategy="afterInteractive" /> : null}
+      {consent === "accepted" && plausibleDomain ? <Script id="plausible-analytics" defer data-domain={plausibleDomain} src={ANALYTICS_CONFIG.plausibleScriptSrc} strategy="afterInteractive" /> : null}
       {consent === "accepted" && gaId ? (
         <>
           <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />
