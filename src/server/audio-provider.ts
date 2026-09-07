@@ -157,7 +157,10 @@ export async function downloadAudioResult(
   let response: Response;
   try {
     response = await fetch(url, {
-      redirect: "error",
+      // fal CDN may perform an internal edge redirect for large media. This
+      // request carries no credential, while the downloaded body remains
+      // bounded and MP3-signature checked before private R2 persistence.
+      redirect: "follow",
       signal: AbortSignal.timeout(45_000),
     });
   } catch {
