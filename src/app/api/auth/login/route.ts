@@ -18,7 +18,9 @@ export async function GET(request: Request): Promise<Response> {
   auth.searchParams.set("scope", "openid email profile");
   auth.searchParams.set("state", state);
   auth.searchParams.set("prompt", "select_account");
-  const response = Response.redirect(auth, 302);
+  // Response.redirect() has immutable headers in the Workers runtime, so it
+  // cannot carry the OAuth state cookies we must append below.
+  const response = new Response(null, { status: 302, headers: { location: auth.toString() } });
   response.headers.append("set-cookie", serializeCookie(STATE_COOKIE, state, { maxAge: 600, httpOnly: true, secure, sameSite: "Lax", path: "/" }));
   response.headers.append("set-cookie", serializeCookie(RETURN_COOKIE, returnTo, { maxAge: 600, httpOnly: true, secure, sameSite: "Lax", path: "/" }));
   return response;
