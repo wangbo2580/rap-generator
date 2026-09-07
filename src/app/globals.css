@@ -35,7 +35,7 @@ h3 { margin: 0; }
 .desktop-nav a::after { content: ""; position: absolute; left: 0; right: 100%; bottom: 1px; height: 2px; background: var(--orange); transition: right 180ms ease; }
 .desktop-nav a:hover::after, .desktop-nav a:focus-visible::after { right: 0; }
 .header-actions { justify-self: end; display: flex; align-items: center; gap: 10px; }
-.login-button { min-width: 104px; min-height: 50px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--orange); border-radius: 12px; color: var(--orange-dark); font-weight: 800; }
+.login-button { min-width: 104px; min-height: 50px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--orange); border-radius: 12px; background: transparent; color: var(--orange-dark); font: inherit; font-weight: 800; cursor: pointer; }
 .menu-button { display: none; width: 48px; height: 48px; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 12px; color: var(--navy); background: transparent; }
 .mobile-nav { display: none; }
 

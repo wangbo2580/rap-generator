@@ -31,7 +31,7 @@ export default function ExamplesPage() {
           <article><span>02</span><h2>Real output</h2><p>The MP3s are saved provider-test results, not a polished stock-audio placeholder.</p></article>
           <article><span>03</span><h2>Human review</h2><p>Generation can still mispronounce or miss the mood. Review every paid result before sharing it.</p></article>
         </section>
-        <div className="policy-notice"><strong>Ready to write?</strong><div>Start with free editable lyrics. Audio generation remains closed until sign-in, checkout, and final rights configuration are ready. <Link href="/#studio">Open the lyric studio.</Link></div></div>
+        <div className="policy-notice"><strong>Ready to write?</strong><div>Start with free editable lyrics. Purchasing Studio Credits remains closed until Creem checkout is connected. <Link href="/#studio">Open the lyric studio.</Link></div></div>
       </main>
     </PageShell>
   );

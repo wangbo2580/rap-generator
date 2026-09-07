@@ -4,7 +4,7 @@ import { ContactBlock } from "@/components/layout/InfoPage";
 const support = <a href="mailto:support@rapgenerator.tools">support@rapgenerator.tools</a>;
 const privacy = <a href="mailto:privacy@rapgenerator.tools">privacy@rapgenerator.tools</a>;
 
-export const legalNotice = <>These policies reflect the approved product framework. Provider names, final rights language, and the production cookie inventory must be verified before public launch.</>;
+export const legalNotice = <>These policies reflect the approved product framework and current production providers. Creem checkout remains disabled until payment onboarding and the final production cookie inventory are complete.</>;
 
 export const privacySections = [
   { title: "1. Information we collect", content: <><p>We may collect account and authentication details; prompts, lyrics, edits, style choices and saved or shared results; transaction metadata from Creem; technical, security and usage events; and messages you send through feedback or support.</p><p>Feedback may include the page, plan, locale and viewport where you sent it. We store a reply email only when you opt into follow-up; signed-in feedback may be linked to your account.</p><p>Creem processes full payment-card details. We do not store full card numbers. Please do not submit private addresses, credentials, confidential information, or material you do not have permission to use.</p></> },
