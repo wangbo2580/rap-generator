@@ -14,7 +14,7 @@ export function InfoPage({ eyebrow, title, intro, updated, notice, sections }: {
           <div className="info-intro">{intro}</div>
           {updated ? <p className="updated">Last updated: {updated}</p> : null}
         </header>
-        {notice ? <aside className="policy-notice"><strong>Pre-launch status</strong><div>{notice}</div></aside> : null}
+        {notice ? <aside className="policy-notice"><strong>At a glance</strong><div>{notice}</div></aside> : null}
         <div className="info-content">{sections.map((section) => <section key={section.title}><h2>{section.title}</h2><div>{section.content}</div></section>)}</div>
       </main>
     </PageShell>

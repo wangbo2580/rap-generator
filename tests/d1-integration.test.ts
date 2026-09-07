@@ -5,7 +5,7 @@ import test from "node:test";
 import { createTestHarness } from "wrangler";
 
 import { creditBalance, grantCredits, releaseReservation, reserveCredits } from "../src/server/credits";
-import { applyRefundEvent, applySubscriptionEvent } from "../src/server/billing";
+import { applyDisputeEvent, applyRefundEvent, applySubscriptionEvent, beginWebhook, finishWebhook, reconcileCheckout } from "../src/server/billing";
 import type { AppEnv } from "../src/server/env";
 import { createAudioGeneration, refreshAudioGeneration } from "../src/server/generation";
 import { buildSessionCookie, upsertGoogleUser } from "../src/server/auth";
@@ -106,6 +106,97 @@ test("subscription renewals create period-scoped grants and refund only the matc
     ).bind(`sub-pro:${firstStart}`).first<{ credits_remaining: number }>();
     assert.equal(firstGrant?.credits_remaining, 1200);
   } finally {
+    await dispose();
+  }
+});
+
+test("nested Creem refund and dispute payloads revoke the matching one-time credits", async () => {
+  const { env, dispose } = await testEnv();
+  try {
+    for (const suffix of ["refund", "dispute"]) {
+      const userId = `user-${suffix}`;
+      const orderId = `local-order-${suffix}`;
+      const providerOrderId = `provider-order-${suffix}`;
+      await env.DB.batch([
+        env.DB.prepare(`INSERT INTO users (id, google_sub, email) VALUES (?1, ?2, ?3)`)
+          .bind(userId, `google-${suffix}`, `${suffix}@example.test`),
+        env.DB.prepare(
+          `INSERT INTO orders
+           (id, request_id, user_id, provider, mode, plan, product_id, provider_order_id, status, completed_at)
+           VALUES (?1, ?2, ?3, 'creem', 'test', 'starter', 'test-starter', ?4, 'completed', CURRENT_TIMESTAMP)`,
+        ).bind(orderId, `request-${suffix}`, userId, providerOrderId),
+      ]);
+      await grantCredits(env, {
+        userId, source: "purchase", sourceId: orderId, credits: 600,
+        expiresAt: new Date(Date.now() + 30 * 86_400_000).toISOString(), orderId,
+      });
+      assert.equal(await creditBalance(env, userId), 600);
+      const payload = { transaction: { id: `transaction-${suffix}`, order: { id: providerOrderId } } };
+      if (suffix === "refund") await applyRefundEvent(env, payload);
+      else await applyDisputeEvent(env, payload);
+      assert.equal(await creditBalance(env, userId), 0);
+      const order = await env.DB.prepare(`SELECT status FROM orders WHERE id = ?1`).bind(orderId).first<{ status: string }>();
+      assert.equal(order?.status, suffix === "refund" ? "refunded" : "disputed");
+    }
+  } finally {
+    await dispose();
+  }
+});
+
+test("failed Creem webhook events can retry while completed events stay idempotent", async () => {
+  const { env, dispose } = await testEnv();
+  try {
+    assert.equal(await beginWebhook(env, "event-retry", "checkout.completed"), true);
+    await finishWebhook(env, "event-retry", "TEMPORARY_FAILURE");
+    assert.equal(await beginWebhook(env, "event-retry", "checkout.completed"), true);
+    await finishWebhook(env, "event-retry");
+    assert.equal(await beginWebhook(env, "event-retry", "checkout.completed"), false);
+    const event = await env.DB.prepare(`SELECT status, attempts FROM webhook_events WHERE id = 'event-retry'`)
+      .first<{ status: string; attempts: number }>();
+    assert.deepEqual(event, { status: "completed", attempts: 2 });
+  } finally {
+    await dispose();
+  }
+});
+
+test("checkout return reconciliation verifies Creem state before granting Starter credits", async () => {
+  const { env: baseEnv, dispose } = await testEnv();
+  const originalFetch = globalThis.fetch;
+  try {
+    const env = {
+      ...baseEnv,
+      CREEM_MODE: "test",
+      CREEM_API_KEY: "test-key",
+      CREEM_PRODUCT_STARTER: "test-starter",
+      STARTER_CREDITS: "600",
+      PURCHASE_CREDIT_TTL_DAYS: "365",
+    } as AppEnv;
+    await env.DB.batch([
+      env.DB.prepare(`INSERT INTO users (id, google_sub, email) VALUES ('user-reconcile', 'google-reconcile', 'reconcile@example.test')`),
+      env.DB.prepare(
+        `INSERT INTO orders
+         (id, request_id, user_id, provider, mode, plan, product_id, provider_checkout_id, status)
+         VALUES ('order-reconcile', 'request-reconcile', 'user-reconcile', 'creem', 'test', 'starter', 'test-starter', 'checkout-reconcile', 'pending')`,
+      ),
+    ]);
+    globalThis.fetch = async (input, init) => {
+      assert.equal(String(input), "https://test-api.creem.io/v1/checkouts?checkout_id=checkout-reconcile");
+      assert.equal(init?.method, "GET");
+      return new Response(JSON.stringify({
+        id: "checkout-reconcile", status: "completed", request_id: "request-reconcile",
+        product: { id: "test-starter" }, metadata: { userId: "user-reconcile", plan: "starter" },
+        customer: { id: "customer-reconcile" }, order: { id: "provider-order-reconcile", amount: 499, currency: "USD" },
+      }), { headers: { "content-type": "application/json" } });
+    };
+    assert.deepEqual(await reconcileCheckout(env, "user-reconcile", "request-reconcile"), { status: "completed", plan: "starter" });
+    assert.equal(await creditBalance(env, "user-reconcile"), 600);
+    const order = await env.DB.prepare(`SELECT status, provider_order_id FROM orders WHERE id = 'order-reconcile'`)
+      .first<{ status: string; provider_order_id: string }>();
+    assert.deepEqual(order, { status: "completed", provider_order_id: "provider-order-reconcile" });
+    assert.deepEqual(await reconcileCheckout(env, "user-reconcile", "request-reconcile"), { status: "completed", plan: "starter" });
+    assert.equal(await creditBalance(env, "user-reconcile"), 600);
+  } finally {
+    globalThis.fetch = originalFetch;
     await dispose();
   }
 });

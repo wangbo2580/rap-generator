@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 import { trackEvent } from "@/lib/analytics";
 
-type UsageTier = "standard" | "distribution" | "sync";
+type UsageTier = "standard";
 type AudioJob = {
   id: string;
   status: "submitted" | "processing" | "completed" | "failed" | "refunded" | "canceled";
@@ -14,16 +14,12 @@ type AudioJob = {
   estimatedCredits?: number;
 };
 
-const tiers: Array<{ id: UsageTier; label: string; credits: number; detail: string }> = [
-  { id: "standard", label: "Personal", credits: 100, detail: "Private listening and personal sharing" },
-  { id: "distribution", label: "Distribution", credits: 110, detail: "Publish through your own channels" },
-  { id: "sync", label: "Commercial sync", credits: 270, detail: "Use with monetized visual content" },
-];
+const tier = { id: "standard" as UsageTier, label: "Complete MP3", credits: 100, detail: "One full rap track for personal or commercial projects, subject to the Usage Rights terms" };
 
 function jobMessage(job: AudioJob | null): string {
   if (!job) return "";
   if (job.status === "submitted") return "Your track is in the production queue.";
-  if (job.status === "processing") return "MiniMax is arranging the beat, vocal, and mix.";
+  if (job.status === "processing") return "The music model is arranging the beat, vocal, and mix.";
   if (job.status === "completed") return "Your complete track is ready.";
   if (job.status === "refunded") return "This render failed. Its reserved credits were returned.";
   if (job.status === "canceled") return "This render was canceled.";
@@ -45,11 +41,10 @@ export function AudioFlow({
   audioMode: string;
   onBalanceRefresh: () => Promise<void>;
 }) {
-  const [tier, setTier] = useState<UsageTier>("standard");
   const [job, setJob] = useState<AudioJob | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const selected = tiers.find((item) => item.id === tier)!;
+  const selected = tier;
   const providerEnabled = audioMode === "fal";
   const active = job?.status === "submitted" || job?.status === "processing";
   const storageKey = `rap-generator-job:${projectId}:${versionId}`;
@@ -94,7 +89,7 @@ export function AudioFlow({
         body: JSON.stringify({
           projectId,
           lyricsVersionId: versionId,
-          usageTier: tier,
+          usageTier: selected.id,
           style,
           idempotencyKey: crypto.randomUUID(),
         }),
@@ -104,7 +99,7 @@ export function AudioFlow({
       const nextJob: AudioJob = { id: payload.id, status: payload.status, estimatedCredits: payload.estimatedCredits };
       sessionStorage.setItem(storageKey, payload.id);
       setJob(nextJob);
-      trackEvent("audio_generate_start", { tier, projectId });
+      trackEvent("audio_generate_start", { tier: selected.id, projectId });
       await onBalanceRefresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Audio could not be started.");
@@ -121,11 +116,10 @@ export function AudioFlow({
       </div>
 
       {!job ? <>
-        <div className="license-options" role="radiogroup" aria-label="Choose audio usage">
-          {tiers.map((item) => <label className={tier === item.id ? "selected" : ""} key={item.id}>
-            <input type="radio" name="usage-tier" value={item.id} checked={tier === item.id} onChange={() => setTier(item.id)} />
-            <span><strong>{item.label}</strong><small>{item.detail}</small></span><b>{item.credits}</b>
-          </label>)}
+        <div className="license-options" aria-label="Audio delivery option">
+          <div className="selected audio-license-summary">
+            <span><strong>{selected.label}</strong><small>{selected.detail}</small></span><b>{selected.credits}</b>
+          </div>
         </div>
         <div className="audio-action">
           <p><LockKey size={17} weight="fill" />One full render. Detailed editing happens after MP3 export.</p>
@@ -135,7 +129,7 @@ export function AudioFlow({
           </button>
         </div>
         {!providerEnabled ? <p className="audio-note">Audio is safely disabled in this environment until the fal production mode is enabled.</p> : null}
-        {providerEnabled && balance < selected.credits ? <p className="audio-note">You need {selected.credits - balance} more credits. Purchasing opens after Creem verification.</p> : null}
+        {providerEnabled && balance < selected.credits ? <p className="audio-note">You need {selected.credits - balance} more credits. See current options on the Pricing page.</p> : null}
       </> : <div className={`audio-job audio-job-${job.status}`}>
         <div className="job-status"><span>{active ? <SpinnerGap className="spin" size={24} /> : <Waveform size={24} />}</span><div><strong>{jobMessage(job)}</strong>{job.error_code ? <small>Reference: {job.error_code}</small> : null}</div></div>
         {job.status === "completed" && job.asset_id ? <>

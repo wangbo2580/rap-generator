@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ClipboardText, LockKey, MagicWand, PencilSimpleLine, SignIn, SpinnerGap } from "@phosphor-icons/react";
+import { Check, ClipboardText, LockKey, MagicWand, PencilSimpleLine, ShieldCheck, SignIn, SpinnerGap } from "@phosphor-icons/react";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
 import { trackEvent } from "@/lib/analytics";
@@ -259,13 +259,15 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
               <label htmlFor="song-hook-anchor">Hook idea or repeatable phrase</label>
               <input id="song-hook-anchor" value={hookAnchor} onChange={(event) => setHookAnchor(event.target.value)} placeholder="The line or idea listeners should remember" maxLength={160} />
             </fieldset> : null}
-            <label className="clean-toggle"><input type="checkbox" checked={clean} onChange={(event) => setClean(event.target.checked)} /><span><strong>Keep it clean</strong><small>Turn off only if everyone involved is comfortable with explicit language.</small></span></label>
+            <label className="clean-toggle"><input type="checkbox" checked={clean} onChange={(event) => setClean(event.target.checked)} /><span><strong>Keep the language clean</strong><small>Turn this off only to allow profanity. Sexual or NSFW content is never allowed.</small></span></label>
           </> : <>
             <label htmlFor="own-lyrics">Paste or write your complete lyrics</label>
             <textarea id="own-lyrics" className="manual-lyrics" value={lyricsText} onChange={(event) => setLyricsText(event.target.value)} placeholder={'[Verse 1]\nWrite your bars here…\n\n[Hook]\nAdd the line people remember…'} maxLength={3500} required />
             <div className="manual-meta"><span>Section tags help the arrangement: [Verse], [Hook], [Bridge], [Outro]</span><b>{lyricsText.length.toLocaleString()} / 3,500</b></div>
             <label htmlFor="manual-tone">Sound direction</label><select id="manual-tone" value={tone} onChange={(event) => setTone(event.target.value)}><option value="playful">Playful</option><option value="confident">Confident</option><option value="emotional">Emotional</option><option value="competitive">Competitive</option></select>
           </>}
+
+          <aside className="creation-safety-note"><ShieldCheck size={19} weight="fill" /><span><strong>Keep it original and safe.</strong> No NSFW or sexually explicit content, threats, harassment, private data, self-harm promotion, extremist propaganda, voice cloning, artist impersonation, or copyrighted lyric continuation.</span></aside>
 
           <div className="form-footer"><p><LockKey size={17} weight="fill" aria-hidden="true" />Your draft is private by default.</p><button className="button button-primary" type="submit" disabled={state === "loading"}>{state === "loading" ? <><SpinnerGap className="spin" size={20} />Working…</> : source === "ai" ? `Write My ${modeCopy[mode].label} — Free` : "Review My Lyrics"}</button></div>
           <p className={`form-status ${state === "error" ? "error" : ""}`} role="status" aria-live="polite">{message}</p>

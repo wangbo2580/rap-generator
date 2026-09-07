@@ -4,7 +4,7 @@ import { positiveInt } from "./env";
 import { guestIdentity } from "./identity";
 import { generateLyrics, parseLyricsStructure, type LyricsMode } from "./lyrics-provider";
 import { claimDailyQuota } from "./quota";
-import { assessSafety } from "./safety";
+import { assessSafety, SAFETY_RULE_VERSION } from "./safety";
 import { sha256Hex } from "./http";
 
 export type LyricsInput = {
@@ -49,9 +49,9 @@ export async function createManualLyricsProject(env: AppEnv, userId: string, inp
     ).bind(versionId, projectId, lyrics, JSON.stringify(structure), lyrics.length),
     env.DB.prepare(
       `INSERT INTO moderation_events (id, user_id, project_id, category, decision, rule_version, input_hash, details_json)
-       VALUES (?1, ?2, ?3, ?4, ?5, 'manual-lyrics-safety-v1', ?6, ?7)`,
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`,
     ).bind(crypto.randomUUID(), userId, projectId, safety.categories.join(",") || "none", safety.decision,
-      await sha256Hex(lyrics), JSON.stringify({ stage: "manual" })),
+      SAFETY_RULE_VERSION, await sha256Hex(lyrics), JSON.stringify({ stage: "manual" })),
   ]);
   return { projectId, versionId, lyrics, structure, safety: safety.decision };
 }
@@ -88,9 +88,9 @@ export async function saveLyricsVersion(
     ).bind(input.projectId, userId),
     env.DB.prepare(
       `INSERT INTO moderation_events (id, user_id, project_id, category, decision, rule_version, input_hash, details_json)
-       VALUES (?1, ?2, ?3, ?4, ?5, 'user-edit-safety-v1', ?6, ?7)`,
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`,
     ).bind(crypto.randomUUID(), userId, input.projectId, safety.categories.join(",") || "none", safety.decision,
-      await sha256Hex(lyrics), JSON.stringify({ stage: "user_edit", parentVersionId: input.parentVersionId })),
+      SAFETY_RULE_VERSION, await sha256Hex(lyrics), JSON.stringify({ stage: "user_edit", parentVersionId: input.parentVersionId })),
   ]);
   return { projectId: input.projectId, versionId, lyrics, structure, unchanged: false };
 }
@@ -115,8 +115,8 @@ export async function createLyricsProject(env: AppEnv, request: Request, input: 
   const inputModerationId = crypto.randomUUID();
   await env.DB.prepare(
     `INSERT INTO moderation_events (id, user_id, project_id, category, decision, rule_version, input_hash, details_json)
-     VALUES (?1, ?2, NULL, ?3, ?4, 'rap-safety-v1', ?5, ?6)`,
-  ).bind(inputModerationId, user?.id ?? null, safety.categories.join(",") || "none", safety.decision, inputHash,
+     VALUES (?1, ?2, NULL, ?3, ?4, ?5, ?6, ?7)`,
+  ).bind(inputModerationId, user?.id ?? null, safety.categories.join(",") || "none", safety.decision, SAFETY_RULE_VERSION, inputHash,
     JSON.stringify({ categories: safety.categories })).run();
   if (safety.decision === "block") throw new Error("CONTENT_BLOCKED");
   const result = await generateLyrics(env, {
@@ -132,8 +132,8 @@ export async function createLyricsProject(env: AppEnv, request: Request, input: 
   if (outputSafety.decision === "block") {
     await env.DB.prepare(
       `INSERT INTO moderation_events (id, user_id, category, decision, rule_version, input_hash, details_json)
-       VALUES (?1, ?2, ?3, 'block', 'rap-output-safety-v1', ?4, ?5)`,
-    ).bind(crypto.randomUUID(), user?.id ?? null, outputSafety.categories.join(","), await sha256Hex(result.lyrics),
+       VALUES (?1, ?2, ?3, 'block', ?4, ?5, ?6)`,
+    ).bind(crypto.randomUUID(), user?.id ?? null, outputSafety.categories.join(","), SAFETY_RULE_VERSION, await sha256Hex(result.lyrics),
       JSON.stringify({ stage: "output", categories: outputSafety.categories })).run();
     throw new Error("UNSAFE_PROVIDER_OUTPUT");
   }
@@ -196,12 +196,22 @@ export async function rewriteLyricsSection(
   const limit = positiveInt(env.FREE_REWRITES_PER_DAY, 5);
   if (await claimDailyQuota(env, subject, "section_rewrite", limit) === null) throw new Error("DAILY_REWRITE_LIMIT");
   const safety = assessSafety({ brief: input.instruction });
+  await env.DB.prepare(
+    `INSERT INTO moderation_events (id, user_id, project_id, category, decision, rule_version, input_hash, details_json)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`,
+  ).bind(crypto.randomUUID(), user?.id ?? null, input.projectId, safety.categories.join(",") || "none", safety.decision,
+    SAFETY_RULE_VERSION, await sha256Hex(input.instruction), JSON.stringify({ stage: "rewrite_instruction" })).run();
   if (safety.decision === "block") throw new Error("CONTENT_BLOCKED");
   const brief = `Rewrite only the ${input.section} section. Instruction: ${input.instruction}. Existing lyrics: ${row.lyrics_text}`;
   const result = await generateLyrics(env, { mode: row.mode, brief, tone: safety.sanitizedStyle, clean: true, structure: "short" });
   const maxLyrics = Math.min(positiveInt(env.MAX_LYRICS_CHARS, 3500), 3500);
   if (result.lyrics.length > maxLyrics) throw new Error("LYRICS_OUTPUT_TOO_LARGE");
   const outputSafety = assessSafety({ brief: result.lyrics });
+  await env.DB.prepare(
+    `INSERT INTO moderation_events (id, user_id, project_id, category, decision, rule_version, input_hash, details_json)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`,
+  ).bind(crypto.randomUUID(), user?.id ?? null, input.projectId, outputSafety.categories.join(",") || "none", outputSafety.decision,
+    SAFETY_RULE_VERSION, await sha256Hex(result.lyrics), JSON.stringify({ stage: "rewrite_output" })).run();
   if (outputSafety.decision === "block") throw new Error("UNSAFE_PROVIDER_OUTPUT");
   const versionId = crypto.randomUUID();
   await env.DB.prepare(

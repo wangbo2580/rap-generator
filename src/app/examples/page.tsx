@@ -14,7 +14,7 @@ export default function ExamplesPage() {
         <header className="info-hero">
           <p className="plain-eyebrow">Real provider outputs</p>
           <h1>Hear what the words can become.</h1>
-          <div className="info-intro"><p>Each sample below came from an actual MiniMax test run using original lyrics and the same audio path selected for Rap Generator. Nothing plays until you press play.</p></div>
+          <div className="info-intro"><p>Each sample below came from an actual production-path test run using original lyrics and the same audio flow used by Rap Generator. Nothing plays until you press play.</p></div>
         </header>
         <section className="sample-track-grid examples-track-grid" aria-label="Rap Generator audio examples">
           {sampleTracks.map((track) => (
@@ -31,7 +31,7 @@ export default function ExamplesPage() {
           <article><span>02</span><h2>Real output</h2><p>The MP3s are saved provider-test results, not a polished stock-audio placeholder.</p></article>
           <article><span>03</span><h2>Human review</h2><p>Generation can still mispronounce or miss the mood. Review every paid result before sharing it.</p></article>
         </section>
-        <div className="policy-notice"><strong>Ready to write?</strong><div>Start with free editable lyrics. Purchasing Studio Credits remains closed until Creem checkout is connected. <Link href="/#studio">Open the lyric studio.</Link></div></div>
+        <div className="policy-notice"><strong>Ready to write?</strong><div>Start with free editable lyrics. Paid checkout is currently unavailable while payment review is completed. <Link href="/#studio">Open the lyric studio.</Link></div></div>
       </main>
     </PageShell>
   );

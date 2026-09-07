@@ -36,6 +36,11 @@ export function AnalyticsAndConsent() {
     window.localStorage.setItem(CONSENT_KEY, value);
     setConsent(value);
     setOpen(false);
+    void fetch("/api/consent", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ analytics: value === "accepted" }),
+    }).catch(() => undefined);
   };
 
   if (pathname.startsWith("/admin/feedback")) return null;

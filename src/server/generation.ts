@@ -25,6 +25,8 @@ export async function createAudioGeneration(
   ).bind(input.lyricsVersionId, input.projectId, input.userId).first<{ lyrics_text: string; status: string }>();
   if (!version || version.status !== "confirmed") throw new Error("LYRICS_NOT_CONFIRMED");
   if (version.lyrics_text.length > 3500) throw new Error("AUDIO_LYRICS_TOO_LONG");
+  const lyricsSafety = assessSafety({ brief: version.lyrics_text });
+  if (lyricsSafety.decision === "block") throw new Error("AUDIO_LYRICS_BLOCKED");
   const styleSafety = assessSafety({ brief: "Create an original rap track.", style: input.style });
   if (styleSafety.decision === "block") throw new Error("AUDIO_STYLE_BLOCKED");
   const existing = await env.DB.prepare(

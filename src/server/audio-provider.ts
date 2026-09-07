@@ -2,11 +2,9 @@ import type { AppEnv } from "./env";
 import { positiveInt } from "./env";
 import { falAudioModel, falClient, requireFalKey } from "./fal";
 
-export type UsageTier = "standard" | "distribution" | "sync";
+export type UsageTier = "standard";
 export const CREDIT_COSTS: Readonly<Record<UsageTier, number>> = Object.freeze({
   standard: 100,
-  distribution: 110,
-  sync: 270,
 });
 
 export type AudioSubmission = {

@@ -1,4 +1,4 @@
-import { applyRefundEvent, applySubscriptionEvent, beginWebhook, completeCheckout, finishWebhook, record, type UnknownRecord } from "@/server/billing";
+import { applyDisputeEvent, applyRefundEvent, applySubscriptionEvent, beginWebhook, completeCheckout, finishWebhook, record, type UnknownRecord } from "@/server/billing";
 import { verifyCreemWebhook } from "@/server/creem";
 import { getEnv } from "@/server/env";
 import { errorJson, json, safeMessage } from "@/server/http";
@@ -17,10 +17,7 @@ async function processEvent(env: ReturnType<typeof getEnv>, event: Event, object
   if (event.eventType === "checkout.completed") return completeCheckout(env, object);
   if (event.eventType?.startsWith("subscription.")) return applySubscriptionEvent(env, event.id!, event.eventType, object, eventTime(event));
   if (event.eventType === "refund.created") return applyRefundEvent(env, object);
-  if (event.eventType === "dispute.created") {
-    const orderId = typeof record(object.order).id === "string" ? record(object.order).id as string : null;
-    if (orderId) await env.DB.prepare(`UPDATE orders SET status = 'disputed', updated_at = CURRENT_TIMESTAMP WHERE provider_order_id = ?1`).bind(orderId).run();
-  }
+  if (event.eventType === "dispute.created") return applyDisputeEvent(env, object);
 }
 
 export async function POST(request: Request): Promise<Response> {

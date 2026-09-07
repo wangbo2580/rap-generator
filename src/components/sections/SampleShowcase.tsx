@@ -9,7 +9,7 @@ export function SampleShowcase() {
     <section className="sample-section sample-showcase" id="samples">
       <div className="sample-showcase-heading">
         <div><p className="plain-eyebrow light">Hear the result</p><h2>Real stories sound better than generic prompts.</h2></div>
-        <div><p>These are real MiniMax test outputs made from the same kind of briefs the product uses. No autoplay, no free generation cost, and no artist imitation.</p><Link href="/examples">Hear all sample details</Link></div>
+        <div><p>These are real production-path test outputs made from the same kind of briefs the product uses. No autoplay, no free generation cost, and no artist imitation.</p><Link href="/examples">Hear all sample details</Link></div>
       </div>
       <div className="sample-track-grid">
         {sampleTracks.slice(1).map((track) => (

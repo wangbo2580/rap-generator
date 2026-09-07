@@ -4,12 +4,12 @@ function apiBase(env: AppEnv): string {
   return env.CREEM_MODE === "prod" ? "https://api.creem.io" : "https://test-api.creem.io";
 }
 
-async function requestCreem<T>(env: AppEnv, path: string, body: Record<string, unknown>): Promise<T> {
+async function requestCreem<T>(env: AppEnv, path: string, body?: Record<string, unknown>): Promise<T> {
   if (!env.CREEM_API_KEY) throw new Error("CREEM_API_KEY_MISSING");
   const response = await fetch(`${apiBase(env)}${path}`, {
-    method: "POST",
+    method: body ? "POST" : "GET",
     headers: { "content-type": "application/json", "x-api-key": env.CREEM_API_KEY },
-    body: JSON.stringify(body),
+    ...(body ? { body: JSON.stringify(body) } : {}),
     signal: AbortSignal.timeout(12_000),
   });
   const payload = (await response.json().catch(() => null)) as T | null;
@@ -24,13 +24,17 @@ export async function createCreemCheckout(
   const payload = await requestCreem<{ id: string; checkout_url: string }>(env, "/v1/checkouts", {
     product_id: input.productId,
     request_id: input.requestId,
-    success_url: `${env.APP_ORIGIN}/billing/success`,
+    success_url: `${env.APP_ORIGIN}/billing/success?request_id=${encodeURIComponent(input.requestId)}`,
     customer: { email: input.email },
     metadata: { userId: input.userId, plan: input.plan },
   });
   const url = new URL(payload.checkout_url);
   if (url.protocol !== "https:") throw new Error("CREEM_INVALID_CHECKOUT_URL");
   return { checkoutId: payload.id, checkoutUrl: url.toString() };
+}
+
+export async function retrieveCreemCheckout(env: AppEnv, checkoutId: string): Promise<Record<string, unknown>> {
+  return requestCreem<Record<string, unknown>>(env, `/v1/checkouts?checkout_id=${encodeURIComponent(checkoutId)}`);
 }
 
 export async function createCustomerPortal(env: AppEnv, customerId: string): Promise<string> {

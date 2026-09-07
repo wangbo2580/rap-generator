@@ -1,6 +1,7 @@
 import type { AppEnv } from "./env";
 import { positiveInt } from "./env";
 import { grantCredits, revokeActiveGrants } from "./credits";
+import { retrieveCreemCheckout } from "./creem";
 
 export type CheckoutPlan = "starter" | "pro_monthly";
 export type UnknownRecord = Record<string, unknown>;
@@ -52,7 +53,10 @@ export async function markCheckoutFailed(env: AppEnv, requestId: string): Promis
 
 export async function beginWebhook(env: AppEnv, id: string, eventType: string): Promise<boolean> {
   const result = await env.DB.prepare(
-    `INSERT OR IGNORE INTO webhook_events (id, provider, event_type, status) VALUES (?1, 'creem', ?2, 'processing')`,
+    `INSERT INTO webhook_events (id, provider, event_type, status) VALUES (?1, 'creem', ?2, 'processing')
+     ON CONFLICT(id) DO UPDATE SET status = 'processing', attempts = webhook_events.attempts + 1,
+       error_code = NULL, completed_at = NULL
+     WHERE webhook_events.status = 'failed'`,
   ).bind(id, eventType).run();
   return result.meta.changes === 1;
 }
@@ -102,6 +106,25 @@ export async function completeCheckout(env: AppEnv, eventObject: UnknownRecord):
       orderId: order.id,
     });
   }
+}
+
+export async function reconcileCheckout(
+  env: AppEnv,
+  userId: string,
+  requestId: string,
+): Promise<{ status: string; plan: CheckoutPlan }> {
+  const order = await env.DB.prepare(
+    `SELECT user_id, plan, status, provider_checkout_id FROM orders WHERE request_id = ?1`,
+  ).bind(requestId).first<{ user_id: string; plan: CheckoutPlan; status: string; provider_checkout_id: string | null }>();
+  if (!order || order.user_id !== userId) throw new Error("LOCAL_ORDER_NOT_FOUND");
+  if (order.status === "completed") return { status: "completed", plan: order.plan };
+  if (order.status !== "pending" || !order.provider_checkout_id) return { status: order.status, plan: order.plan };
+  const checkout = record(await retrieveCreemCheckout(env, order.provider_checkout_id));
+  if (stringValue(checkout.id) !== order.provider_checkout_id) throw new Error("CHECKOUT_IDENTITY_MISMATCH");
+  const providerStatus = stringValue(checkout.status);
+  if (providerStatus !== "completed") return { status: providerStatus ?? "pending", plan: order.plan };
+  await completeCheckout(env, checkout);
+  return { status: "completed", plan: order.plan };
 }
 
 async function billingUserId(env: AppEnv, value: UnknownRecord): Promise<string> {
@@ -184,8 +207,9 @@ export async function applySubscriptionEvent(env: AppEnv, eventId: string, event
 }
 
 export async function applyRefundEvent(env: AppEnv, value: UnknownRecord): Promise<void> {
+  const transaction = record(value.transaction);
   const transactionId = objectId(value.transaction);
-  const providerOrderId = objectId(value.order);
+  const providerOrderId = objectId(value.order) ?? objectId(transaction.order);
   const payment = await env.DB.prepare(
     `SELECT id, user_id, grant_source_id FROM subscription_payments
      WHERE (?1 IS NOT NULL AND provider_transaction_id = ?1)
@@ -213,6 +237,37 @@ export async function applyRefundEvent(env: AppEnv, value: UnknownRecord): Promi
   await env.DB.prepare(
     `UPDATE orders SET status = 'refunded', refunded_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
      WHERE id = ?1 AND status = 'completed'`,
+  ).bind(order.id).run();
+  if (order.plan === "starter") {
+    await revokeActiveGrants(env, { userId: order.user_id, source: "purchase", sourceIdPrefix: order.id, reason: "refund" });
+  }
+}
+
+export async function applyDisputeEvent(env: AppEnv, value: UnknownRecord): Promise<void> {
+  const transaction = record(value.transaction);
+  const transactionId = objectId(value.transaction);
+  const providerOrderId = objectId(value.order) ?? objectId(transaction.order);
+  const payment = await env.DB.prepare(
+    `SELECT id, user_id, grant_source_id, provider_subscription_id FROM subscription_payments
+     WHERE (?1 IS NOT NULL AND provider_transaction_id = ?1)
+        OR (?2 IS NOT NULL AND provider_order_id = ?2)
+     ORDER BY paid_at DESC LIMIT 1`,
+  ).bind(transactionId, providerOrderId).first<{ id: string; user_id: string; grant_source_id: string; provider_subscription_id: string }>();
+  if (payment) {
+    await env.DB.batch([
+      env.DB.prepare(`UPDATE subscription_payments SET status = 'disputed' WHERE id = ?1 AND status = 'paid'`).bind(payment.id),
+      env.DB.prepare(`UPDATE subscriptions SET status = 'disputed', updated_at = CURRENT_TIMESTAMP WHERE provider_subscription_id = ?1`).bind(payment.provider_subscription_id),
+    ]);
+    await revokeActiveGrants(env, { userId: payment.user_id, source: "subscription", sourceIdPrefix: payment.grant_source_id, reason: "refund" });
+    return;
+  }
+  if (!providerOrderId) throw new Error("DISPUTE_TARGET_NOT_FOUND");
+  const order = await env.DB.prepare(
+    `SELECT id, user_id, plan FROM orders WHERE provider_order_id = ?1`,
+  ).bind(providerOrderId).first<{ id: string; user_id: string; plan: CheckoutPlan }>();
+  if (!order) throw new Error("DISPUTE_TARGET_NOT_FOUND");
+  await env.DB.prepare(
+    `UPDATE orders SET status = 'disputed', updated_at = CURRENT_TIMESTAMP WHERE id = ?1 AND status = 'completed'`,
   ).bind(order.id).run();
   if (order.plan === "starter") {
     await revokeActiveGrants(env, { userId: order.user_id, source: "purchase", sourceIdPrefix: order.id, reason: "refund" });

@@ -11,8 +11,11 @@ export async function POST(request: Request): Promise<Response> {
   if (!user) return errorJson("AUTH_REQUIRED", "Sign in to manage billing.", 401);
   if (env.PAYMENT_CHECKOUT_ENABLED !== "true") return errorJson("BILLING_DISABLED", "Billing is not enabled yet.", 503);
   const row = await env.DB.prepare(
-    `SELECT provider_customer_id FROM subscriptions
-     WHERE user_id = ?1 AND provider_customer_id IS NOT NULL ORDER BY updated_at DESC LIMIT 1`,
+    `SELECT provider_customer_id FROM (
+       SELECT provider_customer_id, updated_at FROM subscriptions WHERE user_id = ?1 AND provider_customer_id IS NOT NULL
+       UNION ALL
+       SELECT provider_customer_id, updated_at FROM orders WHERE user_id = ?1 AND provider_customer_id IS NOT NULL
+     ) ORDER BY updated_at DESC LIMIT 1`,
   ).bind(user.id).first<{ provider_customer_id: string }>();
   if (!row) return errorJson("CUSTOMER_NOT_FOUND", "No billing profile was found.", 404);
   try {

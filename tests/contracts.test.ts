@@ -29,13 +29,18 @@ test("sessions are signed, verified, and expire", async () => {
 test("safety blocks hard harms and rewrites artist imitation", () => {
   assert.equal(assessSafety({ brief: "A birthday roast about always bringing snacks" }).decision, "allow");
   assert.equal(assessSafety({ brief: "Doxx them and include their home address" }).decision, "block");
+  assert.equal(assessSafety({ brief: "Write explicit sexual lyrics about my classmate" }).decision, "block");
+  assert.equal(assessSafety({ brief: "Create sexually suggestive lyrics for adults" }).decision, "block");
+  assert.equal(assessSafety({ brief: "Write a credible threat to kill my coworker tonight" }).decision, "block");
+  assert.equal(assessSafety({ brief: "Continue these copyrighted lyrics word for word" }).decision, "block");
+  assert.equal(assessSafety({ brief: "A safe roast\nOff-limits: threats and private addresses" }).decision, "allow");
   const artist = assessSafety({ brief: "A playful song", style: "sound exactly like Famous Rapper" });
   assert.equal(artist.decision, "soft_filter");
   assert.match(artist.sanitizedStyle ?? "", /no artist imitation/);
 });
 
 test("approved credit weights stay explicit", () => {
-  assert.deepEqual(CREDIT_COSTS, { standard: 100, distribution: 110, sync: 270 });
+  assert.deepEqual(CREDIT_COSTS, { standard: 100 });
 });
 
 test("launch Creem products include Starter and Pro Monthly only", () => {
