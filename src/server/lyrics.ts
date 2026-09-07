@@ -194,9 +194,6 @@ export async function rewriteLyricsSection(
   ).bind(input.projectId, input.versionId, user?.id ?? null, guest?.subjectHash ?? null)
     .first<{ mode: LyricsMode; brief_json: string; lyrics_text: string }>();
   if (!row) throw new Error("PROJECT_NOT_FOUND");
-  const subject = user ? `user:${user.id}` : `guest:${guest!.subjectHash}`;
-  const limit = positiveInt(env.FREE_REWRITES_PER_DAY, 5);
-  if (await claimDailyQuota(env, subject, "section_rewrite", limit) === null) throw new Error("DAILY_REWRITE_LIMIT");
   const safety = assessSafety({ brief: input.instruction });
   await env.DB.prepare(
     `INSERT INTO moderation_events (id, user_id, project_id, category, decision, rule_version, input_hash, details_json)
@@ -204,6 +201,9 @@ export async function rewriteLyricsSection(
   ).bind(crypto.randomUUID(), user?.id ?? null, input.projectId, safety.categories.join(",") || "none", safety.decision,
     SAFETY_RULE_VERSION, await sha256Hex(input.instruction), JSON.stringify({ stage: "rewrite_instruction" })).run();
   if (safety.decision === "block") throw new Error("CONTENT_BLOCKED");
+  const subject = user ? `user:${user.id}` : `guest:${guest!.subjectHash}`;
+  const limit = positiveInt(env.FREE_REWRITES_PER_DAY, 5);
+  if (await claimDailyQuota(env, subject, "section_rewrite", limit) === null) throw new Error("DAILY_REWRITE_LIMIT");
   const brief = `Rewrite only the ${input.section} section. Instruction: ${input.instruction}. Existing lyrics: ${row.lyrics_text}`;
   const result = await generateLyrics(env, { mode: row.mode, brief, tone: safety.sanitizedStyle, clean: true, structure: "short" });
   const maxLyrics = Math.min(positiveInt(env.MAX_LYRICS_CHARS, 3500), 3500);

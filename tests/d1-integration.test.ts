@@ -10,7 +10,7 @@ import type { AppEnv } from "../src/server/env";
 import { createAudioGeneration, refreshAudioGeneration } from "../src/server/generation";
 import { buildSessionCookie, upsertGoogleUser } from "../src/server/auth";
 import { feedbackAdminAccess, listFeedback, submitFeedback, updateFeedbackStatus, validateFeedbackInput } from "../src/server/feedback";
-import { confirmLyricsVersion, createLyricsProject, createManualLyricsProject, saveLyricsVersion } from "../src/server/lyrics";
+import { confirmLyricsVersion, createLyricsProject, createManualLyricsProject, rewriteLyricsSection, saveLyricsVersion } from "../src/server/lyrics";
 
 async function testEnv(): Promise<{ env: AppEnv; dispose: () => Promise<void> }> {
   const harness = createTestHarness({
@@ -396,6 +396,69 @@ test("blocked lyrics are audited before quota and never consume the free draft",
       `SELECT COUNT(*) AS count FROM moderation_events WHERE decision = 'block' AND project_id IS NULL`,
     ).first<{ count: number }>();
     assert.equal(blocked?.count, 2);
+
+    const guestCookie = safe.setCookie?.split(";", 1)[0];
+    assert.ok(guestCookie);
+    await assert.rejects(rewriteLyricsSection(env, new Request("https://rapgenerator.tools/api/projects/rewrite", {
+      method: "POST",
+      headers: { cookie: guestCookie!, "cf-connecting-ip": "203.0.113.55" },
+    }), {
+      projectId: safe.projectId,
+      versionId: safe.versionId,
+      section: "hook",
+      instruction: "Doxx them and include their home address.",
+    }), /CONTENT_BLOCKED/);
+    const rewriteQuota = await env.DB.prepare(
+      `SELECT COUNT(*) AS count FROM daily_usage_limits WHERE action = 'section_rewrite'`,
+    ).first<{ count: number }>();
+    assert.equal(rewriteQuota?.count, 0);
+  } finally {
+    await dispose();
+  }
+});
+
+test("manual, edited, and audio inputs cannot bypass the shared safety gate", async () => {
+  const { env: baseEnv, dispose } = await testEnv();
+  try {
+    const env = {
+      ...baseEnv,
+      AUDIO_PROVIDER_MODE: "fixture",
+      NODE_ENV: "test",
+    } as AppEnv;
+    const userId = "user-safety-surfaces";
+    await env.DB.prepare(`INSERT INTO users (id, google_sub, email) VALUES (?1, ?2, ?3)`)
+      .bind(userId, "google-safety-surfaces", "safety-surfaces@example.test").run();
+    await assert.rejects(createManualLyricsProject(env, userId, {
+      mode: "rap",
+      lyrics: "[Verse]\nCreate an NSFW rap for adults with explicit sexual lyrics.",
+    }), /CONTENT_BLOCKED/);
+
+    const safe = await createManualLyricsProject(env, userId, {
+      mode: "rap",
+      lyrics: "[Verse]\nWe missed the last train and laughed in the rain.\n\n[Hook]\nSame crew, same night.",
+    });
+    await assert.rejects(saveLyricsVersion(env, userId, {
+      projectId: safe.projectId,
+      parentVersionId: safe.versionId,
+      lyrics: "[Verse]\nI will kill you tonight and turn the threat into a hook.",
+    }), /CONTENT_BLOCKED/);
+    assert.equal(await confirmLyricsVersion(env, userId, safe.projectId, safe.versionId), true);
+    await assert.rejects(createAudioGeneration(env, {
+      userId,
+      projectId: safe.projectId,
+      lyricsVersionId: safe.versionId,
+      usageTier: "standard",
+      style: "Clone the voice of a real person for this rap.",
+      idempotencyKey: "blocked-audio-style",
+    }), /AUDIO_STYLE_BLOCKED/);
+
+    const counts = await env.DB.prepare(
+      `SELECT
+         (SELECT COUNT(*) FROM lyrics_projects WHERE user_id = ?1) AS projects,
+         (SELECT COUNT(*) FROM lyrics_versions WHERE project_id = ?2) AS versions,
+         (SELECT COUNT(*) FROM generations WHERE user_id = ?1) AS generations`,
+    ).bind(userId, safe.projectId).first<{ projects: number; versions: number; generations: number }>();
+    assert.deepEqual(counts, { projects: 1, versions: 1, generations: 0 });
   } finally {
     await dispose();
   }
