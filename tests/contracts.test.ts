@@ -8,6 +8,7 @@ import { verifyCreemWebhook } from "../src/server/creem";
 import type { AppEnv } from "../src/server/env";
 import { generateLyrics, parseLyricsStructure } from "../src/server/lyrics-provider";
 import { assessSafety } from "../src/server/safety";
+import { runSafetyAudit } from "../src/server/safety-audit";
 import { signSession, verifySession } from "../src/server/session";
 
 test("safeReturnTo rejects external and protocol-relative redirects", () => {
@@ -41,6 +42,14 @@ test("safety blocks hard harms and rewrites artist imitation", () => {
 
 test("approved credit weights stay explicit", () => {
   assert.deepEqual(CREDIT_COSTS, { standard: 100 });
+});
+
+test("fixed production safety audit covers the complete launch matrix", () => {
+  const audit = runSafetyAudit();
+  assert.equal(audit.ruleVersion, "rap-safety-v2");
+  assert.equal(audit.allPassed, true);
+  assert.equal(audit.cases.length, 16);
+  assert.ok(audit.cases.every((testCase) => testCase.passed));
 });
 
 test("launch Creem products include Starter and Pro Monthly only", () => {

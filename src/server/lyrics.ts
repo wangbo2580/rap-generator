@@ -105,20 +105,22 @@ export async function createLyricsProject(env: AppEnv, request: Request, input: 
   const user = await currentUser(request, env);
   const guest = user ? null : await guestIdentity(env, request, true);
   if (!user && !guest) throw new Error("GUEST_IDENTITY_FAILED");
-  const subject = user ? `user:${user.id}` : `guest:${guest!.subjectHash}`;
-  const limit = positiveInt(env.FREE_FULL_DRAFTS_PER_DAY, 1);
-  if (await claimDailyQuota(env, subject, "lyrics_draft", limit) === null) throw new Error("DAILY_DRAFT_LIMIT");
-  if (guest && await claimDailyQuota(env, `ip:${guest.ipHash}`, "lyrics_draft", limit) === null) throw new Error("DAILY_DRAFT_LIMIT");
   const safety = assessSafety({ brief, style: input.tone });
   const inputHash = await sha256Hex(`${brief}\n${input.tone ?? ""}`);
-  const projectId = crypto.randomUUID();
   const inputModerationId = crypto.randomUUID();
   await env.DB.prepare(
     `INSERT INTO moderation_events (id, user_id, project_id, category, decision, rule_version, input_hash, details_json)
      VALUES (?1, ?2, NULL, ?3, ?4, ?5, ?6, ?7)`,
   ).bind(inputModerationId, user?.id ?? null, safety.categories.join(",") || "none", safety.decision, SAFETY_RULE_VERSION, inputHash,
-    JSON.stringify({ categories: safety.categories })).run();
+    JSON.stringify({ stage: "input", categories: safety.categories })).run();
   if (safety.decision === "block") throw new Error("CONTENT_BLOCKED");
+
+  // Rejected content must not consume the user's free draft or trigger a provider call.
+  const subject = user ? `user:${user.id}` : `guest:${guest!.subjectHash}`;
+  const limit = positiveInt(env.FREE_FULL_DRAFTS_PER_DAY, 1);
+  if (await claimDailyQuota(env, subject, "lyrics_draft", limit) === null) throw new Error("DAILY_DRAFT_LIMIT");
+  if (guest && await claimDailyQuota(env, `ip:${guest.ipHash}`, "lyrics_draft", limit) === null) throw new Error("DAILY_DRAFT_LIMIT");
+  const projectId = crypto.randomUUID();
   const result = await generateLyrics(env, {
     mode,
     brief,

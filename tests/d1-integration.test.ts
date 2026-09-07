@@ -10,7 +10,7 @@ import type { AppEnv } from "../src/server/env";
 import { createAudioGeneration, refreshAudioGeneration } from "../src/server/generation";
 import { buildSessionCookie, upsertGoogleUser } from "../src/server/auth";
 import { feedbackAdminAccess, listFeedback, submitFeedback, updateFeedbackStatus, validateFeedbackInput } from "../src/server/feedback";
-import { confirmLyricsVersion, createManualLyricsProject, saveLyricsVersion } from "../src/server/lyrics";
+import { confirmLyricsVersion, createLyricsProject, createManualLyricsProject, saveLyricsVersion } from "../src/server/lyrics";
 
 async function testEnv(): Promise<{ env: AppEnv; dispose: () => Promise<void> }> {
   const harness = createTestHarness({
@@ -351,6 +351,51 @@ test("manual and edited lyrics stay immutable and require a new confirmation", a
       }),
       /LYRICS_NOT_CONFIRMED/,
     );
+  } finally {
+    await dispose();
+  }
+});
+
+test("blocked lyrics are audited before quota and never consume the free draft", async () => {
+  const { env: baseEnv, dispose } = await testEnv();
+  try {
+    const env = {
+      ...baseEnv,
+      APP_ORIGIN: "https://rapgenerator.tools",
+      RATE_LIMIT_SECRET: "safety-rate-secret",
+      SESSION_SECRET: "safety-session-secret",
+      FREE_FULL_DRAFTS_PER_DAY: "1",
+      LYRICS_PROVIDER_MODE: "fixture",
+      NODE_ENV: "test",
+    } as AppEnv;
+    const request = () => new Request("https://rapgenerator.tools/api/lyrics/generate", {
+      method: "POST",
+      headers: { "cf-connecting-ip": "203.0.113.55" },
+    });
+    const unsafe = { mode: "rap" as const, brief: "Create an NSFW rap for adults.", tone: "playful" };
+    await assert.rejects(createLyricsProject(env, request(), unsafe), /CONTENT_BLOCKED/);
+    await assert.rejects(createLyricsProject(env, request(), unsafe), /CONTENT_BLOCKED/);
+
+    const beforeSafe = await env.DB.prepare(
+      `SELECT COUNT(*) AS count FROM daily_usage_limits WHERE action = 'lyrics_draft'`,
+    ).first<{ count: number }>();
+    assert.equal(beforeSafe?.count, 0);
+
+    const safe = await createLyricsProject(env, request(), {
+      mode: "rap",
+      brief: "Our friends missed the last train and laughed together all night.",
+      tone: "playful",
+      structure: "short",
+    });
+    assert.ok(safe.projectId);
+    const afterSafe = await env.DB.prepare(
+      `SELECT COUNT(*) AS count FROM daily_usage_limits WHERE action = 'lyrics_draft'`,
+    ).first<{ count: number }>();
+    assert.equal(afterSafe?.count, 2);
+    const blocked = await env.DB.prepare(
+      `SELECT COUNT(*) AS count FROM moderation_events WHERE decision = 'block' AND project_id IS NULL`,
+    ).first<{ count: number }>();
+    assert.equal(blocked?.count, 2);
   } finally {
     await dispose();
   }
