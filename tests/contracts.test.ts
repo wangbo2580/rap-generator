@@ -127,6 +127,14 @@ test("fal audio ingestion only accepts bounded MP3 data from fal media", async (
     assert.equal(downloaded.mimeType, "audio/mpeg");
     assert.equal(calls.length, 1);
     assert.equal(calls[0].authorization, null);
+    globalThis.fetch = async () => new Response("Forbidden", { status: 403 });
+    await assert.rejects(() => downloadAudioResult(env, {
+      url: "https://v3b.fal.media/files/private.mp3",
+      contentType: "audio/mpeg",
+      fileSize: 6,
+      durationMs: null,
+      providerCostMicrousd: 150_000,
+    }), /FAL_AUDIO_ACCESS_DENIED/);
     await assert.rejects(() => downloadAudioResult(env, {
       url: "https://example.com/untrusted.mp3",
       contentType: "audio/mpeg",

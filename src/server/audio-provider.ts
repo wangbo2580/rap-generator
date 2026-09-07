@@ -163,6 +163,7 @@ export async function downloadAudioResult(
   } catch {
     throw new Error("FAL_AUDIO_DOWNLOAD_FAILED");
   }
+  if (response.status === 401 || response.status === 403) throw new Error("FAL_AUDIO_ACCESS_DENIED");
   if (!response.ok) throw new Error("FAL_AUDIO_DOWNLOAD_FAILED");
   const declaredLength = Number.parseInt(response.headers.get("content-length") ?? "", 10);
   if (Number.isFinite(declaredLength) && declaredLength > maxBytes) throw new Error("FAL_AUDIO_TOO_LARGE");
