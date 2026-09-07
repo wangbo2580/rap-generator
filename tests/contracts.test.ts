@@ -18,8 +18,9 @@ test("safeReturnTo rejects external and protocol-relative redirects", () => {
 
 test("sessions are signed, verified, and expire", async () => {
   const secret = "local-test-secret";
-  const valid = await signSession({ uid: "user-1", exp: Math.floor(Date.now() / 1000) + 60 }, secret);
-  assert.deepEqual(await verifySession(valid, secret), { uid: "user-1", exp: Math.floor(Date.now() / 1000) + 60 });
+  const expiresAt = Math.floor(Date.now() / 1000) + 60;
+  const valid = await signSession({ uid: "user-1", exp: expiresAt }, secret);
+  assert.deepEqual(await verifySession(valid, secret), { uid: "user-1", exp: expiresAt });
   assert.equal(await verifySession(valid, "wrong-secret"), null);
   const expired = await signSession({ uid: "user-1", exp: 1 }, secret);
   assert.equal(await verifySession(expired, secret), null);

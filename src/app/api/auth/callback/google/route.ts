@@ -40,7 +40,10 @@ export async function GET(request: Request): Promise<Response> {
   }
   const guest = env.RATE_LIMIT_SECRET ? await guestIdentity(env, request, false) : null;
   const user = await upsertGoogleUser(env, { sub: profile.sub, email: profile.email, name: profile.name ?? null }, guest?.subjectHash ?? null);
-  const response = Response.redirect(new URL(safeReturnTo(getCookie(request, RETURN_COOKIE)), env.APP_ORIGIN), 302);
+  // Workers exposes immutable headers on Response.redirect(); construct the
+  // redirect manually so the signed session and cleanup cookies can be set.
+  const destination = new URL(safeReturnTo(getCookie(request, RETURN_COOKIE)), env.APP_ORIGIN);
+  const response = new Response(null, { status: 302, headers: { location: destination.toString() } });
   const secure = new URL(env.APP_ORIGIN).protocol === "https:";
   response.headers.append("set-cookie", await buildSessionCookie(env, user.id));
   response.headers.append("set-cookie", serializeCookie(STATE_COOKIE, "", { maxAge: 0, httpOnly: true, secure, sameSite: "Lax", path: "/" }));
