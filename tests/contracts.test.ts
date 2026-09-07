@@ -107,9 +107,14 @@ test("fal lyrics use the configured low-cost model and retain reported cost", as
 test("fal audio ingestion only accepts bounded MP3 data from fal media", async () => {
   const originalFetch = globalThis.fetch;
   try {
-    globalThis.fetch = async () => new Response(new Uint8Array([0x49, 0x44, 0x33, 0x04, 0x00, 0x00]), {
-      headers: { "content-type": "audio/mpeg", "content-length": "6" },
-    });
+    const calls: Array<{ url: string; authorization: string | null }> = [];
+    globalThis.fetch = async (input, init) => {
+      const url = String(input);
+      calls.push({ url, authorization: new Headers(init?.headers).get("authorization") });
+      return new Response(new Uint8Array([0x49, 0x44, 0x33, 0x04, 0x00, 0x00]), {
+        headers: { "content-type": "audio/mpeg", "content-length": "6" },
+      });
+    };
     const env = { FAL_KEY: "fake", MAX_PROVIDER_AUDIO_BYTES: "1024" } as AppEnv;
     const downloaded = await downloadAudioResult(env, {
       url: "https://v3b.fal.media/files/test.mp3",
@@ -120,6 +125,8 @@ test("fal audio ingestion only accepts bounded MP3 data from fal media", async (
     });
     assert.equal(downloaded.bytes.byteLength, 6);
     assert.equal(downloaded.mimeType, "audio/mpeg");
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].authorization, null);
     await assert.rejects(() => downloadAudioResult(env, {
       url: "https://example.com/untrusted.mp3",
       contentType: "audio/mpeg",

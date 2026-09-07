@@ -86,7 +86,7 @@ The base migration is `migrations/0001_init.sql`. `migrations/0002_feedback_disc
 - Security logs: 90 days where implemented by the hosting layer.
 - Transaction records: 7 years; user-facing creative data is anonymized/deleted separately.
 - Account-deletion purge target: within 30 days.
-- fal output objects request a one-hour lifetime and deny public access by default. A server-side fetch accepts only HTTPS `fal.media` hosts, a bounded MP3 payload (25 MiB default), and then writes the canonical object to private R2.
+- fal output objects use opaque, one-hour provider URLs because hosted-model output ownership prevents caller-private CDN retrieval. The server accepts only HTTPS `fal.media` hosts and a bounded MP3 payload (25 MiB default), immediately writes the canonical object to private R2, and never exposes the transient provider URL to users.
 - Audio reservations become stale after 60 minutes by default. The maintenance sweep first reconciles pending fal jobs, then releases unresolved stale reservations exactly once.
 - Feedback messages and consented reply details are retained for up to 24 months. Hourly feedback rate-limit rows are removed after 7 days. Account deletion removes the account link and reply email while retaining de-identified product-discovery content.
 

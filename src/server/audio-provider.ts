@@ -59,9 +59,11 @@ export async function submitAudioJob(
       is_instrumental: false,
       audio_setting: { sample_rate: 44100, bitrate: 256000, format: "mp3" },
     },
-    // The provider object is short-lived and private; the durable user asset is
-    // copied server-side into this application's private R2 bucket.
-    storageSettings: { expiresIn: "1h", initialAcl: { default: "forbid" } },
+    // fal's hosted models currently create the CDN object under the model app,
+    // so a caller-private ACL cannot be read back with our account token. Keep
+    // the opaque provider URL short-lived, copy it immediately, and make only
+    // the canonical R2 object private to the signed-in user.
+    storageSettings: { expiresIn: "1h", initialAcl: { default: "allow" } },
   });
   return {
     externalJobId: submission.request_id,
@@ -155,7 +157,6 @@ export async function downloadAudioResult(
   let response: Response;
   try {
     response = await fetch(url, {
-      headers: { authorization: `Key ${requireFalKey(env)}` },
       redirect: "error",
       signal: AbortSignal.timeout(45_000),
     });
