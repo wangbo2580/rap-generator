@@ -4,14 +4,13 @@ import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { ANALYTICS_CONFIG } from "@/lib/analytics-config";
+import { ANALYTICS_CONFIG, ANALYTICS_CONSENT_KEY } from "@/lib/analytics-config";
 
 type Consent = "accepted" | "rejected" | null;
-const CONSENT_KEY = "rg_analytics_consent_v1";
 
 function readConsent(): Consent {
   if (typeof window === "undefined") return null;
-  const value = window.localStorage.getItem(CONSENT_KEY);
+  const value = window.localStorage.getItem(ANALYTICS_CONSENT_KEY);
   return value === "accepted" || value === "rejected" ? value : null;
 }
 
@@ -35,14 +34,17 @@ export function AnalyticsAndConsent() {
   }, [pathname]);
 
   const choose = (value: Exclude<Consent, null>) => {
-    window.localStorage.setItem(CONSENT_KEY, value);
+    const previous = readConsent();
+    window.localStorage.setItem(ANALYTICS_CONSENT_KEY, value);
     setConsent(value);
     setOpen(false);
     void fetch("/api/consent", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ analytics: value === "accepted" }),
+      keepalive: true,
     }).catch(() => undefined);
+    if (previous === "accepted" && value === "rejected") window.location.reload();
   };
 
   if (pathname.startsWith("/admin/feedback")) return null;
