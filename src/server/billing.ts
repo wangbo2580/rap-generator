@@ -2,8 +2,9 @@ import type { AppEnv } from "./env";
 import { positiveInt } from "./env";
 import { grantCredits, revokeActiveGrants } from "./credits";
 import { retrieveCreemCheckout } from "./creem";
+import { PAID_PLANS, type CheckoutPlan } from "@/lib/plans";
 
-export type CheckoutPlan = "starter" | "pro_monthly";
+export type { CheckoutPlan } from "@/lib/plans";
 export type UnknownRecord = Record<string, unknown>;
 
 export function record(value: unknown): UnknownRecord {
@@ -26,6 +27,26 @@ export function planForProductId(env: AppEnv, productId: string): CheckoutPlan |
   if (productId === env.CREEM_PRODUCT_STARTER) return "starter";
   if (productId === env.CREEM_PRODUCT_PRO_MONTHLY) return "pro_monthly";
   return null;
+}
+
+function normalizeCreemMode(value: unknown): "test" | "prod" | null {
+  const mode = stringValue(value)?.toLowerCase();
+  if (mode === "prod" || mode === "production") return "prod";
+  if (mode === "test" || mode === "sandbox" || mode === "local") return "test";
+  return null;
+}
+
+function verifyEventMode(env: AppEnv, value: UnknownRecord): void {
+  const mode = normalizeCreemMode(value.mode) ?? normalizeCreemMode(record(value.order).mode);
+  const expectedMode = normalizeCreemMode(env.CREEM_MODE);
+  if (!expectedMode || mode !== expectedMode) throw new Error("CREEM_MODE_MISMATCH");
+}
+
+function verifyPlanAmount(plan: CheckoutPlan, amount: unknown, currency: unknown): void {
+  const expected = PAID_PLANS[plan];
+  if (Number(amount) !== expected.amountMinor || stringValue(currency)?.toUpperCase() !== expected.currency) {
+    throw new Error("CHECKOUT_AMOUNT_MISMATCH");
+  }
 }
 
 export async function createPendingOrder(env: AppEnv, userId: string, plan: CheckoutPlan, productId: string): Promise<{ orderId: string; requestId: string }> {
@@ -69,6 +90,7 @@ export async function finishWebhook(env: AppEnv, id: string, errorCode?: string)
 }
 
 export async function completeCheckout(env: AppEnv, eventObject: UnknownRecord): Promise<void> {
+  verifyEventMode(env, eventObject);
   const requestId = stringValue(eventObject.request_id);
   if (!requestId) throw new Error("CHECKOUT_REQUEST_ID_MISSING");
   const order = await env.DB.prepare(
@@ -82,6 +104,8 @@ export async function completeCheckout(env: AppEnv, eventObject: UnknownRecord):
     throw new Error("CHECKOUT_IDENTITY_MISMATCH");
   }
   const providerOrder = record(eventObject.order);
+  if (stringValue(providerOrder.status) !== "paid") throw new Error("CHECKOUT_NOT_PAID");
+  verifyPlanAmount(order.plan, providerOrder.amount, providerOrder.currency);
   const subscriptionId = objectId(eventObject.subscription);
   const customerId = objectId(eventObject.customer) ?? objectId(providerOrder.customer);
   const amountMinor = Number(providerOrder.amount_paid ?? providerOrder.amount ?? 0);
@@ -132,9 +156,7 @@ async function billingUserId(env: AppEnv, value: UnknownRecord): Promise<string>
   const direct = stringValue(metadata.userId);
   if (direct) return direct;
   const subscriptionId = stringValue(value.id);
-  const customer = record(value.customer);
   const customerId = objectId(value.customer);
-  const email = stringValue(customer.email);
   const row = await env.DB.prepare(
     `SELECT user_id FROM orders
      WHERE (?1 IS NOT NULL AND provider_subscription_id = ?1)
@@ -142,18 +164,17 @@ async function billingUserId(env: AppEnv, value: UnknownRecord): Promise<string>
      ORDER BY updated_at DESC LIMIT 1`,
   ).bind(subscriptionId, customerId).first<{ user_id: string }>();
   if (row?.user_id) return row.user_id;
-  if (email) {
-    const user = await env.DB.prepare(`SELECT id FROM users WHERE lower(email) = lower(?1)`).bind(email).first<{ id: string }>();
-    if (user) return user.id;
-  }
   throw new Error("SUBSCRIPTION_USER_NOT_FOUND");
 }
 
 export async function applySubscriptionEvent(env: AppEnv, eventId: string, eventType: string, value: UnknownRecord, eventAt: string): Promise<void> {
+  verifyEventMode(env, value);
   const subscriptionId = stringValue(value.id);
   if (!subscriptionId) throw new Error("SUBSCRIPTION_ID_MISSING");
   const product = objectId(value.product);
   if (!product || planForProductId(env, product) !== "pro_monthly") throw new Error("SUBSCRIPTION_PRODUCT_UNKNOWN");
+  const productRecord = record(value.product);
+  if (eventType === "subscription.paid") verifyPlanAmount("pro_monthly", productRecord.price, productRecord.currency);
   const userId = await billingUserId(env, value);
   const statusMap: Record<string, string> = {
     "subscription.paid": "active",
@@ -185,10 +206,10 @@ export async function applySubscriptionEvent(env: AppEnv, eventId: string, event
     periodStart, periodEnd, status === "scheduled_cancel" ? 1 : 0, eventAt).run();
   if (eventType === "subscription.paid") {
     const grantSourceId = `${subscriptionId}:${periodStart}`;
-    const transactionId = objectId(value.transaction) ?? objectId(value.last_transaction);
+    const transactionId = objectId(value.transaction) ?? stringValue(value.last_transaction_id) ?? objectId(value.last_transaction);
     const orderId = objectId(value.order);
-    const amountMinor = Number(value.amount_paid ?? record(value.transaction).amount_paid ?? record(value.transaction).amount ?? 0);
-    const currency = stringValue(value.currency) ?? stringValue(record(value.transaction).currency) ?? "USD";
+    const amountMinor = Number(value.amount_paid ?? record(value.transaction).amount_paid ?? record(value.transaction).amount ?? productRecord.price ?? 0);
+    const currency = stringValue(value.currency) ?? stringValue(record(value.transaction).currency) ?? stringValue(productRecord.currency) ?? "USD";
     await env.DB.prepare(
       `INSERT OR IGNORE INTO subscription_payments
        (id, user_id, provider_subscription_id, provider_transaction_id, provider_order_id, grant_source_id,

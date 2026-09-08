@@ -15,7 +15,7 @@ export async function POST(request: Request): Promise<Response> {
   const plan = body?.plan;
   if (!plan || !["starter", "pro_monthly"].includes(plan)) return errorJson("UNKNOWN_PLAN", "Choose Starter or Pro Monthly.", 400);
   const productId = productIdForPlan(env, plan);
-  if (!productId || productId.startsWith("PLACEHOLDER")) return errorJson("CREEM_NOT_CONFIGURED", "Creem Test Mode is not configured.", 503);
+  if (!productId || productId.startsWith("PLACEHOLDER")) return errorJson("CREEM_NOT_CONFIGURED", "Secure checkout is not configured.", 503);
   const pending = await createPendingOrder(env, user.id, plan, productId);
   try {
     const checkout = await createCreemCheckout(env, { productId, requestId: pending.requestId, userId: user.id, email: user.email, plan });

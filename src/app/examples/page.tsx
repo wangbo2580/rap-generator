@@ -31,7 +31,7 @@ export default function ExamplesPage() {
           <article><span>02</span><h2>Real output</h2><p>The MP3s are saved provider-test results, not a polished stock-audio placeholder.</p></article>
           <article><span>03</span><h2>Human review</h2><p>Generation can still mispronounce or miss the mood. Review every paid result before sharing it.</p></article>
         </section>
-        <div className="policy-notice"><strong>Ready to write?</strong><div>Start with free editable lyrics. Paid checkout is currently unavailable while payment review is completed. <Link href="/#studio">Open the lyric studio.</Link></div></div>
+        <div className="policy-notice"><strong>Ready to write?</strong><div>Start with free editable lyrics, then choose a credit pack or monthly plan only when the words feel right. <Link href="/#studio">Open the lyric studio.</Link> <Link href="/pricing">View pricing.</Link></div></div>
       </main>
     </PageShell>
   );

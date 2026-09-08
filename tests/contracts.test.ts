@@ -6,6 +6,7 @@ import { CREDIT_COSTS, downloadAudioResult } from "../src/server/audio-provider"
 import { planForProductId, productIdForPlan } from "../src/server/billing";
 import { verifyCreemWebhook } from "../src/server/creem";
 import type { AppEnv } from "../src/server/env";
+import { PAID_PLANS } from "../src/lib/plans";
 import { generateLyrics, parseLyricsStructure } from "../src/server/lyrics-provider";
 import { assessSafety } from "../src/server/safety";
 import { runSafetyAudit } from "../src/server/safety-audit";
@@ -58,6 +59,13 @@ test("launch Creem products include Starter and Pro Monthly only", () => {
   assert.equal(productIdForPlan(env, "pro_monthly"), "pro-id");
   assert.equal(planForProductId(env, "pro-id"), "pro_monthly");
   assert.equal(planForProductId(env, "annual-id"), null);
+  assert.deepEqual(PAID_PLANS.starter, {
+    key: "starter", name: "Starter Pack", amountMinor: 499, price: "$4.99", suffix: " once",
+    currency: "USD", credits: 600,
+    description: "600 Studio Credits for about 6 complete rap renders. Purchased credits expire after 12 months.",
+  });
+  assert.equal(PAID_PLANS.pro_monthly.amountMinor, 899);
+  assert.equal(PAID_PLANS.pro_monthly.credits, 1200);
 });
 
 test("Creem webhook HMAC rejects tampering", async () => {

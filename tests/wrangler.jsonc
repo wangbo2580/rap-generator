@@ -21,7 +21,10 @@
   "vars": {
     "APP_ORIGIN": "http://localhost:3000",
     "NODE_ENV": "test",
+    "CREEM_MODE": "test",
+    "CREEM_PRODUCT_STARTER": "test-starter",
     "CREEM_PRODUCT_PRO_MONTHLY": "test-pro-monthly",
+    "STARTER_CREDITS": "600",
     "PRO_MONTHLY_CREDITS": "1200"
   }
 }

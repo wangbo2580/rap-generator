@@ -1,0 +1,50 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rap-generator-creem-test",
+  "main": "custom-worker.ts",
+  "compatibility_date": "2026-09-05",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "rap-generator-creem-test-db",
+      "database_id": "571d9c6c-9bfb-405f-875b-ea45f8076756",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "AUDIO",
+      "bucket_name": "rap-generator-creem-test-audio"
+    }
+  ],
+  "vars": {
+    "APP_ORIGIN": "https://rap-generator-creem-test.wbo861496.workers.dev",
+    "GOOGLE_REDIRECT_URI": "https://rap-generator-creem-test.wbo861496.workers.dev/api/auth/callback/google",
+    "CREEM_MODE": "test",
+    "CREEM_PRODUCT_STARTER": "prod_b3OwzT2vQhWmZCTygtvI6",
+    "CREEM_PRODUCT_PRO_MONTHLY": "prod_2vYpfhZl18eRBwW4Reb1ah",
+    "PAYMENT_CHECKOUT_ENABLED": "true",
+    "LYRICS_PROVIDER_MODE": "disabled",
+    "AUDIO_PROVIDER_MODE": "disabled",
+    "FAL_LYRICS_MODEL": "qwen/qwen3-30b-a3b-instruct-2507",
+    "FAL_AUDIO_MODEL": "fal-ai/minimax-music/v2.6",
+    "FAL_AUDIO_COST_MICROUSD": "150000",
+    "MAX_PROVIDER_AUDIO_BYTES": "26214400",
+    "AUDIO_RESERVATION_TTL_MINUTES": "60",
+    "FREE_FULL_DRAFTS_PER_DAY": "1",
+    "FREE_REWRITES_PER_DAY": "5",
+    "FEEDBACK_ADMIN_EMAILS": "wbo861496@gmail.com",
+    "FEEDBACK_SUBMISSIONS_PER_HOUR": "5",
+    "STARTER_CREDITS": "600",
+    "PRO_MONTHLY_CREDITS": "1200",
+    "PURCHASE_CREDIT_TTL_DAYS": "365",
+    "MAX_BRIEF_CHARS": "6000",
+    "MAX_LYRICS_CHARS": "3500"
+  }
+}

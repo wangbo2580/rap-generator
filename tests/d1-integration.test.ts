@@ -5,7 +5,7 @@ import test from "node:test";
 import { createTestHarness } from "wrangler";
 
 import { creditBalance, grantCredits, releaseReservation, reserveCredits } from "../src/server/credits";
-import { applyDisputeEvent, applyRefundEvent, applySubscriptionEvent, beginWebhook, finishWebhook, reconcileCheckout } from "../src/server/billing";
+import { applyDisputeEvent, applyRefundEvent, applySubscriptionEvent, beginWebhook, completeCheckout, finishWebhook, reconcileCheckout } from "../src/server/billing";
 import type { AppEnv } from "../src/server/env";
 import { createAudioGeneration, refreshAudioGeneration } from "../src/server/generation";
 import { buildSessionCookie, upsertGoogleUser } from "../src/server/auth";
@@ -89,16 +89,20 @@ test("subscription renewals create period-scoped grants and refund only the matc
     const firstStart = "2026-09-01T00:00:00.000Z";
     const secondStart = "2026-10-01T00:00:00.000Z";
     await applySubscriptionEvent(env, "event-first", "subscription.paid", {
-      id: "sub-pro", product: "test-pro-monthly", current_period_start_date: firstStart,
+      id: "sub-pro", mode: "test", product: { id: "test-pro-monthly", price: 899, currency: "USD" }, current_period_start_date: firstStart,
       current_period_end_date: secondStart, transaction: { id: "txn-first", amount: 899, currency: "USD" },
     }, firstStart);
     await applySubscriptionEvent(env, "event-renewal", "subscription.paid", {
-      id: "sub-pro", product: "test-pro-monthly", current_period_start_date: secondStart,
-      current_period_end_date: "2026-11-01T00:00:00.000Z", transaction: { id: "txn-renewal", amount: 899, currency: "USD" },
+      id: "sub-pro", mode: "test", product: { id: "test-pro-monthly", price: 899, currency: "USD" }, current_period_start_date: secondStart,
+      current_period_end_date: "2026-11-01T00:00:00.000Z", last_transaction_id: "txn-renewal",
     }, secondStart);
     assert.equal(await creditBalance(env, userId), 2400);
     const payments = await env.DB.prepare(`SELECT COUNT(*) AS count FROM subscription_payments WHERE user_id = ?1`).bind(userId).first<{ count: number }>();
     assert.equal(payments?.count, 2);
+    const renewal = await env.DB.prepare(
+      `SELECT provider_transaction_id FROM subscription_payments WHERE id = 'event-renewal'`,
+    ).first<{ provider_transaction_id: string }>();
+    assert.equal(renewal?.provider_transaction_id, "txn-renewal");
     await applyRefundEvent(env, { transaction: { id: "txn-renewal" } });
     assert.equal(await creditBalance(env, userId), 1200);
     const firstGrant = await env.DB.prepare(
@@ -159,6 +163,45 @@ test("failed Creem webhook events can retry while completed events stay idempote
   }
 });
 
+test("Creem grants reject external email matching, wrong modes, and wrong amounts", async () => {
+  const { env, dispose } = await testEnv();
+  try {
+    await env.DB.prepare(`INSERT INTO users (id, google_sub, email) VALUES ('user-guard', 'google-guard', 'guard@example.test')`).run();
+    await assert.rejects(
+      applySubscriptionEvent(env, "external-event", "subscription.paid", {
+        id: "external-sub", mode: "test", product: { id: "test-pro-monthly", price: 899, currency: "USD" },
+        customer: { id: "external-customer", email: "guard@example.test" },
+        current_period_start_date: "2026-09-01T00:00:00.000Z",
+        current_period_end_date: "2026-10-01T00:00:00.000Z",
+        last_transaction_id: "external-transaction",
+      }, "2026-09-01T00:00:00.000Z"),
+      /SUBSCRIPTION_USER_NOT_FOUND/,
+    );
+
+    await env.DB.prepare(
+      `INSERT INTO orders (id, request_id, user_id, provider, mode, plan, product_id, status)
+       VALUES ('guard-order', 'guard-request', 'user-guard', 'creem', 'test', 'starter', 'test-starter', 'pending')`,
+    ).run();
+    const checkout = {
+      id: "guard-checkout", request_id: "guard-request", status: "completed",
+      product: { id: "test-starter" }, metadata: { userId: "user-guard", plan: "starter" },
+      order: { id: "guard-provider-order", status: "paid", amount: 499, currency: "USD", mode: "test" },
+      customer: { id: "guard-customer" },
+    };
+    await assert.rejects(
+      completeCheckout(env, { ...checkout, mode: "prod" }),
+      /CREEM_MODE_MISMATCH/,
+    );
+    await assert.rejects(
+      completeCheckout(env, { ...checkout, mode: "test", order: { ...checkout.order, amount: 99 } }),
+      /CHECKOUT_AMOUNT_MISMATCH/,
+    );
+    assert.equal(await creditBalance(env, "user-guard"), 0);
+  } finally {
+    await dispose();
+  }
+});
+
 test("checkout return reconciliation verifies Creem state before granting Starter credits", async () => {
   const { env: baseEnv, dispose } = await testEnv();
   const originalFetch = globalThis.fetch;
@@ -183,9 +226,9 @@ test("checkout return reconciliation verifies Creem state before granting Starte
       assert.equal(String(input), "https://test-api.creem.io/v1/checkouts?checkout_id=checkout-reconcile");
       assert.equal(init?.method, "GET");
       return new Response(JSON.stringify({
-        id: "checkout-reconcile", status: "completed", request_id: "request-reconcile",
+        id: "checkout-reconcile", mode: "test", status: "completed", request_id: "request-reconcile",
         product: { id: "test-starter" }, metadata: { userId: "user-reconcile", plan: "starter" },
-        customer: { id: "customer-reconcile" }, order: { id: "provider-order-reconcile", amount: 499, currency: "USD" },
+        customer: { id: "customer-reconcile" }, order: { id: "provider-order-reconcile", status: "paid", amount: 499, currency: "USD", mode: "test" },
       }), { headers: { "content-type": "application/json" } });
     };
     assert.deepEqual(await reconcileCheckout(env, "user-reconcile", "request-reconcile"), { status: "completed", plan: "starter" });
