@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { ToolLanding, type ToolPageData } from "@/components/sections/ToolLanding";
 
-export const metadata: Metadata = { title: "AI Roast Generator — Playful Roasts With Boundaries", description: "Create a short roast from shared context. Choose the intensity, protect off-limits topics, and expand it into a diss track." };
+export const metadata: Metadata = {
+  title: "AI Roast Generator — Playful Roasts With Boundaries",
+  description: "Create a short roast from shared context. Choose the intensity, protect off-limits topics, and expand it into a diss track.",
+  alternates: { canonical: "/ai-roast-generator" },
+};
 const data: ToolPageData = {
   eyebrow: "Short, playful, controlled",
   title: "AI Roast Generator for Playful Jokes",

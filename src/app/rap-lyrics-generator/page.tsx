@@ -4,6 +4,7 @@ import { ToolLanding, type ToolPageData } from "@/components/sections/ToolLandin
 export const metadata: Metadata = {
   title: "Free Rap Lyrics Generator — Verses and Hooks",
   description: "Generate structured rap lyrics from your topic and story, then edit every line before you copy or approve the draft.",
+  alternates: { canonical: "/rap-lyrics-generator" },
 };
 
 const data: ToolPageData = {

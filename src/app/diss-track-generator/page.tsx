@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import { ToolLanding, type ToolPageData } from "@/components/sections/ToolLanding";
 
-export const metadata: Metadata = { title: "Diss Track Generator — Personal, Playful and Editable", description: "Write a diss track from real context, inside jokes, intensity, and off-limits topics. Edit the lyrics before you make audio." };
+export const metadata: Metadata = {
+  title: "Diss Track Generator — Write a Diss Song Online",
+  description: "Use this free diss track generator to turn an inside joke or battle idea into editable lyrics. Set the intensity and off-limits topics before optional audio.",
+  alternates: { canonical: "/diss-track-generator" },
+};
 const data: ToolPageData = {
-  eyebrow: "Personal without crossing the line",
-  title: "Diss Track Generator With Boundaries",
-  description: "Add the relationship, roast fuel, intensity, and off-limits topics before writing the first bar.",
+  eyebrow: "Free diss lyrics · Editable before audio",
+  title: "Diss Track Generator for Friends and Battles",
+  description: "Make a diss track from a real moment, an inside joke, or a battle angle. Set the intensity and off-limits topics before the first bar.",
   mode: "diss",
   introTitle: "Specific jokes land. Real harm does not.",
   intro: "The strongest friend-group diss tracks come from shared context. Tell us what happened, choose the energy, and protect the topics that should stay out.",
@@ -29,6 +33,7 @@ const data: ToolPageData = {
     ],
   },
   faqs: [
+    ["Is this a free diss track generator?", "Yes. You can create one complete diss lyric project per day without a card, edit every line, and copy the lyrics. Optional audio uses Studio Credits."],
     ["Can I make a diss track for a friend?", "Yes, when the joke is consensual and stays within the boundaries you set."],
     ["What content is blocked?", "Real threats, doxxing, hate, harassment, non-consensual intimate content, and content targeting minors are blocked."],
     ["Can I choose how intense it feels?", "Yes. Start playful, then choose a more competitive tone without removing the safety boundary."],
