@@ -5,7 +5,15 @@ import type { AppEnv } from "./src/server/env";
 import { runRetention } from "./src/server/retention";
 
 export default {
-  fetch: handler.fetch,
+  fetch(request: Request, env: AppEnv, context: ExecutionContext) {
+    const url = new URL(request.url);
+    if (url.protocol !== "https:" || url.hostname === "www.rapgenerator.tools") {
+      url.protocol = "https:";
+      url.hostname = "rapgenerator.tools";
+      return Response.redirect(url.toString(), 308);
+    }
+    return handler.fetch(request, env, context);
+  },
   scheduled(_controller: ScheduledController, env: AppEnv, context: ExecutionContext) {
     context.waitUntil(
       runRetention(env)

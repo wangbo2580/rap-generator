@@ -5,7 +5,7 @@ import { PageShell } from "@/components/layout/PageShell";
 import { SamplePlayer } from "@/components/sections/SamplePlayer";
 import { sampleTracks } from "@/lib/sample-tracks";
 
-export const metadata: Metadata = { title: "Rap Examples", description: "Listen to real Rap Generator provider-test outputs for inside jokes, birthday roasts, short videos, and fast flows." };
+export const metadata: Metadata = { title: "Rap Examples", description: "Listen to real Rap Generator provider-test outputs for inside jokes, birthday roasts, short videos, and fast flows.", alternates: { canonical: "/examples" } };
 
 export default function ExamplesPage() {
   return (

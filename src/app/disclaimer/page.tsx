@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { InfoPage } from "@/components/layout/InfoPage";
 
-export const metadata: Metadata = { title: "AI & Music Disclaimer", description: "Important limits that apply to AI-assisted lyrics and generated audio." };
+export const metadata: Metadata = { title: "AI & Music Disclaimer", description: "Important limits that apply to AI-assisted lyrics and generated audio.", alternates: { canonical: "/disclaimer" } };
 
 export default function DisclaimerPage() {
   return <InfoPage eyebrow="Before you publish" title="AI & Music Disclaimer" updated="September 7, 2026" intro={<p>AI output needs human review. A fluent result can still be wrong, inappropriate, or too similar to existing material.</p>} notice={<>Public demos are test outputs created through a third-party AI integration. Rap Generator is independent and is not endorsed by, affiliated with, or an official product of any model provider or artist.</>} sections={[

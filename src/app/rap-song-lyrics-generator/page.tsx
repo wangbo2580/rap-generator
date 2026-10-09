@@ -4,6 +4,7 @@ import { ToolLanding, type ToolPageData } from "@/components/sections/ToolLandin
 export const metadata: Metadata = {
   title: "Rap Song Lyrics Generator — Hooks, Verses and Structure",
   description: "Turn an idea into structured rap song lyrics with a hook and verses. Edit the words first, then decide whether you want to make audio.",
+  alternates: { canonical: "/rap-song-lyrics-generator" },
 };
 
 const data: ToolPageData = {

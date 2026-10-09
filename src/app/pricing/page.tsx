@@ -4,7 +4,7 @@ import { CheckoutButton } from "@/components/billing/CheckoutButton";
 import { PageShell } from "@/components/layout/PageShell";
 import { PAID_PLANS, type CheckoutPlan } from "@/lib/plans";
 
-export const metadata: Metadata = { title: "Pricing", description: "Write rap lyrics free and compare Rap Generator's Starter and Pro credit options." };
+export const metadata: Metadata = { title: "Pricing", description: "Write rap lyrics free and compare Rap Generator's Starter and Pro credit options.", alternates: { canonical: "/pricing" } };
 
 const plans: Array<{ kicker: string; price: string; suffix: string; copy: string; items: string[]; plan?: CheckoutPlan }> = [
   { kicker: "Free", price: "$0", suffix: "", copy: "Find the bars before spending a credit.", items: ["1 complete lyric project per day", "5 section rewrites per day", "Edit and copy lyrics", "No payment card required"] },

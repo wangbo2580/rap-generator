@@ -71,6 +71,6 @@ export function ToolPageHero({ eyebrow, title, description, href, cta, note }: {
 }
 
 export function RelatedTools() {
-  const links = [["Rap Generator", "/"], ["Rap Lyrics Generator", "/rap-lyrics-generator"], ["AI Rap Lyrics Generator", "/ai-rap-lyrics-generator"], ["Rap Song Lyrics Generator", "/rap-song-lyrics-generator"], ["Diss Track Generator", "/diss-track-generator"], ["Rap Name Generator", "/rap-name-generator"], ["AI Roast Generator", "/ai-roast-generator"]];
+  const links = [["Rap Generator", "/"], ["Rap Line Generator", "/rap-line-generator"], ["Rap Hook Generator", "/rap-hook-generator"], ["Rap Verse Generator", "/rap-verse-generator"], ["Rap Lyrics Generator", "/rap-lyrics-generator"], ["Rap Song Lyrics Generator", "/rap-song-lyrics-generator"], ["Freestyle Rap Generator", "/freestyle-rap-generator"], ["Rap Battle Generator", "/rap-battle-generator"], ["Diss Track Generator", "/diss-track-generator"], ["Rap Name Generator", "/rap-name-generator"], ["AI Roast Generator", "/ai-roast-generator"]];
   return <section className="related-tools"><p className="plain-eyebrow">Keep creating</p><h2>Browse all rap tools</h2><div>{links.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}</div></section>;
 }

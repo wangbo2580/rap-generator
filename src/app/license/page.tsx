@@ -5,6 +5,7 @@ import { InfoPage } from "@/components/layout/InfoPage";
 export const metadata: Metadata = {
   title: "Audio Rights & License",
   description: "Understand the permitted uses and important limits for Rap Generator lyrics and audio.",
+  alternates: { canonical: "/license" },
 };
 
 export default function LicensePage() {

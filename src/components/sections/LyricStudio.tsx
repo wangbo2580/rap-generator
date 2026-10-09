@@ -48,6 +48,17 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
   const [hookAnchor, setHookAnchor] = useState("");
   const [songShape, setSongShape] = useState("hook, verse 1, hook, verse 2, hook");
   const [energyArc, setEnergyArc] = useState("build from reflective to confident");
+  const [lineCount, setLineCount] = useState("4 lines");
+  const [rhymePattern, setRhymePattern] = useState("rhyming couplets");
+  const [punchlineDirection, setPunchlineDirection] = useState("finish with the strongest image");
+  const [hookLength, setHookLength] = useState("4-line chorus");
+  const [repeatStyle, setRepeatStyle] = useState("repeat the anchor at the start and finish");
+  const [verseLength, setVerseLength] = useState("16 bars");
+  const [promptWords, setPromptWords] = useState("");
+  const [rhymeDifficulty, setRhymeDifficulty] = useState("approachable");
+  const [battleRounds, setBattleRounds] = useState("one round each");
+  const [responderName, setResponderName] = useState("");
+  const [responseStyle, setResponseStyle] = useState("witty comeback");
   const [lyricsText, setLyricsText] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [message, setMessage] = useState("");
@@ -130,7 +141,11 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
     }
     setState("loading");
     trackEvent("tool_submit", { mode, page: window.location.pathname });
-    const brief = composeLyricsBrief({ story, person, details, limits, variant, perspective, delivery, hookAnchor, songShape, energyArc });
+    const brief = composeLyricsBrief({
+      story, person, details, limits, variant, perspective, delivery, hookAnchor, songShape, energyArc,
+      lineCount, rhymePattern, punchlineDirection, hookLength, repeatStyle, verseLength, promptWords,
+      rhymeDifficulty, battleRounds, responderName, responseStyle,
+    });
     try {
       const response = await fetch("/api/lyrics/generate", {
         method: "POST",
@@ -258,6 +273,51 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
               </div>
               <label htmlFor="song-hook-anchor">Hook idea or repeatable phrase</label>
               <input id="song-hook-anchor" value={hookAnchor} onChange={(event) => setHookAnchor(event.target.value)} placeholder="The line or idea listeners should remember" maxLength={160} />
+            </fieldset> : null}
+            {variant === "rap-lines" ? <fieldset className="direction-fields">
+              <legend>Shape these rap lines</legend>
+              <p>Choose an exact size and rhyme pattern so the result is a usable set of bars, not a full song.</p>
+              <div className="field-grid">
+                <div><label htmlFor="line-count">Number of lines</label><select id="line-count" value={lineCount} onChange={(event) => setLineCount(event.target.value)}><option value="2 lines">2 lines</option><option value="4 lines">4 lines</option><option value="8 lines">8 lines</option></select></div>
+                <div><label htmlFor="line-rhyme">Rhyme pattern</label><select id="line-rhyme" value={rhymePattern} onChange={(event) => setRhymePattern(event.target.value)}><option value="rhyming couplets">Couplets — AABB</option><option value="alternating rhyme">Alternating — ABAB</option><option value="flexible internal rhymes">Flexible internal rhymes</option></select></div>
+              </div>
+              <label htmlFor="line-payoff">Last-line payoff</label><select id="line-payoff" value={punchlineDirection} onChange={(event) => setPunchlineDirection(event.target.value)}><option value="finish with the strongest image">Strongest image</option><option value="finish with a clean punchline">Clean punchline</option><option value="finish with an open-ended setup">Open-ended setup</option></select>
+            </fieldset> : null}
+            {variant === "rap-hook" ? <fieldset className="direction-fields">
+              <legend>Build a repeatable rap hook</legend>
+              <p>Set the chorus length and repetition before the draft so the hook stays memorable and easy to edit.</p>
+              <div className="field-grid">
+                <div><label htmlFor="hook-length">Hook length</label><select id="hook-length" value={hookLength} onChange={(event) => setHookLength(event.target.value)}><option value="2-line refrain">2-line refrain</option><option value="4-line chorus">4-line chorus</option><option value="8-line hook">8-line hook</option></select></div>
+                <div><label htmlFor="repeat-style">Repetition</label><select id="repeat-style" value={repeatStyle} onChange={(event) => setRepeatStyle(event.target.value)}><option value="repeat the anchor at the start and finish">Anchor first and last</option><option value="repeat the anchor every other line">Anchor every other line</option><option value="use one final repeated tag">Final repeated tag</option></select></div>
+              </div>
+              <label htmlFor="hook-phrase">Must-use phrase</label><input id="hook-phrase" value={hookAnchor} onChange={(event) => setHookAnchor(event.target.value)} placeholder="The short phrase listeners should remember" maxLength={160} />
+            </fieldset> : null}
+            {variant === "rap-verse" ? <fieldset className="direction-fields">
+              <legend>Direct one complete rap verse</legend>
+              <p>Choose the bar count, rhyme scheme, and flow for a verse that develops one idea from setup to finish.</p>
+              <div className="field-grid">
+                <div><label htmlFor="verse-length">Verse length</label><select id="verse-length" value={verseLength} onChange={(event) => setVerseLength(event.target.value)}><option value="8 bars">8 bars</option><option value="16 bars">16 bars</option><option value="24 bars">24 bars</option></select></div>
+                <div><label htmlFor="verse-rhyme">Rhyme scheme</label><select id="verse-rhyme" value={rhymePattern} onChange={(event) => setRhymePattern(event.target.value)}><option value="rhyming couplets">Couplets — AABB</option><option value="alternating rhyme">Alternating — ABAB</option><option value="multisyllabic internal rhymes">Internal and multisyllabic</option></select></div>
+                <div><label htmlFor="verse-flow">Flow direction</label><select id="verse-flow" value={delivery} onChange={(event) => setDelivery(event.target.value)}><option value="conversational">Conversational</option><option value="punchy">Punchy</option><option value="melodic">Melodic</option><option value="steady">Steady</option></select></div>
+              </div>
+            </fieldset> : null}
+            {variant === "freestyle" ? <fieldset className="direction-fields">
+              <legend>Prepare a freestyle practice verse</legend>
+              <p>Add a few prompt words and choose the difficulty. The result is a practice draft you can read, revise, or rap over a beat.</p>
+              <div className="field-grid">
+                <div><label htmlFor="freestyle-length">Practice length</label><select id="freestyle-length" value={verseLength} onChange={(event) => setVerseLength(event.target.value)}><option value="8 bars">8 bars</option><option value="16 bars">16 bars</option><option value="24 bars">24 bars</option></select></div>
+                <div><label htmlFor="rhyme-difficulty">Rhyme difficulty</label><select id="rhyme-difficulty" value={rhymeDifficulty} onChange={(event) => setRhymeDifficulty(event.target.value)}><option value="approachable">Approachable</option><option value="mixed internal rhymes">Intermediate</option><option value="dense multisyllabic rhymes">Advanced</option></select></div>
+              </div>
+              <label htmlFor="prompt-words">Prompt words</label><input id="prompt-words" value={promptWords} onChange={(event) => setPromptWords(event.target.value)} placeholder="Subway, sunrise, receipt, second chance" maxLength={180} />
+            </fieldset> : null}
+            {variant === "rap-battle" ? <fieldset className="direction-fields">
+              <legend>Set up a two-sided rap battle</legend>
+              <p>Create labeled turns for both sides. Keep the exchange fictional or consensual and focus on harmless habits—not identity or private life.</p>
+              <div className="field-grid">
+                <div><label htmlFor="responder-name">Who answers back?</label><input id="responder-name" value={responderName} onChange={(event) => setResponderName(event.target.value)} placeholder="A nickname or fictional rival" maxLength={100} /></div>
+                <div><label htmlFor="battle-rounds">Rounds</label><select id="battle-rounds" value={battleRounds} onChange={(event) => setBattleRounds(event.target.value)}><option value="one round each">1 round each</option><option value="two short rounds each">2 short rounds each</option></select></div>
+                <div><label htmlFor="response-style">Comeback style</label><select id="response-style" value={responseStyle} onChange={(event) => setResponseStyle(event.target.value)}><option value="witty comeback">Witty comeback</option><option value="competitive rebuttal">Competitive rebuttal</option><option value="playful reversal">Playful reversal</option></select></div>
+              </div>
             </fieldset> : null}
             <label className="clean-toggle"><input type="checkbox" checked={clean} onChange={(event) => setClean(event.target.checked)} /><span><strong>Keep the language clean</strong><small>Turn this off only to allow profanity. Sexual or NSFW content is never allowed.</small></span></label>
           </> : <>
