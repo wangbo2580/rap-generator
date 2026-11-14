@@ -39,6 +39,12 @@ const data: ToolPageData = {
     ["Does AI write the entire rap?", "It can create a structured first draft from your brief. You remain in control and can edit any section before you approve or copy it."],
     ["Can it copy a specific rapper?", "No. Named-artist imitation is not supported. Describe the mood, energy, structure, and subject instead."],
     ["Does this also cover AI rap lyric generator?", "Yes. The singular and plural versions describe the same AI-assisted lyric-writing task and are served by this page."],
+    ["When should I use the AI rap generator instead?", "Use this page to direct a lyric draft. Use the AI rap generator when you want that draft and then a full MP3 for 100 Studio Credits."],
+  ],
+  links: [
+    ["AI rap generator", "/ai-rap-generator"],
+    ["AI rap song generator", "/ai-rap-song-generator"],
+    ["Pricing", "/pricing"],
   ],
 };
 

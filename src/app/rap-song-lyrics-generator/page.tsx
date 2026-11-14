@@ -39,6 +39,13 @@ const data: ToolPageData = {
     ["Can I edit only the hook?", "Yes. The generated draft is editable, so you can keep the verses and change only the hook before approval."],
     ["Is the rap song lyrics generator free?", "Yes. One complete AI-assisted lyric draft is available per day without a payment card."],
     ["Does this also cover rap song lyric generator?", "Yes. The singular and plural versions describe the same song-lyrics task and are served by this page."],
+    ["When should I use the rap song generator instead?", "Use this page to plan the lyric structure. Use the rap song generator when the goal is a complete song file after you approve those lyrics."],
+  ],
+  links: [
+    ["Rap song generator", "/rap-song-generator"],
+    ["AI rap song generator", "/ai-rap-song-generator"],
+    ["Rap verse generator", "/rap-verse-generator"],
+    ["Pricing", "/pricing"],
   ],
 };
 

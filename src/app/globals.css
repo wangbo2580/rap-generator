@@ -310,6 +310,12 @@ h3 { margin: 0; }
 .related-tools > div { max-width: 900px; margin: 36px auto 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .related-tools a { padding: 13px 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper-card); font-size: 0.86rem; font-weight: 800; }
 .related-tools a:hover { border-color: var(--orange); color: var(--orange-dark); }
+.tool-paths { padding: 72px max(32px, calc((100vw - 1120px) / 2)) 8px; background: var(--paper); }
+.tool-paths h2 { font-size: clamp(2rem, 3vw, 2.8rem); }
+.tool-paths > div { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 12px; }
+.tool-paths a { padding: 13px 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper-card); font-size: 0.86rem; font-weight: 800; }
+.tool-paths a:hover { border-color: var(--orange); color: var(--orange-dark); }
+.section-heading a, .use-case-grid a { color: var(--orange-dark); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 
 .name-tool { padding: 64px max(32px, calc((100vw - 1080px) / 2)) 96px; display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 52px; background: var(--paper-soft); scroll-margin-top: 0; }
 .name-tool > form, .name-results, .name-empty { min-height: 520px; padding: 38px; border: 1px solid var(--line); border-radius: 24px; background: var(--paper-card); box-shadow: var(--shadow); }
@@ -572,6 +578,7 @@ h3 { margin: 0; }
   .tool-proof-example > div { padding: 22px; }
   .task-points article { grid-template-columns: 34px 1fr; gap: 12px; }
   .related-tools { padding: 70px 18px; }
+  .tool-paths { padding: 48px 18px 4px; }
   .name-tool > form, .name-results, .name-empty { min-height: 0; padding: 24px; }
   .name-empty { min-height: 330px; }
   .info-page { padding: 70px 18px 84px; }
