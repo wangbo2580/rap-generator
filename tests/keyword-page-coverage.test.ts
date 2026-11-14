@@ -57,6 +57,12 @@ test("every indexed acquisition page declares a self canonical", () => {
   }
 });
 
+test("pricing page uses the public verse-rewrite allowance", () => {
+  const pricing = read("src/app/pricing/page.tsx");
+  assert.match(pricing, /5 verse rewrites per day/);
+  assert.doesNotMatch(pricing, /section rewrites/i);
+});
+
 test("song and occasion pages state the public lyrics-then-audio offer", () => {
   for (const path of songAndOccasionPages) {
     const page = read(path);
