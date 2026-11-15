@@ -34,7 +34,7 @@ async function errorCode(response: Response): Promise<string> {
   return payload?.error?.code ?? "REQUEST_FAILED";
 }
 
-export function LyricStudio({ defaultMode = "rap", compact = false, direct = false, variant = "standard" }: { defaultMode?: Mode; compact?: boolean; direct?: boolean; variant?: StudioVariant }) {
+export function LyricStudio({ defaultMode = "rap", compact = false, direct = false, variant = "standard", storyPlaceholder, briefNote }: { defaultMode?: Mode; compact?: boolean; direct?: boolean; variant?: StudioVariant; storyPlaceholder?: string; briefNote?: string }) {
   const [source, setSource] = useState<Source>("ai");
   const [mode, setMode] = useState<Mode>(defaultMode);
   const [story, setStory] = useState("");
@@ -59,6 +59,7 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
   const [battleRounds, setBattleRounds] = useState("one round each");
   const [responderName, setResponderName] = useState("");
   const [responseStyle, setResponseStyle] = useState("witty comeback");
+  const [sourceUse, setSourceUse] = useState("use the text as story material and write original bars");
   const [lyricsText, setLyricsText] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [message, setMessage] = useState("");
@@ -141,11 +142,14 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
     }
     setState("loading");
     trackEvent("tool_submit", { mode, page: window.location.pathname });
-    const brief = composeLyricsBrief({
-      story, person, details, limits, variant, perspective, delivery, hookAnchor, songShape, energyArc,
-      lineCount, rhymePattern, punchlineDirection, hookLength, repeatStyle, verseLength, promptWords,
-      rhymeDifficulty, battleRounds, responderName, responseStyle,
-    });
+    const brief = [
+      composeLyricsBrief({
+        story, person, details, limits, variant, perspective, delivery, hookAnchor, songShape, energyArc,
+        lineCount, rhymePattern, punchlineDirection, hookLength, repeatStyle, verseLength, promptWords,
+        rhymeDifficulty, battleRounds, responderName, responseStyle, sourceUse,
+      }),
+      briefNote?.trim() ?? "",
+    ].filter(Boolean).join("\n");
     try {
       const response = await fetch("/api/lyrics/generate", {
         method: "POST",
@@ -247,7 +251,7 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
 
           {source === "ai" ? <>
             <label htmlFor="story">{modeCopy[mode].question}</label>
-            <textarea id="story" value={story} onChange={(event) => setStory(event.target.value)} placeholder={modeCopy[mode].placeholder} maxLength={6000} required />
+            <textarea id="story" value={story} onChange={(event) => setStory(event.target.value)} placeholder={storyPlaceholder ?? modeCopy[mode].placeholder} maxLength={6000} required />
             <div className="field-grid">
               <div><label htmlFor="person">Who is it for?</label><input id="person" value={person} onChange={(event) => setPerson(event.target.value)} placeholder="Name or nickname, with permission" /></div>
               <div><label htmlFor="details">Details or inside jokes</label><input id="details" value={details} onChange={(event) => setDetails(event.target.value)} placeholder="The little things your people know" /></div>
@@ -309,6 +313,20 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
                 <div><label htmlFor="rhyme-difficulty">Rhyme difficulty</label><select id="rhyme-difficulty" value={rhymeDifficulty} onChange={(event) => setRhymeDifficulty(event.target.value)}><option value="approachable">Approachable</option><option value="mixed internal rhymes">Intermediate</option><option value="dense multisyllabic rhymes">Advanced</option></select></div>
               </div>
               <label htmlFor="prompt-words">Prompt words</label><input id="prompt-words" value={promptWords} onChange={(event) => setPromptWords(event.target.value)} placeholder="Subway, sunrise, receipt, second chance" maxLength={180} />
+            </fieldset> : null}
+            {variant === "text-to-rap-song" ? <fieldset className="direction-fields">
+              <legend>Turn your text into a rap song</legend>
+              <p>Paste notes, a story, or lines you wrote. The draft is an original rap song you edit before any audio.</p>
+              <label htmlFor="source-use">How the AI may use your text</label>
+              <select id="source-use" value={sourceUse} onChange={(event) => setSourceUse(event.target.value)}>
+                <option value="use the text as story material and write original bars">Story only — write original bars</option>
+                <option value="keep short phrases the user wrote when they fit the hook">Keep my own phrases when they fit</option>
+                <option value="follow the user's section notes and write new lines around them">Follow my section notes</option>
+              </select>
+              <div className="field-grid">
+                <div><label htmlFor="text-song-shape">Song layout</label><select id="text-song-shape" value={songShape} onChange={(event) => setSongShape(event.target.value)}><option value="hook, verse 1, hook, verse 2, hook">Hook + two verses</option><option value="verse 1, hook, verse 2, hook">Verse-first + two hooks</option><option value="intro, hook, verse, hook, outro">Short song with intro and outro</option></select></div>
+                <div><label htmlFor="text-energy-arc">Energy arc</label><select id="text-energy-arc" value={energyArc} onChange={(event) => setEnergyArc(event.target.value)}><option value="build from reflective to confident">Build</option><option value="stay high-energy throughout">High throughout</option><option value="start bold, finish reflective">Turn reflective</option></select></div>
+              </div>
             </fieldset> : null}
             {variant === "rap-battle" ? <fieldset className="direction-fields">
               <legend>Set up a two-sided rap battle</legend>

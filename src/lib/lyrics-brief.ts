@@ -6,7 +6,8 @@ export type StudioVariant =
   | "rap-hook"
   | "rap-verse"
   | "freestyle"
-  | "rap-battle";
+  | "rap-battle"
+  | "text-to-rap-song";
 
 export type LyricsBriefFields = {
   story: string;
@@ -30,6 +31,7 @@ export type LyricsBriefFields = {
   battleRounds?: string;
   responderName?: string;
   responseStyle?: string;
+  sourceUse?: string;
 };
 
 export function composeLyricsBrief(fields: LyricsBriefFields): string {
@@ -62,6 +64,12 @@ export function composeLyricsBrief(fields: LyricsBriefFields): string {
           fields.battleRounds ? `Battle format: ${fields.battleRounds}` : "",
           fields.responseStyle ? `Reply style: ${fields.responseStyle}` : "",
           "Write clearly labeled turns for both sides. Keep all attacks fictional, consensual, and focused on harmless behavior.",
+        ] : fields.variant === "text-to-rap-song" ? [
+          "Task: turn the supplied text into one original rap song with a hook and verses.",
+          "Write new bars from the idea. Do not quote or continue copyrighted lyrics.",
+          fields.sourceUse ? `How to use the source text: ${fields.sourceUse}` : "",
+          fields.songShape ? `Song layout: ${fields.songShape}` : "",
+          fields.energyArc ? `Energy arc: ${fields.energyArc}` : "",
         ] : [];
 
   return [

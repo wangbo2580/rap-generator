@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CookieSettingsButton } from "@/components/ui/CookieSettingsButton";
 
-const tools = [["Rap lines", "/rap-line-generator"], ["Rap hooks", "/rap-hook-generator"], ["Rap verses", "/rap-verse-generator"], ["Rap lyrics", "/rap-lyrics-generator"], ["Freestyle practice", "/freestyle-rap-generator"], ["Rap battle", "/rap-battle-generator"], ["Diss track", "/diss-track-generator"], ["Rap name", "/rap-name-generator"]];
+const tools = [["AI rap", "/ai-rap-generator"], ["Rap song", "/rap-song-generator"], ["AI rap song", "/ai-rap-song-generator"], ["Birthday rap", "/birthday-rap-generator"], ["Tribute rap", "/tribute-rap-generator"], ["Friend-group rap", "/friend-group-rap-generator"], ["Rap lines", "/rap-line-generator"], ["Rap hooks", "/rap-hook-generator"], ["Rap verses", "/rap-verse-generator"], ["Rap lyrics", "/rap-lyrics-generator"], ["Freestyle practice", "/freestyle-rap-generator"], ["Rap battle", "/rap-battle-generator"], ["Diss track", "/diss-track-generator"], ["Rap name", "/rap-name-generator"]];
 const legal = [["Privacy", "/privacy"], ["Terms", "/terms"], ["Acceptable Use", "/acceptable-use"], ["Refunds", "/refund"], ["Cookies", "/cookie-policy"], ["Copyright", "/copyright"], ["AI disclaimer", "/disclaimer"], ["Contact", "/contact"]];
 
 export function Footer() {

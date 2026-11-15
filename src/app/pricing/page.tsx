@@ -7,7 +7,7 @@ import { PAID_PLANS, type CheckoutPlan } from "@/lib/plans";
 export const metadata: Metadata = { title: "Pricing", description: "Write rap lyrics free and compare Rap Generator's Starter and Pro credit options.", alternates: { canonical: "/pricing" } };
 
 const plans: Array<{ kicker: string; price: string; suffix: string; copy: string; items: string[]; plan?: CheckoutPlan }> = [
-  { kicker: "Free", price: "$0", suffix: "", copy: "Find the bars before spending a credit.", items: ["1 complete lyric project per day", "5 section rewrites per day", "Edit and copy lyrics", "No payment card required"] },
+  { kicker: "Free", price: "$0", suffix: "", copy: "Find the bars before spending a credit.", items: ["1 complete lyric project per day", "5 verse rewrites per day", "Edit and copy lyrics", "No payment card required"] },
   { kicker: PAID_PLANS.starter.name, price: PAID_PLANS.starter.price, suffix: PAID_PLANS.starter.suffix, copy: "For one track, event or group joke.", items: ["600 purchased credits", "About 6 complete audio renders", "Credits valid for 12 months", "Failed provider jobs return credits"], plan: "starter" },
   { kicker: PAID_PLANS.pro_monthly.name, price: PAID_PLANS.pro_monthly.price, suffix: PAID_PLANS.pro_monthly.suffix, copy: "For creators who keep writing.", items: ["1,200 credits each month", "About 12 complete audio renders", "Monthly credits do not roll over", "Cancel before the next renewal"], plan: "pro_monthly" },
 ];
