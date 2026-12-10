@@ -1,8 +1,10 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-import siteConfig from "../../lib/site-config.json";
+import { trackEvent, type EventProps } from "@/lib/analytics";
+import { ANALYTICS_TAGS } from "@/lib/analytics-config";
 
 type GtagFn = (...args: unknown[]) => void;
 type ClarityFn = ((...args: unknown[]) => void) & { q?: unknown[] };
@@ -26,13 +28,49 @@ function appendScript(src: string, attributes?: Record<string, string>): void {
   document.head.appendChild(script);
 }
 
+// Boots the site's site_events measurement: one page_view per page view, reported at
+// the moment it happens through the site's one helper (trackEvent, which carries events
+// to /api/_site/events). The plan's key events keep firing where they happen; none are
+// fired here on page load. Entrance is counted once per document load, so client-side
+// navigations stay plain page views.
+let entranceCounted = false;
+
+function reportPageView(): void {
+  const props: EventProps = {};
+  if (!entranceCounted) {
+    entranceCounted = true;
+    let referrerHost = "";
+    try {
+      if (document.referrer) referrerHost = new URL(document.referrer).hostname;
+    } catch {
+      referrerHost = "";
+    }
+    const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    const external = referrerHost !== "" && referrerHost !== window.location.hostname;
+    if ((referrerHost === "" || external) && navigation?.type !== "reload") {
+      props.entrance = true;
+      if (external) props.referrer = referrerHost;
+      const utmSource = new URLSearchParams(window.location.search).get("utm_source");
+      if (utmSource) props.utm_source = utmSource;
+    }
+  }
+  trackEvent("page_view", props);
+}
+
 export function AnalyticsLoader() {
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (pathname.startsWith("/admin/feedback")) return;
+    reportPageView();
+  }, [pathname]);
+
   useEffect(() => {
     if (process.env.NEXT_PUBLIC_BUILD_ENV !== "production") return;
     if (window.location.pathname.startsWith("/admin/feedback")) return;
     if (document.head.querySelector('script[data-shipsite-analytics="true"]')) return;
 
-    const tags = siteConfig.analyticsTags;
+    const tags = ANALYTICS_TAGS;
     const vendorWindow = window as VendorWindow;
 
     if (tags.ga4) {
