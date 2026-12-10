@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 
 import { AnalyticsAndConsent } from "@/components/Analytics";
+import { AnalyticsLoader } from "@/components/AnalyticsLoader";
 import { FeedbackLauncher } from "@/components/feedback/FeedbackLauncher";
 import "./globals.css";
 
@@ -22,5 +23,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#fbf7ee" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" className={`${fraunces.variable} ${manrope.variable}`}><body>{children}<FeedbackLauncher /><AnalyticsAndConsent /></body></html>;
+  return <html lang="en" className={`${fraunces.variable} ${manrope.variable}`}><body>{children}<FeedbackLauncher /><AnalyticsAndConsent /><AnalyticsLoader /></body></html>;
 }
