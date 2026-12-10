@@ -1,0 +1,12 @@
+{
+  "analyticsTags": {
+    "ga4": "G-VWYBYWFJFN",
+    "clarity": "zqlw6pmg9z",
+    "cloudflare": "8ff062e0a0114a23813cc776b3cad9da",
+    "gtm": "GTM-PTT264R5",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "rapgenerator.tools"
+    }
+  }
+}
