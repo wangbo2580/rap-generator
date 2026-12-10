@@ -31,6 +31,7 @@ const data: ToolPageData = {
     result: "Paper cup cooling while the night runs thin,\nLast train rolling with the daylight near,\nClocked out tired but the next day begins,\nSun on the rails like a road made clear.",
     notes: ["The output length is explicit.", "Two concrete images carry the scene.", "The final line resolves the short section."],
   },
+  links: [["Need prompts? Try the rap prompt generator", "/rap-prompt-generator"]],
   faqs: [
     ["Is the rap line generator free?", "Yes. One complete AI-assisted draft is available per day without a card, and you can edit or copy the result."],
     ["Is a rap line the same as a bar?", "People often use the terms interchangeably. This tool treats each displayed lyric line as one bar-sized writing unit."],
