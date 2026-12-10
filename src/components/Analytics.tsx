@@ -19,7 +19,7 @@ export function AnalyticsAndConsent() {
   const [consent, setConsent] = useState<Consent>(null);
   const [open, setOpen] = useState(false);
   const gaId = ANALYTICS_CONFIG.ga4Id;
-  const clarityId = process.env.NEXT_PUBLIC_CLARITY_ID;
+  const clarityId = ANALYTICS_CONFIG.clarityId;
   const plausibleDomain = ANALYTICS_CONFIG.plausibleDomain;
   const ahrefsId = process.env.NEXT_PUBLIC_AHREFS_ANALYTICS_ID;
 
