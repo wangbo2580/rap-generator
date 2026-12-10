@@ -12,6 +12,7 @@ declare global {
 
 const SITE_EVENTS_URL = "/api/_site/events";
 const SID_STORAGE_KEY = "rg_analytics_visit_sid_v1";
+const FIRST_VISIT_STORAGE_KEY = "rg_analytics_first_visit_v1";
 const SID_IDLE_LIMIT_MS = 30 * 60 * 1000;
 const SID_PATTERN = /^[0-9a-f]{16}$/;
 
@@ -98,3 +99,82 @@ export function trackEvent(name: string, props: EventProps = {}): void {
   const funnelName = FUNNEL_EVENT_ALIASES[name];
   if (funnelName) recordSiteEvent(funnelName, props);
 }
+
+// page_view joins the same helper: trackPageView goes through trackEvent, so page views
+// reach /api/_site/events exactly like every key event — at the route render or the
+// navigation each one names, never batched onto page load.
+let entrancePending = true;
+
+function pageViewProps(): EventProps {
+  const props: EventProps = {};
+  const navigationEntry = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  const reloaded = navigationEntry?.type === "reload";
+  let opensVisit = !document.referrer;
+  if (document.referrer) {
+    try {
+      const referrerHost = new URL(document.referrer).hostname;
+      if (referrerHost && referrerHost !== window.location.hostname) {
+        opensVisit = true;
+        props.referrer = referrerHost;
+      }
+    } catch {
+      // A referrer this browser cannot parse is not a source we can name.
+    }
+  }
+  const utmSource = new URLSearchParams(window.location.search).get("utm_source");
+  if (utmSource) props.utm_source = utmSource;
+  if (opensVisit && !reloaded) {
+    props.entrance = true;
+    const today = new Date().toISOString().slice(0, 10);
+    try {
+      const firstVisit = window.localStorage.getItem(FIRST_VISIT_STORAGE_KEY) ?? undefined;
+      if (!firstVisit) window.localStorage.setItem(FIRST_VISIT_STORAGE_KEY, today);
+      props.returning = firstVisit !== undefined && firstVisit !== today;
+    } catch {
+      // Storage unavailable: the entrance still stands without the returning flag.
+    }
+  }
+  return props;
+}
+
+export function trackPageView(): void {
+  if (typeof window === "undefined" || !analyticsConsentGranted(window.localStorage)) return;
+  const props = entrancePending ? pageViewProps() : {};
+  entrancePending = false;
+  trackEvent("page_view", props);
+}
+
+let lastPageViewPath: string | undefined;
+let pageViewTrackingStarted = false;
+
+// Fire each page view at the moment of the navigation it names: this document's route
+// now, then every route change as it happens. Next's route changes go through
+// history.pushState, back/forward through popstate, and same-path anchor hops are
+// ignored, so an in-page jump never becomes a page view.
+function initPageViewTracking(): void {
+  if (typeof window === "undefined" || pageViewTrackingStarted) return;
+  pageViewTrackingStarted = true;
+  const onPageViewMoment = () => {
+    const path = window.location.pathname;
+    if (path === lastPageViewPath) return;
+    lastPageViewPath = path;
+    trackPageView();
+  };
+  onPageViewMoment();
+  const originalPushState = window.history.pushState.bind(window.history);
+  window.history.pushState = (...args: Parameters<History["pushState"]>) => {
+    originalPushState(...args);
+    onPageViewMoment();
+  };
+  const originalReplaceState = window.history.replaceState.bind(window.history);
+  window.history.replaceState = (...args: Parameters<History["replaceState"]>) => {
+    originalReplaceState(...args);
+    onPageViewMoment();
+  };
+  window.addEventListener("popstate", onPageViewMoment);
+  window.addEventListener("hashchange", onPageViewMoment);
+}
+
+// Every page's client bundle imports this module through its tracked components, so the
+// page-view wiring lives here instead of a component some pages never render.
+if (typeof window !== "undefined") initPageViewTracking();
