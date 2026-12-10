@@ -228,6 +228,11 @@ h3 { margin: 0; }
 .sample-track-card > p { margin: 14px 0 28px; color: #c8d3e1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; line-height: 1.65; }
 .sample-track-card .sample-player { margin-top: auto; padding-top: 20px; border-top: 1px solid rgba(255, 250, 241, 0.12); }
 .examples-track-grid { max-width: 1020px; margin: 0 auto; grid-template-columns: repeat(2, 1fr); }
+@media (prefers-color-scheme: dark) {
+  .examples-track-grid .sample-track-card { color: var(--navy); }
+  .examples-track-grid .sample-track-card h3 { color: var(--navy); }
+  .examples-track-grid .sample-track-card > p { color: var(--navy-soft); }
+}
 .pricing-section { background: var(--paper); }
 .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .pricing-grid article { min-height: 530px; padding: 34px; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 18px; background: var(--paper-card); }
