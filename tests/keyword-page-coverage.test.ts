@@ -14,6 +14,7 @@ const expectedPages = [
   ["src/app/ai-rap-lyrics-generator/page.tsx", "AI Rap Lyrics Generator"],
   ["src/app/rap-song-lyrics-generator/page.tsx", "Rap Song Lyrics Generator"],
   ["src/app/freestyle-rap-generator/page.tsx", "Freestyle Rap Generator"],
+  ["src/app/rap-prompt-generator/page.tsx", "Rap Prompt Generator"],
   ["src/app/rap-battle-generator/page.tsx", "Rap Battle Generator"],
   ["src/app/diss-track-generator/page.tsx", "Diss Track Generator"],
   ["src/app/rap-name-generator/page.tsx", "Rap Name Generator"],
