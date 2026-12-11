@@ -13,5 +13,5 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return <><Header /><main><HeroSection /><LyricStudio /><HomeSections /><div className="section-heading home-prompt-link" style={{ padding: "0 24px" }}><p>Stuck for a topic? The <Link href="/rap-prompt-generator">rap prompt generator</Link> hands you copy-ready scenes, moods, styles, and rhyme starters.</p></div></main><Footer /></>;
+  return <><Header /><main><HeroSection /><LyricStudio /><HomeSections /><div className="section-heading home-prompt-link" style={{ padding: "0 24px" }}><p>Stuck for a topic? The <Link href="/rap-prompt-generator">rap prompt generator</Link> hands you copy-ready scenes, moods, styles, and rhyme starters, and the <Link href="/ai-rap-generator">ai rap generator</Link> turns any of them into bars you can edit.</p></div></main><Footer /></>;
 }
