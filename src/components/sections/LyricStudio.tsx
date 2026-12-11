@@ -129,9 +129,11 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
         setState("error");
         return;
       }
+      trackEvent("tool_submit", { mode, page: window.location.pathname });
       setResult({ projectId: "", versionId: "", lyrics, safety: "allowed" });
       setLyricsText(lyrics);
       setState("ready");
+      trackEvent("tool_result_view", { mode, page: window.location.pathname });
       window.setTimeout(() => document.querySelector("#lyric-result")?.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
       return;
     }

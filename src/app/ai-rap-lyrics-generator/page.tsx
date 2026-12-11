@@ -42,7 +42,7 @@ const data: ToolPageData = {
     ["When should I use the AI rap generator instead?", "Use this page to direct a lyric draft. Use the AI rap generator when you want that draft and then a full MP3 for 100 Studio Credits."],
   ],
   links: [
-    ["AI rap generator", "/ai-rap-generator"],
+    ["ai rap generator", "/ai-rap-generator"],
     ["AI rap song generator", "/ai-rap-song-generator"],
     ["Pricing", "/pricing"],
   ],
