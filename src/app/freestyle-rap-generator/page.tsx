@@ -30,7 +30,10 @@ const data: ToolPageData = {
     result: "Round 1: read the draft on beat.\nRound 2: replace every second rhyme.\nRound 3: keep only the prompt words and freestyle the connections.",
     notes: ["Prompt words create a repeatable exercise.", "Difficulty changes the rhyme density.", "The editable draft supports multiple practice rounds."],
   },
-  links: [["Need prompts? Try the rap prompt generator", "/rap-prompt-generator"]],
+  links: [
+    ["Need prompts? Try the rap prompt generator", "/rap-prompt-generator"],
+    ["Want bars you can keep? Try the bars generator", "/bars-generator"],
+  ],
   faqs: [
     ["Is the freestyle rap generator free?", "Yes. One complete AI-assisted practice draft is available per day without a card."],
     ["Does it include a freestyle timer?", "No. This tool creates an editable prompt-word verse. Use your preferred beat or timer while practicing it."],
