@@ -30,6 +30,7 @@ const data: ToolPageData = {
     result: "[Bars 1–4] The private practice scene\n[Bars 5–8] Doubt and repetition\n[Bars 9–12] Walking into the venue\n[Bars 13–16] The first line at the microphone",
     notes: ["The opening and ending are different moments.", "The bar count controls pacing.", "The rhyme direction supports the voice rather than replacing the story."],
   },
+  links: [["Need a short run instead? Try the bars generator", "/bars-generator"]],
   faqs: [
     ["Is the rap verse generator free?", "Yes. One complete AI-assisted lyric draft is available per day without a card."],
     ["How long is a rap verse?", "A verse can vary, but 8, 16, and 24 bars are useful planning lengths. Choose the space your idea actually needs."],
