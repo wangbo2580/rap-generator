@@ -33,6 +33,7 @@ const data: ToolPageData = {
   },
   links: [
     ["Need prompts? Try the rap prompt generator", "/rap-prompt-generator"],
+    ["Need a stronger ending? Try the rap punchline generator", "/rap-punchline-generator"],
     ["Need a longer run? Try the bars generator", "/bars-generator"],
   ],
   faqs: [

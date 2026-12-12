@@ -30,6 +30,9 @@ const data: ToolPageData = {
     result: "[Round 1 — Microwave Max]\nQuick with the heat…\n\n[Round 1 — Slow-Cook Sam]\nFast is not a flex when the middle stays cold…",
     notes: ["Each voice has a distinct argument.", "The reply addresses the previous claim.", "Fictional characters keep the exercise clearly playful."],
   },
+  links: [
+    ["Need the final bar to hit harder? Try the rap punchline generator", "/rap-punchline-generator"],
+  ],
   faqs: [
     ["Is the rap battle generator free?", "Yes. One complete AI-assisted lyric draft is available per day without a card."],
     ["Does it write both sides?", "Yes. It creates clearly labeled turns for the opening voice and the responder."],
