@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { LyricStudio } from "./LyricStudio";
 import { FAQSection } from "./FAQSection";
 import { PageShell } from "@/components/layout/PageShell";
@@ -36,7 +37,7 @@ export type ToolPageData = {
   note?: string;
 };
 
-export function ToolLanding({ data }: { data: ToolPageData }) {
+export function ToolLanding({ data, children }: { data: ToolPageData; children?: ReactNode }) {
   return (
     <PageShell>
       <main>
@@ -50,6 +51,7 @@ export function ToolLanding({ data }: { data: ToolPageData }) {
         <FAQSection faqs={data.faqs} title={`About the ${data.title.toLowerCase()}`} />
         {data.links?.length ? <ToolPaths links={data.links} /> : null}
         <RelatedTools />
+        {children}
       </main>
     </PageShell>
   );
