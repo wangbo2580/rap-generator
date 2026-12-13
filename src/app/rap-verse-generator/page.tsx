@@ -31,6 +31,11 @@ const data: ToolPageData = {
     result: "[Bars 1–4] The private practice scene\n[Bars 5–8] Doubt and repetition\n[Bars 9–12] Walking into the venue\n[Bars 13–16] The first line at the microphone",
     notes: ["The opening and ending are different moments.", "The bar count controls pacing.", "The rhyme direction supports the voice rather than replacing the story."],
   },
+  afterProof: (
+    <div className="section-heading home-prompt-link" style={{ padding: "0 24px" }}>
+      <p>If two bars make the same point, <Link href="/rap-line-generator">rewrite a single rap line</Link> to move the scene forward. Read it aloud with the bars on either side to check the flow.</p>
+    </div>
+  ),
   links: [["Need a short run instead? Try the bars generator", "/bars-generator"]],
   faqs: [
     ["Is the rap verse generator free?", "Yes. One complete AI-assisted lyric draft is available per day without a card."],
