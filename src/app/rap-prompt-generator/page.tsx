@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ToolLanding, type ToolPageData } from "@/components/sections/ToolLanding";
 
 export const metadata: Metadata = {
@@ -14,7 +15,13 @@ const data: ToolPageData = {
   mode: "rap",
   compact: true,
   introTitle: "A prompt is a situation, not a topic.",
-  intro: "“Write about success” stalls because it has no place in it. The rap prompt topics that actually produce bars start with a corner, a shift, or a session under pressure, then add a mood, a style, and a rhyme hint. Copy one as-is or swap the details for your own blocks—the structure still holds.",
+  // ToolLanding renders intro as paragraph children, which can include an inline link.
+  intro: (
+    <>
+      {"“Write about success” stalls because it has no place in it. The rap prompt topics that actually produce bars start with a corner, a shift, or a session under pressure, then add a mood, a style, and a rhyme hint. Copy one as-is or swap the details for your own blocks—the structure still holds. To turn that scene into an editable draft, "}
+      <Link href="/ai-rap-generator">choose the narrator, delivery and hook phrase</Link>.
+    </>
+  ) as unknown as ToolPageData["intro"],
   points: [
     ["Topic prompts: shrink the rap topic until it can hold bars", "Broad rap topics only write once they shrink. “First week on the job, nobody knows I rap yet.” “Paying off my mom's car, one verse at a time.” “Moving out and leaving the old block behind.” Pick a topic idea from these, then pin a place to it so the bars have somewhere to land."],
     ["Scene prompts: start from a place with stakes", "Copy one and write into it. “Corner cypher outside the barbershop, one speaker, rounds counted on fingers.” “Last bus home after the open mic flopped, demo still in the bag.” “Studio at 2 a.m., producer keeps saying one more take.”"],
