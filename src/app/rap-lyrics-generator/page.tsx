@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ToolLanding, type ToolPageData } from "@/components/sections/ToolLanding";
 import { lyricsThenAudioAnswer } from "@/lib/plans";
 
@@ -57,6 +58,7 @@ We ride side by side, take the long way home.`,
         <p><strong>After</strong><br />The chain slips, you roll your <strong>eyes</strong>.</p>
         <p><strong>Pause:</strong> Stop briefly at the comma. Cutting “off again” gives you more room to hold that pause before the punchline.</p>
         <p><strong>End rhyme:</strong> “Fries” in line 3 still rhymes with “eyes” in line 4. Every other line stays the same.</p>
+        <p>To <Link href="/rap-line-generator">rewrite a single rap line</Link>, try keeping the end rhyme and cutting a few words before the pause.</p>
       </div>
       <div className="task-points">
         <article>
