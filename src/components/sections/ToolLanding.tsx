@@ -37,7 +37,7 @@ export type ToolPageData = {
   note?: string;
 };
 
-export function ToolLanding({ data, children }: { data: ToolPageData; children?: ReactNode }) {
+export function ToolLanding({ data, afterProof, children }: { data: ToolPageData; afterProof?: ReactNode; children?: ReactNode }) {
   return (
     <PageShell>
       <main>
@@ -48,6 +48,7 @@ export function ToolLanding({ data, children }: { data: ToolPageData; children?:
           <div className="task-points">{data.points.map(([title, text], index) => <article key={title}><span>0{index + 1}</span><h3>{title}</h3><p>{text}</p></article>)}</div>
         </section>
         <ToolProof proof={data.proof} />
+        {afterProof}
         <FAQSection faqs={data.faqs} title={`About the ${data.title.toLowerCase()}`} />
         {data.links?.length ? <ToolPaths links={data.links} /> : null}
         <RelatedTools />
