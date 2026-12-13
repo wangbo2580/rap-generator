@@ -7,8 +7,8 @@ import { HomeSections } from "@/components/sections/HomeSections";
 import { LyricStudio } from "@/components/sections/LyricStudio";
 
 export const metadata: Metadata = {
-  title: "Free Rap Generator — Instant Bars & Lyrics Online",
-  description: "Use our free rap generator to get instant bars and lyrics. Write, edit, and shape your verse in seconds — no signup, no cost to start.",
+  title: { absolute: "Free Rap Generator — Write and Edit Your Own Lyrics" },
+  description: "Turn a real moment into a verse and hook, or start with your own lyrics. Keep the lines you like and edit the rest before you decide on audio.",
   alternates: { canonical: "/" },
 };
 
