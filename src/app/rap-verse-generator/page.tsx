@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ToolLanding, type ToolPageData } from "@/components/sections/ToolLanding";
 
 export const metadata: Metadata = {
@@ -39,4 +40,12 @@ const data: ToolPageData = {
   ],
 };
 
-export default function Page() { return <ToolLanding data={data} />; }
+export default function Page() {
+  return (
+    <ToolLanding data={data}>
+      <div className="section-heading home-prompt-link" style={{ padding: "0 24px" }}>
+        <p>Want a hook to go with your verse? Use the <Link href="/rap-lyrics-generator">rap lyrics generator</Link> to draft both sections from the same scene.</p>
+      </div>
+    </ToolLanding>
+  );
+}
