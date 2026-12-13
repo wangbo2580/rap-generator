@@ -29,7 +29,9 @@ export type ToolPageData = {
   intro: string;
   points: readonly [string, string][];
   proof: ProofExample;
+  afterProof?: ReactNode;
   faqs: readonly (readonly [string, string])[];
+  studioReturnLabel?: string;
   links?: readonly (readonly [string, string])[];
   storyPlaceholder?: string;
   briefNote?: string;
@@ -48,7 +50,13 @@ export function ToolLanding({ data, children }: { data: ToolPageData; children?:
           <div className="task-points">{data.points.map(([title, text], index) => <article key={title}><span>0{index + 1}</span><h3>{title}</h3><p>{text}</p></article>)}</div>
         </section>
         <ToolProof proof={data.proof} />
+        {data.afterProof}
         <FAQSection faqs={data.faqs} title={`About the ${data.title.toLowerCase()}`} />
+        {data.studioReturnLabel ? (
+          <div className="subpage-hero">
+            <HashLink className="button button-primary" href="#studio">{data.studioReturnLabel}</HashLink>
+          </div>
+        ) : null}
         {data.links?.length ? <ToolPaths links={data.links} /> : null}
         <RelatedTools />
         {children}
