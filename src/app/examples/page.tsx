@@ -5,75 +5,94 @@ import { PageShell } from "@/components/layout/PageShell";
 import { SamplePlayer } from "@/components/sections/SamplePlayer";
 import { sampleTracks } from "@/lib/sample-tracks";
 
-export const metadata: Metadata = { title: "Rap Examples", description: "Listen to real Rap Generator provider-test outputs for inside jokes, birthday roasts, short videos, and fast flows.", alternates: { canonical: "/examples" } };
+export const metadata: Metadata = {
+  title: "Rap Examples: Four Original Tracks with Lyrics",
+  description: "Follow along with four rap lyrics examples and original audio. Hear how to build a hook, land a friendly roast, open a short video and shape a fast flow.",
+  alternates: { canonical: "/examples" },
+};
 
 const examplesStyles = `
 .examples-eyebrow { margin: 0 0 16px; color: #a83a0a; font-size: 1rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+.examples-intro h2 { margin-bottom: 12px; color: var(--navy); font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.2; letter-spacing: -0.025em; }
 .examples-grid { max-width: 1020px; margin: 0 auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
 .examples-card { min-width: 0; padding: 28px; display: flex; flex-direction: column; border: 1px solid rgba(16, 41, 74, 0.18); border-radius: 18px; background: var(--paper-card); color: var(--navy); box-shadow: 0 16px 38px rgba(39, 31, 22, 0.07); }
-.examples-card-usecase { margin: 0; color: #a83a0a; font-size: 1rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
-.examples-card h3 { margin: 16px 0 0; font-family: var(--font-fraunces), Georgia, serif; font-size: 1.7rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; }
-.examples-card-excerpt { margin: 12px 0 0; color: var(--navy-soft); font-size: 1rem; line-height: 1.62; }
-.examples-card .sample-player { width: 100%; margin-top: 20px; }
-.examples-card .sample-player.compact { min-width: 0; border-color: rgba(16, 41, 74, 0.18); }
-.examples-card .sample-player .sample-player-meta strong,
-.examples-card .sample-player.compact .sample-player-meta strong { color: var(--navy); font-size: 1rem; }
-.examples-card .sample-player .sample-player-meta span,
-.examples-card .sample-player.compact .sample-player-meta span { color: #526175; font-size: 1rem; }
-.examples-card .sample-player .sample-progress,
-.examples-card .sample-player.compact .sample-progress { background: rgba(16, 41, 74, 0.16); }
-.examples-card .sample-player .sample-progress span,
-.examples-card .sample-player.compact .sample-progress span { background: var(--orange); }
-.examples-card-cta { margin-top: 18px; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; color: #a83a0a; font-size: 1rem; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
-.examples-card-cta:hover { color: #7d2c06; }
-.examples-criteria { max-width: 1020px; margin: 56px auto 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; border: 1px solid rgba(16, 41, 74, 0.18); border-radius: 16px; overflow: hidden; background: rgba(16, 41, 74, 0.18); }
-.examples-criteria article { margin: 0; padding: 28px 26px; background: var(--paper-card); }
-.examples-criteria-num { margin: 0; color: #a83a0a; font-size: 1rem; font-weight: 800; letter-spacing: 0.12em; }
-.examples-criteria h2 { margin: 14px 0 0; font-size: 1.55rem; line-height: 1.2; }
-.examples-criteria p { margin: 12px 0 0; color: var(--navy-soft); font-size: 1rem; line-height: 1.65; }
-.examples-notice { max-width: 1020px; margin: 44px auto 0; padding: 24px 26px; display: grid; gap: 6px; border-left: 4px solid var(--orange); border-radius: 0 14px 14px 0; background: var(--paper-soft); }
-.examples-notice strong { color: var(--navy); font-size: 1.05rem; }
-.examples-notice p { margin: 0; color: var(--navy-soft); font-size: 1rem; line-height: 1.65; }
-.examples-notice a { color: #a83a0a; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
-.examples-notice a:hover { color: #7d2c06; }
+.examples-card h2 { font-size: 1.7rem; line-height: 1.15; letter-spacing: -0.02em; }
+.examples-card > p { margin: 14px 0 22px; color: var(--navy-soft); font-size: 1rem; line-height: 1.65; }
+.examples-card-excerpt { margin: auto 0 0; padding-left: 16px; border-left: 3px solid var(--orange); color: var(--navy); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1rem; line-height: 1.62; }
+.examples-card .sample-player { width: 100%; margin-top: 22px; }
+.examples-card .sample-player-meta { display: grid; gap: 3px; }
+.examples-card .sample-player-meta strong { color: var(--navy); font-size: 1rem; white-space: normal; }
+.examples-card .sample-player-meta span { color: #526175; font-size: 0.9rem; }
+.examples-card .sample-progress { background: rgba(16, 41, 74, 0.16); }
+.examples-card .sample-progress span { background: var(--orange); }
+.examples-notice { max-width: 1020px; margin: 44px auto 0; padding: 24px 26px; display: grid; gap: 12px; border-left: 4px solid var(--orange); border-radius: 0 14px 14px 0; background: var(--paper-soft); }
+.examples-notice h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); line-height: 1.15; }
+.examples-notice p { max-width: 720px; margin: 0; color: var(--navy-soft); font-size: 1rem; line-height: 1.65; }
+.examples-notice .button { justify-self: start; margin-top: 6px; }
 @media (max-width: 700px) {
-  .examples-grid, .examples-criteria { grid-template-columns: 1fr; }
+  .examples-grid { grid-template-columns: 1fr; }
   .examples-card { padding: 22px; }
-  .examples-criteria article { padding: 24px 20px; }
   .examples-notice { padding: 20px 18px; }
 }
 `;
+
+function TrackSample({ trackId }: { trackId: string }) {
+  const track = sampleTracks.find((sample) => sample.id === trackId);
+  if (!track) throw new Error(`Missing example track: ${trackId}`);
+
+  return (
+    <>
+      <blockquote className="examples-card-excerpt">&ldquo;{track.excerpt}&rdquo;</blockquote>
+      <SamplePlayer track={track} />
+    </>
+  );
+}
 
 export default function ExamplesPage() {
   return (
     <PageShell>
       <main className="info-page">
         <style dangerouslySetInnerHTML={{ __html: examplesStyles }} />
-        <header className="info-hero">
-          <p className="examples-eyebrow">Real provider outputs</p>
-          <h1>Hear what the words can become.</h1>
-          <div className="info-intro"><p>Each sample below came from an actual production-path test run using original lyrics and the same audio flow used by Rap Generator. Nothing plays until you press play.</p></div>
-        </header>
-        <section className="examples-grid" aria-label="Rap Generator audio examples">
-          {sampleTracks.map((track) => (
-            <article className="examples-card" key={track.id}>
-              <p className="examples-card-usecase">{track.useCase}</p>
-              <h3>{track.title}</h3>
-              <p className="examples-card-excerpt">&ldquo;{track.excerpt}&rdquo;</p>
-              <SamplePlayer track={track} />
-              <Link className="examples-card-cta" href="/#studio">Make yours in the lyric studio</Link>
-            </article>
-          ))}
-        </section>
-        <section className="examples-criteria">
-          <article><p className="examples-criteria-num">01</p><h2>Original input</h2><p>The test lyrics were written for these demos&mdash;not copied from an artist or commercial song.</p></article>
-          <article><p className="examples-criteria-num">02</p><h2>Real output</h2><p>The MP3s are saved provider-test results, not a polished stock-audio placeholder.</p></article>
-          <article><p className="examples-criteria-num">03</p><h2>Human review</h2><p>Generation can still mispronounce or miss the mood. Review every paid result before sharing it.</p></article>
-        </section>
-        <div className="examples-notice">
-          <strong>Ready to write?</strong>
-          <p>Start with free editable lyrics, then choose a credit pack or monthly plan only when the words feel right. <Link href="/#studio">Open the lyric studio.</Link> <Link href="/pricing">View pricing.</Link></p>
+        <div className="info-hero">
+          <p className="examples-eyebrow">Four original tracks</p>
+          <h1>Rap examples</h1>
+          <section className="info-intro examples-intro">
+            <h2>Listen for one writing choice in each track</h2>
+            <p>Read each of these rap lyrics examples aloud, then press play to hear the original recording. On the second listen, look away and try to finish the line. Which words come back first?</p>
+          </section>
         </div>
+
+        <div className="examples-grid">
+          <section className="examples-card">
+            <h2>Inside jokes: fit three clues into a hook</h2>
+            <p>Count the clues before the dash: the blue mug, the Tuesday slice and the alarm at six. The last clue does double duty. It gives the roommates a familiar detail and sets up the rhyme between <em>six</em> and <em>mix</em>.</p>
+            <TrackSample trackId="roommate-mix" />
+          </section>
+
+          <section className="examples-card">
+            <h2>Birthday roast: turn the tease into a compliment</h2>
+            <p>Stop after <em>Late to the party</em> and it sounds like a complaint. Listen for how <em>worth waiting for</em> changes the meaning. Saving a slice gives the guest a little proof that everyone wanted them there.</p>
+            <TrackSample trackId="birthday-roast" />
+          </section>
+
+          <section className="examples-card">
+            <h2>Short video: lead with an action</h2>
+            <p>Take the title, <cite>Make the First Move</cite>, as a cue for your opening shot. Try showing a dance step on <em>Fresh idea</em>, cutting to a new angle on <em>fast beat</em> and holding the shot through <em>right in the groove</em>.</p>
+            <TrackSample trackId="first-move" />
+          </section>
+
+          <section className="examples-card">
+            <h2>Fast flow: hear where the phrase repeats</h2>
+            <p>Tap each time you hear <em>line</em> in <em>line by line</em>. The short word <em>by</em> sits between the two taps. Listen for the same vowel sound coming back in <em>mine</em> at the end. Those familiar sounds give your ear something to follow at 148 BPM.</p>
+            <TrackSample trackId="line-by-line" />
+          </section>
+        </div>
+
+        <section className="examples-notice">
+          <h2>Write a hook from your own details</h2>
+          <p>In the homepage lyric studio, name the person, describe the event and add a few details only they would recognize. Generate a draft, then edit the lyrics line by line until the hook sounds like you.</p>
+          <Link className="button button-primary" href="/#studio">Write my rap</Link>
+        </section>
       </main>
     </PageShell>
   );
