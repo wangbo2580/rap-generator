@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 import { createTestHarness } from "wrangler";
 
+import { handleSiteEventPost } from "../src/app/api/_site/events/route";
 import { creditBalance, grantCredits, releaseReservation, reserveCredits } from "../src/server/credits";
 import { applyDisputeEvent, applyRefundEvent, applySubscriptionEvent, beginWebhook, completeCheckout, finishWebhook, reconcileCheckout } from "../src/server/billing";
 import type { AppEnv } from "../src/server/env";
@@ -23,6 +26,135 @@ async function testEnv(): Promise<{ env: AppEnv; dispose: () => Promise<void> }>
   const env = await worker.getEnv();
   return { env, dispose: () => harness.close() };
 }
+
+test("OpenNext exposes the literal /api/_site/events URL through the escaped App Router directory", () => {
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  // Use a filesystem path: a URL would decode %5F before reading the directory.
+  const route = readFileSync(join(root, "src/app/api/%5Fsite/events/route.ts"), "utf8");
+  assert.match(route, /export\s*\{\s*POST\s*\}\s*from\s*"@\/app\/api\/_site\/events\/route"/);
+  const worker = readFileSync(join(root, "custom-worker.ts"), "utf8");
+  assert.match(worker, /return handler\.fetch\(request, env, context\)/);
+});
+
+function siteEventRequest(body: string, visitor = "event-integration"): Request {
+  return new Request("https://rapgenerator.tools/api/_site/events", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-shipsite-qa-visit": visitor },
+    body,
+  });
+}
+
+test("site event POST stores one anonymous row with a Worker ID and timestamp in migrated D1", async () => {
+  const { env, dispose } = await testEnv();
+  try {
+    const props = { entrance: true, probe: 1, utm_source: "chatgpt.com" };
+    const request = siteEventRequest(JSON.stringify({ name: "page_view", path: "/", props, sid: "" }));
+    const before = Date.now();
+    const response = await handleSiteEventPost(request, env);
+    const after = Date.now();
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("cache-control"), "private, no-store");
+    const result = await response.json() as { ok: boolean; id: string };
+    assert.equal(result.ok, true);
+    assert.match(result.id, /^evt_[0-9a-f]{16}$/);
+    const rows = await env.DB.prepare(
+      "SELECT id, name, path, props, occurred_at, sid FROM shipsite_events",
+    ).all<{ id: string; name: string; path: string; props: string; occurred_at: string; sid: string }>();
+    assert.equal(rows.results.length, 1);
+    const row = rows.results[0];
+    assert.equal(row.id, result.id);
+    assert.equal(row.name, "page_view");
+    assert.equal(row.path, "/");
+    assert.equal(row.sid, "");
+    assert.deepEqual(JSON.parse(row.props), props);
+    assert.equal(new Date(row.occurred_at).toISOString(), row.occurred_at);
+    assert.ok(Date.parse(row.occurred_at) >= before && Date.parse(row.occurred_at) <= after);
+    const quota = await env.DB.prepare(
+      "SELECT count FROM site_event_rate_limits WHERE subject_key = ?1",
+    ).bind("site_event:visit:event-integration").first<{ count: number }>();
+    assert.equal(quota?.count, 1);
+  } finally {
+    await dispose();
+  }
+});
+
+test("aggregate event POST accepts omitted sid, strips identifiers, and leaves historical events intact", async () => {
+  const { env, dispose } = await testEnv();
+  try {
+    await env.DB.prepare(
+      `INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid)
+       VALUES ('evt_0000000000000000', 'page_view', '/', '{}', '2000-01-01T00:00:00.000Z', '')`,
+    ).run();
+    const first = await handleSiteEventPost(siteEventRequest(JSON.stringify({
+      name: "task_start", path: "/rap-lyrics-generator", props: { retry: true, probe: 1 },
+    })), env);
+    assert.equal(first.status, 200);
+    const second = await handleSiteEventPost(siteEventRequest(JSON.stringify({
+      name: "cta_click", path: "/pricing", sid: "0123456789abcdef",
+      props: {
+        sid: "0123456789abcdef", attempt_id: "attempt-1", ref: "0123456789abcdef",
+        order_id: "untrusted", landing: "/", moment: "page", offer_id: "starter", probe: 1,
+      },
+    })), env);
+    assert.equal(second.status, 200);
+    const rows = await env.DB.prepare(
+      "SELECT name, props, sid FROM shipsite_events ORDER BY name",
+    ).all<{ name: string; props: string; sid: string }>();
+    assert.deepEqual(rows.results.map((row) => row.name), ["cta_click", "page_view", "task_start"]);
+    assert.ok(rows.results.every((row) => row.sid === ""));
+    assert.deepEqual(JSON.parse(rows.results[0].props), { moment: "page", offer_id: "starter", probe: 1 });
+    assert.deepEqual(JSON.parse(rows.results[2].props), { retry: true, probe: 1 });
+  } finally {
+    await dispose();
+  }
+});
+
+test("site event POST refuses malformed, oversized, and Worker-only events without inserting rows", async () => {
+  const { env, dispose } = await testEnv();
+  try {
+    const valid = { name: "task_complete", path: "/", props: { probe: 1 }, sid: "" };
+    const invalid = [
+      "not json", "null", "[]", "{}",
+      JSON.stringify({ ...valid, name: "INVALID" }),
+      JSON.stringify({ ...valid, path: "//other.example" }),
+      JSON.stringify({ ...valid, props: { nested: { value: 1 } } }),
+      JSON.stringify({ ...valid, props: { reason: "x".repeat(201) } }),
+      JSON.stringify({ ...valid, sid: "not-a-visit" }),
+      ...["purchase", "refund", "checkout_started", "checkout_completed", "checkout_error"].map(
+        (name) => JSON.stringify({ ...valid, name }),
+      ),
+    ];
+    for (const body of invalid) {
+      const response = await handleSiteEventPost(siteEventRequest(body), env);
+      assert.equal(response.status, 400, body);
+    }
+    const oversized = await handleSiteEventPost(siteEventRequest("x".repeat(4001)), env);
+    assert.equal(oversized.status, 413);
+    const count = await env.DB.prepare("SELECT COUNT(*) AS total FROM shipsite_events").first<{ total: number }>();
+    assert.equal(count?.total, 0);
+  } finally {
+    await dispose();
+  }
+});
+
+test("site event POST enforces the per-visitor quota without writing a rejected event", async () => {
+  const { env, dispose } = await testEnv();
+  try {
+    await env.DB.prepare(
+      `INSERT INTO site_event_rate_limits (subject_key, window_start, count)
+       VALUES (?1, strftime('%Y-%m-%dT%H:00:00Z', 'now'), 240)`,
+    ).bind("site_event:visit:limited").run();
+    const body = JSON.stringify({ name: "export", path: "/", props: { probe: 1 }, sid: "" });
+    const limited = await handleSiteEventPost(siteEventRequest(body, "limited"), env);
+    assert.equal(limited.status, 429);
+    const allowed = await handleSiteEventPost(siteEventRequest(body, "other-visitor"), env);
+    assert.equal(allowed.status, 200);
+    const count = await env.DB.prepare("SELECT COUNT(*) AS total FROM shipsite_events").first<{ total: number }>();
+    assert.equal(count?.total, 1);
+  } finally {
+    await dispose();
+  }
+});
 
 test("credit grants reserve subscription first and release exactly once", async () => {
   const { env, dispose } = await testEnv();
