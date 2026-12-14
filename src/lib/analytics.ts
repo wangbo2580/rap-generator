@@ -1,9 +1,11 @@
-import { ANALYTICS_CONSENT_KEY } from "./analytics-config";
+import { useEffect, useState } from "react";
+import { ANALYTICS_CONSENT_KEY, productionAnalyticsEnabled } from "./analytics-config";
 
 export type EventProps = Record<string, string | number | boolean | undefined>;
 
 declare global {
   interface Window {
+    __shipsiteEvents?: Array<{ name: string; path: string; at: string }>;
     plausible?: (name: string, options?: { props?: EventProps }) => void;
     gtag?: (...args: unknown[]) => void;
     clarity?: (...args: unknown[]) => void;
@@ -16,13 +18,27 @@ const FIRST_VISIT_STORAGE_KEY = "rg_analytics_first_visit_v1";
 const SID_IDLE_LIMIT_MS = 30 * 60 * 1000;
 const SID_PATTERN = /^[0-9a-f]{16}$/;
 
-// The site's own moment events mapped onto the plan's funnel names, so the owner's
-// data view and Clarity recordings can be filtered on task_start, task_complete and checkout.
-export const FUNNEL_EVENT_ALIASES: Record<string, string> = {
-  tool_submit: "task_start",
-  tool_result_view: "task_complete",
-  checkout_start: "checkout",
-};
+const LANDING_STORAGE_KEY = "rg_analytics_landing_v1";
+const WORKER_EVENTS = new Set(["purchase", "refund", "checkout_started", "checkout_completed", "checkout_error"]);
+let attemptId: string | undefined;
+let consentGeneration = 0;
+
+function safely<T>(operation: () => T): T | undefined {
+  try { return operation(); } catch { return undefined; }
+}
+
+export function canMeasure(): boolean {
+  return typeof window !== "undefined" && !window.location.pathname.startsWith("/admin/feedback") &&
+    safely(() => analyticsConsentGranted(window.localStorage)) === true;
+}
+
+export function clearMeasurementVisit(): void {
+  attemptId = undefined;
+  consentGeneration += 1;
+  safely(() => window.sessionStorage.removeItem(SID_STORAGE_KEY));
+  safely(() => window.sessionStorage.removeItem(LANDING_STORAGE_KEY));
+  safely(() => window.localStorage.removeItem(FIRST_VISIT_STORAGE_KEY));
+}
 
 type StoredVisitSid = { sid: string; at: number };
 
@@ -74,57 +90,67 @@ function newVisitSid(): string {
 
 function postSiteEvent(name: string, path: string, props: EventProps, sid: string | undefined): void {
   const body = JSON.stringify({ name, path, props, sid: sid ?? "" });
-  if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
-    navigator.sendBeacon(SITE_EVENTS_URL, new Blob([body], { type: "application/json" }));
-    return;
+  const queued = safely(() => window.navigator.sendBeacon?.(SITE_EVENTS_URL, new Blob([body], { type: "application/json" })));
+  if (queued) return;
+  void window.fetch(SITE_EVENTS_URL, {
+    method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true, referrerPolicy: "no-referrer",
+  }).catch(() => undefined);
+}
+
+// Only short, known measurement fields may leave the page. In particular, never
+// forward a prompt, lyrics, user/project/job ID, checkout URL or error message.
+const PROP_KEYS = new Set([
+  "mode", "source", "tier", "format", "location", "destination", "page", "placement", "sample_id", "question",
+  "entrance", "referrer", "utm_source", "returning", "retry", "reason", "probe", "moment", "offer_id", "variant",
+  "plan", "plan_id", "where", "next", "outcome", "ms", "lane",
+]);
+
+function measurementProps(input: EventProps): EventProps {
+  const props: EventProps = {};
+  for (const [key, value] of Object.entries(input)) {
+    if (!PROP_KEYS.has(key)) continue;
+    if (typeof value === "boolean" || (typeof value === "number" && Number.isFinite(value))) props[key] = value;
+    if (typeof value !== "string" || value.length > 200 || value.includes("@")) continue;
+    if (key === "question" || /^[a-zA-Z0-9_.:/#-]+$/.test(value)) props[key] = value;
   }
-  void fetch(SITE_EVENTS_URL, { method: "POST", body, keepalive: true })
-    .then((response) => response.body?.cancel())
-    .catch(() => undefined);
+  if (window.navigator?.webdriver) props.probe = 1;
+  return props;
 }
 
-function recordSiteEvent(name: string, props: EventProps): void {
-  const path = window.location.pathname;
-  const sid = currentVisitSid(window.sessionStorage);
-  window.plausible?.(name, { props });
-  window.gtag?.("event", name, props);
-  window.clarity?.("event", name);
-  window.clarity?.("set", "funnel_step", name);
-  postSiteEvent(name, path, props, sid);
+// The sole browser event transport. No payment rows can originate in the page.
+export function trackEvent(name: string, input: EventProps = {}, eventPath?: string): void {
+  if (!canMeasure() || WORKER_EVENTS.has(name) || !/^[a-z][a-z0-9_]{1,39}$/.test(name)) return;
+  const path = eventPath ?? window.location.pathname;
+  if (!path.startsWith("/") || path.startsWith("//") || path.startsWith("/admin/feedback") || /[?#@]/.test(path)) return;
+  const props = measurementProps(input);
+  const sid = safely(() => currentVisitSid(window.sessionStorage));
+  if (sid) attemptId ??= safely(newVisitSid);
+  const siteProps = sid && attemptId ? { ...props, attempt_id: attemptId } : props;
+  safely(() => (window.__shipsiteEvents ??= []).push({ name, path, at: new Date().toISOString() }));
+  safely(() => postSiteEvent(name, path, siteProps, sid));
+  if (!productionAnalyticsEnabled()) return;
+  safely(() => window.gtag?.("event", name, { ...props, page_location: window.location.origin + path }));
+  safely(() => window.plausible?.(name, { props }));
+  safely(() => window.clarity?.("event", name));
+  safely(() => window.clarity?.("set", "funnel_step", name));
 }
 
-export function trackEvent(name: string, props: EventProps = {}): void {
-  if (typeof window === "undefined" || !analyticsConsentGranted(window.localStorage)) return;
-  recordSiteEvent(name, props);
-  const funnelName = FUNNEL_EVENT_ALIASES[name];
-  if (funnelName) recordSiteEvent(funnelName, props);
-}
-
-// page_view joins the same helper: trackPageView goes through trackEvent, so page views
-// reach /api/_site/events exactly like every key event — at the route render or the
-// navigation each one names, never batched onto page load.
+let observedPath: string | undefined;
+let viewSent = false;
 let entrancePending = true;
 
 function pageViewProps(): EventProps {
   const props: EventProps = {};
-  const navigationEntry = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-  const reloaded = navigationEntry?.type === "reload";
-  let opensVisit = !document.referrer;
-  if (document.referrer) {
-    try {
-      const referrerHost = new URL(document.referrer).hostname;
-      if (referrerHost && referrerHost !== window.location.hostname) {
-        opensVisit = true;
-        props.referrer = referrerHost;
-      }
-    } catch {
-      // A referrer this browser cannot parse is not a source we can name.
-    }
-  }
-  const utmSource = new URLSearchParams(window.location.search).get("utm_source");
-  if (utmSource) props.utm_source = utmSource;
-  if (opensVisit && !reloaded) {
+  const navigationEntry = safely(() => window.performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined);
+  const referrer = window.document.referrer;
+  const host = referrer ? safely(() => new URL(referrer).hostname) : undefined;
+  const external = Boolean(host && host !== window.location.hostname);
+  if ((!referrer || external) && navigationEntry?.type !== "reload") {
     props.entrance = true;
+    if (external) props.referrer = host;
+    const source = new URLSearchParams(window.location.search).get("utm_source");
+    if (source && /^[a-z0-9][a-z0-9_.-]{0,59}$/i.test(source)) props.utm_source = source;
+    safely(() => window.sessionStorage.setItem(LANDING_STORAGE_KEY, window.location.pathname));
     const today = new Date().toISOString().slice(0, 10);
     try {
       const firstVisit = window.localStorage.getItem(FIRST_VISIT_STORAGE_KEY) ?? undefined;
@@ -137,44 +163,86 @@ function pageViewProps(): EventProps {
   return props;
 }
 
-export function trackPageView(): void {
-  if (typeof window === "undefined" || !analyticsConsentGranted(window.localStorage)) return;
+// Keep the current view outside React so hydration, Strict Mode and a loader
+// remount cannot count it twice. A rejected view is never replayed on navigation.
+export function trackPageView(restored = false): void {
+  if (typeof window === "undefined") return;
+  const path = window.location.pathname;
+  if (path !== observedPath || restored) {
+    if (observedPath !== undefined || restored) entrancePending = false;
+    observedPath = path;
+    viewSent = false;
+  }
+  if (viewSent || !canMeasure()) return;
+  viewSent = true;
   const props = entrancePending ? pageViewProps() : {};
   entrancePending = false;
   trackEvent("page_view", props);
 }
 
-let lastPageViewPath: string | undefined;
-let pageViewTrackingStarted = false;
+type TaskReason = "provider_error" | "limit" | "content_blocked" | "canceled" | "missing_asset";
+type JobNext = "play" | "download" | "adjust" | "retry" | "another" | "leave";
+type ToolRun = { mode: string; lane: "device" | "cloud"; started: number; path: string; generation: number };
 
-// Fire each page view at the moment of the navigation it names: this document's route
-// now, then every route change as it happens. Next's route changes go through
-// history.pushState, back/forward through popstate, and same-path anchor hops are
-// ignored, so an in-page jump never becomes a page view.
-function initPageViewTracking(): void {
-  if (typeof window === "undefined" || pageViewTrackingStarted) return;
-  pageViewTrackingStarted = true;
-  const onPageViewMoment = () => {
-    const path = window.location.pathname;
-    if (path === lastPageViewPath) return;
-    lastPageViewPath = path;
-    trackPageView();
-  };
-  onPageViewMoment();
-  const originalPushState = window.history.pushState.bind(window.history);
-  window.history.pushState = (...args: Parameters<History["pushState"]>) => {
-    originalPushState(...args);
-    onPageViewMoment();
-  };
-  const originalReplaceState = window.history.replaceState.bind(window.history);
-  window.history.replaceState = (...args: Parameters<History["replaceState"]>) => {
-    originalReplaceState(...args);
-    onPageViewMoment();
-  };
-  window.addEventListener("popstate", onPageViewMoment);
-  window.addEventListener("hashchange", onPageViewMoment);
+// Each tool owns its in-memory run, not an input fingerprint. Only a real start
+// can produce an outcome, and only the first subsequent action consumes a job.
+export function createToolMeasurement() {
+  let active: ToolRun | undefined;
+  let pending: { props: EventProps; path: string; generation: number } | undefined;
+  let nextRun: JobNext = "retry";
+  let previousGeneration: number | undefined;
+
+  function next(action: JobNext) {
+    const job = pending;
+    pending = undefined;
+    if (job && job.generation === consentGeneration) trackEvent("tool_job", { ...job.props, next: action }, job.path);
+  }
+
+  function start(mode: string, lane: ToolRun["lane"]) {
+    next(nextRun);
+    nextRun = "retry";
+    active = undefined;
+    if (!canMeasure()) return;
+    active = { mode, lane, started: Date.now(), path: window.location.pathname, generation: consentGeneration };
+    trackEvent("task_start", { mode, retry: previousGeneration === consentGeneration ? true : undefined });
+    previousGeneration = consentGeneration;
+  }
+
+  function finish(reason?: TaskReason) {
+    const run = active;
+    active = undefined;
+    if (!run || run.generation !== consentGeneration || !canMeasure()) return;
+    const { mode, lane, path, generation } = run;
+    const outcome = reason === "canceled" ? "stopped" : reason ? "error" : "ok";
+    pending = { path, generation, props: { lane, outcome, reason, ms: Math.max(0, Date.now() - run.started) } };
+    if (reason) trackEvent("task_error", { mode, reason }, path);
+    else trackEvent("task_complete", { mode }, path);
+  }
+
+  function changed(kind: "another" | "adjust") {
+    if ((active || pending) && nextRun !== "another") nextRun = kind;
+  }
+
+  function dispose() {
+    active = undefined;
+    next("leave");
+  }
+
+  return { start, finish, changed, next, dispose };
 }
 
-// Every page's client bundle imports this module through its tracked components, so the
-// page-view wiring lives here instead of a component some pages never render.
-if (typeof window !== "undefined") initPageViewTracking();
+export function useToolMeasurement() {
+  const [tool] = useState(createToolMeasurement);
+  useEffect(() => {
+    const leave = () => tool.next("leave");
+    const visibility = () => { if (document.visibilityState === "hidden") leave(); };
+    window.addEventListener("pagehide", leave);
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      window.removeEventListener("pagehide", leave);
+      document.removeEventListener("visibilitychange", visibility);
+      tool.dispose();
+    };
+  }, [tool]);
+  return tool;
+}

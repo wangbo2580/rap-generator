@@ -3,7 +3,7 @@
 import { Check, ClipboardText, LockKey, MagicWand, PencilSimpleLine, ShieldCheck, SignIn, SpinnerGap } from "@phosphor-icons/react";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, useToolMeasurement } from "@/lib/analytics";
 import { composeLyricsBrief, type StudioVariant } from "@/lib/lyrics-brief";
 import { AudioFlow } from "@/components/sections/AudioFlow";
 import { BeatEyebrow } from "@/components/ui/BeatEyebrow";
@@ -70,6 +70,7 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
   const [health, setHealth] = useState<Health | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [copied, setCopied] = useState(false);
+  const tool = useToolMeasurement();
 
   const refreshUser = useCallback(async () => {
     try {
@@ -129,11 +130,11 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
         setState("error");
         return;
       }
-      trackEvent("tool_submit", { mode, page: window.location.pathname });
+      tool.start(mode, "device");
       setResult({ projectId: "", versionId: "", lyrics, safety: "allowed" });
       setLyricsText(lyrics);
       setState("ready");
-      trackEvent("tool_result_view", { mode, page: window.location.pathname });
+      tool.finish();
       window.setTimeout(() => document.querySelector("#lyric-result")?.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
       return;
     }
@@ -143,7 +144,7 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
       return;
     }
     setState("loading");
-    trackEvent("tool_submit", { mode, page: window.location.pathname });
+    tool.start(mode, "cloud");
     const brief = [
       composeLyricsBrief({
         story, person, details, limits, variant, perspective, delivery, hookAnchor, songShape, energyArc,
@@ -160,13 +161,17 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
       });
       if (!response.ok) throw new Error(await errorCode(response));
       const payload = await response.json() as Result;
+      if (typeof payload?.lyrics !== "string" || !payload.lyrics.trim()) throw new Error("REQUEST_FAILED");
       setResult(payload);
       setLyricsText(payload.lyrics);
       setState("ready");
-      trackEvent("tool_result_view", { mode, page: window.location.pathname });
+      tool.finish();
       window.setTimeout(() => document.querySelector("#lyric-result")?.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
     } catch (error) {
-      setMessage(responseMessage(error instanceof Error ? error.message : undefined));
+      const code = error instanceof Error ? error.message : undefined;
+      const reason = code === "DAILY_DRAFT_LIMIT" ? "limit" : code === "CONTENT_BLOCKED" ? "content_blocked" : "provider_error";
+      tool.finish(reason);
+      setMessage(responseMessage(code));
       setState("error");
     }
   };
@@ -174,12 +179,15 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
   const copy = async () => {
     await navigator.clipboard.writeText(lyricsText);
     setCopied(true);
+    tool.next("download");
+    trackEvent("export", { mode, format: "clipboard" });
     trackEvent("copy_result_click", { mode, page: window.location.pathname });
     window.setTimeout(() => setCopied(false), 1800);
   };
 
   const approve = async () => {
     if (!user || !result) return;
+    tool.next("play");
     const lyrics = lyricsText.trim();
     if (lyrics.length < 20 || lyrics.length > 3500) {
       setMessage("Use between 20 and 3,500 characters before approving audio.");
@@ -225,6 +233,7 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
 
   const switchSource = (next: Source) => {
     if (next === source) return;
+    tool.changed("another");
     setSource(next);
     setResult(null);
     setLyricsText("");
@@ -244,12 +253,15 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
     <section className={`studio-section${compact ? " studio-compact" : ""}${direct ? " studio-direct" : ""}`} id="studio">
       {!direct ? <div className="section-heading"><BeatEyebrow from="Start with the truth" to="Shape the bars" centered /><h2>Start with one real moment.</h2><p>Tell us what happened—or paste your lyrics. You approve every word before audio.</p></div> : null}
       <div className="studio-shell">
-        <form className="story-form" onSubmit={submit}>
+        <form className="story-form" onSubmit={submit} onChangeCapture={(event) => {
+          const target = event.target;
+          tool.changed(target instanceof HTMLTextAreaElement || (target instanceof HTMLInputElement && target.type !== "checkbox") ? "another" : "adjust");
+        }}>
           <div className="source-switch" role="group" aria-label="Choose how to start">
             <button type="button" className={source === "ai" ? "active" : ""} aria-pressed={source === "ai"} onClick={() => switchSource("ai")}><MagicWand size={18} />AI writes a draft</button>
             <button type="button" className={source === "own" ? "active" : ""} aria-pressed={source === "own"} onClick={() => switchSource("own")}><PencilSimpleLine size={18} />I have lyrics</button>
           </div>
-          <div className="mode-switch" role="group" aria-label="Choose a writing mode">{(Object.keys(modeCopy) as Mode[]).map((item) => <button key={item} type="button" className={mode === item ? "active" : ""} aria-pressed={mode === item} onClick={() => setMode(item)}>{modeCopy[item].label}</button>)}</div>
+          <div className="mode-switch" role="group" aria-label="Choose a writing mode">{(Object.keys(modeCopy) as Mode[]).map((item) => <button key={item} type="button" className={mode === item ? "active" : ""} aria-pressed={mode === item} onClick={() => { if (item !== mode) tool.changed("adjust"); setMode(item); }}>{modeCopy[item].label}</button>)}</div>
 
           {source === "ai" ? <>
             <label htmlFor="story">{variant === "freestyle" ? "Theme — what happens in your story? (at least 20 characters)" : modeCopy[mode].question}</label>
@@ -355,7 +367,7 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
 
         {result ? <article className="lyric-result" id="lyric-result">
           <div className="result-top"><div><span className="result-kicker">{source === "ai" ? "AI-assisted draft" : "Your lyrics"}</span><h3>Keep the lines that sound like you.</h3></div><button type="button" className="icon-button" onClick={copy}>{copied ? <Check size={21} weight="bold" /> : <ClipboardText size={21} />}<span>{copied ? "Copied" : "Copy"}</span></button></div>
-          <textarea aria-label="Editable lyrics" value={lyricsText} onChange={(event) => editLyrics(event.target.value)} maxLength={3500} />
+          <textarea aria-label="Editable lyrics" value={lyricsText} onFocus={() => tool.next("play")} onChange={(event) => editLyrics(event.target.value)} maxLength={3500} />
           <div className="lyric-count"><span>Edits are saved as a new version when you approve.</span><b>{lyricsText.length.toLocaleString()} / 3,500</b></div>
 
           {!confirmedVersionId ? <div className="result-next"><div><strong>Approve the words before the music.</strong><p>Your guest draft stays in this tab through sign-in. The server claims it only from the signed guest cookie.</p></div>
