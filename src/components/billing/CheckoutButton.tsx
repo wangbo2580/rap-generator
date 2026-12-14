@@ -29,7 +29,7 @@ export function CheckoutButton({
     if (busy) return;
     setBusy(true);
     setMessage("");
-    trackEvent("pricing_cta_click", { plan, location });
+    trackEvent("cta_click", { plan_id: plan, offer_id: plan, moment: "page", location });
     trackEvent("plan_select", { plan, location });
     try {
       const response = await fetch("/api/checkout/creem", {
@@ -46,17 +46,17 @@ export function CheckoutButton({
       if (!response.ok || !payload?.checkoutUrl) {
         throw new Error(payload?.error?.message ?? "Checkout could not be started.");
       }
-      trackEvent("checkout_start", { plan, location });
       window.location.assign(payload.checkoutUrl);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Checkout could not be started.");
-      trackEvent("checkout_error", { plan, location });
       setBusy(false);
     }
   };
 
   return <div className="checkout-action">
-    <button className={className} type="button" onClick={checkout} disabled={busy}>
+    <button className={className} type="button" onClick={checkout} disabled={busy}
+      data-shipsite-checkout="" data-product={plan} data-shipsite-cta=""
+      data-shipsite-moment="page" data-shipsite-offer={plan}>
       {busy ? <><SpinnerGap className="spin" size={19} />Opening secure checkout…</> : children}
     </button>
     {message ? <p className="checkout-error" role="status">{message}</p> : null}

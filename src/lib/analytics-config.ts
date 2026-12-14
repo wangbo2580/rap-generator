@@ -1,22 +1,32 @@
-import siteConfig from "../../lib/site-config.json";
+import ownerSettings from "../../lib/site-config.json";
 
 export const ANALYTICS_CONSENT_KEY = "rg_analytics_consent_v1";
 
-// The ids live in lib/site-config.json, the one settings file this site keeps itself
-// (nothing platform-managed keeps them current); an explicit NEXT_PUBLIC_CLARITY_ID env
-// override still wins when one is set.
+// This repository already owns these settings. Keep the supplied IDs in that
+// one checked-in object; no platform-managed file or release-time sync is needed.
 export function resolveClarityId(envValue?: string): string {
-  const fromEnv = envValue?.trim();
-  return fromEnv || siteConfig.analyticsTags.clarity;
+  return envValue?.trim() || ownerSettings.analyticsTags.clarity;
 }
 
-// Every analytics id the components load, exactly as the owner's own settings file
-// holds them; no id is hardcoded anywhere else.
-export const ANALYTICS_TAGS = siteConfig.analyticsTags;
+export const analyticsTags = {
+  ...ownerSettings.analyticsTags,
+  clarity: resolveClarityId(process.env.NEXT_PUBLIC_CLARITY_ID),
+} as const;
+
+export const ANALYTICS_TAGS = analyticsTags;
 
 export const ANALYTICS_CONFIG = {
-  ga4Id: siteConfig.analyticsTags.ga4,
-  clarityId: resolveClarityId(process.env.NEXT_PUBLIC_CLARITY_ID),
-  plausibleDomain: siteConfig.analyticsTags.plausible?.domain ?? "",
-  plausibleScriptSrc: siteConfig.analyticsTags.plausible?.src ?? "",
+  analyticsTags,
+  ga4Id: analyticsTags.ga4,
+  clarityId: analyticsTags.clarity,
+  plausibleDomain: analyticsTags.plausible.domain,
+  plausibleScriptSrc: analyticsTags.plausible.src,
 } as const;
+
+export function productionAnalyticsEnabled(): boolean {
+  if (typeof window === "undefined") return false;
+  const build = process.env.NEXT_PUBLIC_BUILD_ENV;
+  const host = window.location.hostname;
+  const domain = analyticsTags.plausible.domain;
+  return (!build || build === "production") && (host === domain || host === `www.${domain}`);
+}

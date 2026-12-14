@@ -9,8 +9,12 @@ type Consent = "accepted" | "rejected" | null;
 
 function readConsent(): Consent {
   if (typeof window === "undefined") return null;
-  const value = window.localStorage.getItem(ANALYTICS_CONSENT_KEY);
-  return value === "accepted" || value === "rejected" ? value : null;
+  try {
+    const value = window.localStorage.getItem(ANALYTICS_CONSENT_KEY);
+    return value === "accepted" || value === "rejected" ? value : null;
+  } catch {
+    return null;
+  }
 }
 
 export function AnalyticsAndConsent() {
@@ -27,7 +31,12 @@ export function AnalyticsAndConsent() {
   }, [pathname]);
 
   const choose = (value: Exclude<Consent, null>) => {
-    window.localStorage.setItem(ANALYTICS_CONSENT_KEY, value);
+    try {
+      window.localStorage.setItem(ANALYTICS_CONSENT_KEY, value);
+      window.dispatchEvent(new CustomEvent("shipsite:analytics-consent", { detail: value === "accepted" }));
+    } catch {
+      // Storage may be unavailable; never assume analytics permission.
+    }
     setOpen(false);
     void fetch("/api/consent", {
       method: "POST",
