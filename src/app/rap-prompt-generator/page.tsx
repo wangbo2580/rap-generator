@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ToolLanding, type ToolPageData } from "@/components/sections/ToolLanding";
 
 export const metadata: Metadata = {
@@ -25,13 +26,18 @@ const data: ToolPageData = {
   proof: {
     eyebrow: "Copy-ready prompt stack",
     title: "Take the whole warm-up week.",
-    description: "One prompt per session keeps a practice week varied without inventing a premise every time. Write four to eight bars per prompt, perform them once on a beat, then change a single detail—place, weather, or time of day—if a line fights you.",
+    description: "One prompt per session keeps a practice week varied without inventing a premise every time.",
     briefLabel: "How to run the stack",
     brief: "Pick one line per session. Write four to eight bars. Perform them once before editing. If a prompt stalls, swap one concrete detail instead of dropping it.",
     resultLabel: "Copy a prompt",
     result: "Corner cypher outside the barbershop; one speaker, rounds counted on fingers.\nQuiet brag: you already won, so keep the voice low and let the bars finish it.\nBoom bap, 92 BPM, one take, breath left in.\nEnd bars 1-4 on -ight: night, right, light, flight.\n\nLast bus home after the open mic flopped; demo still in the bag.\nHomesick but thriving; call home after this take.\nTrap, triplet flow, ad-libs only on punchlines.\nOne internal rhyme per bar; land the fourth bar clean.\n\nStudio at 2 a.m.; the producer says one more take.\nPetty but funny; win the argument without naming names.\nDrill, sliding 808s, short sentences, no filler.\nMultisyllabic chain: four inches, door hinges, more finished.",
     notes: ["Scene first, then mood, then style, then rhyme hint.", "Swap one detail when a prompt stalls.", "Four to eight bars per prompt keeps the reps honest."],
   },
+  afterProof: (
+    <p>
+      Write four to eight bars per prompt, perform them once on a beat, then change a single detail—place, weather, or time of day—if a line fights you. To turn the same scene into an editable rap draft, <Link href="/ai-rap-generator">choose the narrator, delivery and hook phrase</Link>.
+    </p>
+  ),
   faqs: [
     ["Is the rap prompt generator free?", "Yes. Every prompt on this page is free to copy, and one complete AI-assisted draft per day is free without a card."],
     ["How do I use a rap prompt?", "Copy one line, write four to eight bars from it, then read them out loud on a beat. Treat the prompt as the situation—the bars stay yours."],
