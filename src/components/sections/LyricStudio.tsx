@@ -252,8 +252,17 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
           <div className="mode-switch" role="group" aria-label="Choose a writing mode">{(Object.keys(modeCopy) as Mode[]).map((item) => <button key={item} type="button" className={mode === item ? "active" : ""} aria-pressed={mode === item} onClick={() => setMode(item)}>{modeCopy[item].label}</button>)}</div>
 
           {source === "ai" ? <>
-            <label htmlFor="story">{modeCopy[mode].question}</label>
+            <label htmlFor="story">{variant === "freestyle" ? "Theme — what happens in your story? (at least 20 characters)" : modeCopy[mode].question}</label>
             <textarea id="story" value={story} onChange={(event) => setStory(event.target.value)} placeholder={storyPlaceholder ?? modeCopy[mode].placeholder} maxLength={6000} required />
+            {variant === "freestyle" ? <fieldset className="direction-fields" style={{ minWidth: 0 }}>
+              <legend>Set up your freestyle drill</legend>
+              <p>Enter four prompt words in the order you want to use them. Choose 8 bars for two bars per cue, or give each connection more room with 16 or 24 bars.</p>
+              <label htmlFor="prompt-words">Cue words (comma-separated)</label><input id="prompt-words" value={promptWords} onChange={(event) => setPromptWords(event.target.value)} placeholder="receipt, subway, sunrise, mic" maxLength={180} />
+              <div className="field-grid">
+                <div><label htmlFor="freestyle-length">Practice length</label><select id="freestyle-length" value={verseLength} onChange={(event) => setVerseLength(event.target.value)}><option value="8 bars">8 bars</option><option value="16 bars">16 bars</option><option value="24 bars">24 bars</option></select></div>
+                <div><label htmlFor="rhyme-difficulty">Rhyme difficulty</label><select id="rhyme-difficulty" value={rhymeDifficulty} onChange={(event) => setRhymeDifficulty(event.target.value)}><option value="approachable">Approachable</option><option value="mixed internal rhymes">Intermediate</option><option value="dense multisyllabic rhymes">Advanced</option></select></div>
+              </div>
+            </fieldset> : null}
             <div className="field-grid">
               <div><label htmlFor="person">Who is it for?</label><input id="person" value={person} onChange={(event) => setPerson(event.target.value)} placeholder="Name or nickname, with permission" /></div>
               <div><label htmlFor="details">Details or inside jokes</label><input id="details" value={details} onChange={(event) => setDetails(event.target.value)} placeholder="The little things your people know" /></div>
@@ -306,15 +315,6 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
                 <div><label htmlFor="verse-rhyme">Rhyme scheme</label><select id="verse-rhyme" value={rhymePattern} onChange={(event) => setRhymePattern(event.target.value)}><option value="rhyming couplets">Couplets — AABB</option><option value="alternating rhyme">Alternating — ABAB</option><option value="multisyllabic internal rhymes">Internal and multisyllabic</option></select></div>
                 <div><label htmlFor="verse-flow">Flow direction</label><select id="verse-flow" value={delivery} onChange={(event) => setDelivery(event.target.value)}><option value="conversational">Conversational</option><option value="punchy">Punchy</option><option value="melodic">Melodic</option><option value="steady">Steady</option></select></div>
               </div>
-            </fieldset> : null}
-            {variant === "freestyle" ? <fieldset className="direction-fields">
-              <legend>Prepare a freestyle practice verse</legend>
-              <p>Add a few prompt words and choose the difficulty. The result is a practice draft you can read, revise, or rap over a beat.</p>
-              <div className="field-grid">
-                <div><label htmlFor="freestyle-length">Practice length</label><select id="freestyle-length" value={verseLength} onChange={(event) => setVerseLength(event.target.value)}><option value="8 bars">8 bars</option><option value="16 bars">16 bars</option><option value="24 bars">24 bars</option></select></div>
-                <div><label htmlFor="rhyme-difficulty">Rhyme difficulty</label><select id="rhyme-difficulty" value={rhymeDifficulty} onChange={(event) => setRhymeDifficulty(event.target.value)}><option value="approachable">Approachable</option><option value="mixed internal rhymes">Intermediate</option><option value="dense multisyllabic rhymes">Advanced</option></select></div>
-              </div>
-              <label htmlFor="prompt-words">Prompt words</label><input id="prompt-words" value={promptWords} onChange={(event) => setPromptWords(event.target.value)} placeholder="Subway, sunrise, receipt, second chance" maxLength={180} />
             </fieldset> : null}
             {variant === "text-to-rap-song" ? <fieldset className="direction-fields">
               <legend>Turn your text into a rap song</legend>
