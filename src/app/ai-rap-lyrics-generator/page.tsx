@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ToolLanding, type ToolPageData } from "@/components/sections/ToolLanding";
 
 export const metadata: Metadata = {
@@ -23,7 +24,7 @@ const data: ToolPageData = {
   proof: {
     eyebrow: "Why the brief matters",
     title: "Give the AI details it cannot invent.",
-    description: "The model can shape rhythm and structure, but the human detail is what makes a draft belong to your story. A useful brief names the moment, the point of view, and the image the hook should carry.",
+    description: "The model can shape rhythm and structure, but the human detail is what makes a draft belong to your story.",
     briefLabel: "Example direction",
     brief: "A clean, confident rap for friends who moved to different cities but still meet in the same late-night group chat. First-person plural. Conversational delivery. Hook anchor: same jokes, new zip codes.",
     resultLabel: "Example of a specific opening",
@@ -34,6 +35,11 @@ const data: ToolPageData = {
       "The hook anchor returns as a repeatable central image.",
     ],
   },
+  afterProof: (
+    <p>
+      A useful brief names the moment, the point of view, and the image the hook should carry. To try that approach with your own story, <Link href="/ai-rap-generator">choose the narrator, delivery and hook phrase</Link> before generating a draft.
+    </p>
+  ),
   faqs: [
     ["Is the AI rap lyrics generator free?", "Yes. You can create one complete AI-assisted lyric draft per day without a payment card, then edit the words in the browser."],
     ["Does AI write the entire rap?", "It can create a structured first draft from your brief. You remain in control and can edit any section before you approve or copy it."],
@@ -42,7 +48,6 @@ const data: ToolPageData = {
     ["When should I use the AI rap generator instead?", "Use this page to direct a lyric draft. Use the AI rap generator when you want that draft and then a full MP3 for 100 Studio Credits."],
   ],
   links: [
-    ["ai rap generator", "/ai-rap-generator"],
     ["AI rap song generator", "/ai-rap-song-generator"],
     ["Pricing", "/pricing"],
   ],
