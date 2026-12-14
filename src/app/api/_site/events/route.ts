@@ -1,4 +1,4 @@
-import { getEnv } from "@/server/env";
+import { getEnv, type AppEnv } from "@/server/env";
 import { errorJson, json, readJson, safeMessage } from "@/server/http";
 import { recordSiteEvent, type SiteEventInput } from "@/server/site-events";
 
@@ -20,9 +20,13 @@ const REFUSALS: Record<string, { status: number; message: string }> = {
 // checkout_completed) are refused with a 400 and store nothing.
 export async function POST(request: Request): Promise<Response> {
   const env = getEnv();
+  return handleSiteEventPost(request, env);
+}
+
+export async function handleSiteEventPost(request: Request, env: AppEnv): Promise<Response> {
   try {
     const body = await readJson<SiteEventInput>(request, 4000);
-    if (!body || typeof body !== "object") return errorJson("INVALID_JSON", "Send a JSON site event.", 400);
+    if (!body || typeof body !== "object" || Array.isArray(body)) return errorJson("INVALID_JSON", "Send a JSON site event.", 400);
     const recorded = await recordSiteEvent(env, request, body);
     return json({ ok: true, id: recorded.id });
   } catch (error) {

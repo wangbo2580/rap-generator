@@ -1,3 +1,4 @@
+import siteConfig from "../../lib/site-config.json";
 import type { AppEnv } from "./env";
 import { clientIp, safeMessage, sha256Hex } from "./http";
 
@@ -10,12 +11,12 @@ import { clientIp, safeMessage, sha256Hex } from "./http";
 // id. Only the Worker's own billing code writes purchase, refund, checkout_started
 // and checkout_completed, straight into shipsite_events with an "evs_" id through
 // recordWorkerOwnedEvent; the public route refuses those four names with a 400,
-// because a payment the page reported is no payment. Rows older than 90 days are
-// deleted opportunistically on write.
+// because a payment the page reported is no payment. Event deletion is separate
+// from ingestion and requires explicit owner consent.
 
 export const SITE_EVENT_NAME = /^[a-z][a-z0-9_]{1,39}$/;
 export const SITE_EVENT_SID = /^[0-9a-f]{16}$/;
-export const WORKER_ONLY_EVENT_NAMES = ["purchase", "refund", "checkout_started", "checkout_completed"] as const;
+export const WORKER_ONLY_EVENT_NAMES = ["purchase", "refund", "checkout_started", "checkout_completed", "checkout_error"] as const;
 
 export type WorkerOnlyEventName = (typeof WORKER_ONLY_EVENT_NAMES)[number];
 
@@ -37,8 +38,26 @@ const MAX_PROPS_ENTRIES = 16;
 const MAX_PROPS_STRING_CHARS = 200;
 const MAX_PROPS_JSON_CHARS = 2000;
 const SITE_EVENTS_PER_HOUR = 240;
-const EVENT_RETENTION_DAYS = 90;
 const RATE_LIMIT_RETENTION_DAYS = 7;
+
+// An absent analytics mode means aggregate measurement. Never trust a browser
+// supplying an identifier to opt the site into session measurement.
+const SESSION_MEASUREMENT =
+  (siteConfig as { runtimePrivacy?: { analytics?: string } }).runtimePrivacy?.analytics === "session";
+const SESSION_ONLY_PROPS = new Set([
+  "attempt_id", "ref", "sfr", "checkout_ref", "shipsite_ref", "landing", "returning",
+]);
+
+function storedPropsJson(props: Record<string, unknown>, sid: string): string {
+  const kept: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(props)) {
+    // Visit IDs belong only in the dedicated column, never in the props blob.
+    if (key === "sid" || key === "shipsite_sid" || key === "checkout_id") continue;
+    if (!sid && SESSION_ONLY_PROPS.has(key)) continue;
+    kept[key] = value;
+  }
+  return JSON.stringify(kept);
+}
 
 function refuse(code: string): never {
   throw new Error(code);
@@ -66,9 +85,15 @@ export function validateSiteEventInput(input: SiteEventInput): ValidSiteEvent {
   }
   const propsJson = JSON.stringify(props as Record<string, unknown>);
   if (propsJson.length > MAX_PROPS_JSON_CHARS) refuse("SITE_EVENT_PROPS");
-  const sid = input.sid == null || input.sid === "" ? "" : input.sid;
-  if (typeof sid !== "string" || !SITE_EVENT_SID.test(sid)) refuse("SITE_EVENT_SID");
-  return { name, path, propsJson, sid };
+  const suppliedSid = input.sid == null ? "" : input.sid;
+  if (typeof suppliedSid !== "string" || (suppliedSid !== "" && !SITE_EVENT_SID.test(suppliedSid))) {
+    refuse("SITE_EVENT_SID");
+  }
+  const sid = SESSION_MEASUREMENT ? suppliedSid : "";
+  const browserProps = { ...(props as Record<string, unknown>) };
+  // Order references are derived by the Worker, never supplied by a browser.
+  delete browserProps.order_id;
+  return { name, path, propsJson: storedPropsJson(browserProps, sid), sid };
 }
 
 export function siteEventId(prefix: "evt" | "evs"): string {
@@ -105,9 +130,10 @@ export async function recordWorkerOwnedEvent(
     }
   }
   const id = siteEventId("evs");
+  const sid = SESSION_MEASUREMENT && options?.sid && SITE_EVENT_SID.test(options.sid) ? options.sid : "";
   await env.DB.prepare(
     "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-  ).bind(id, name, path, JSON.stringify(safeProps), new Date().toISOString(), options?.sid ?? "").run();
+  ).bind(id, name, path, storedPropsJson(safeProps, sid), new Date().toISOString(), sid).run();
   return { id };
 }
 
@@ -129,18 +155,16 @@ async function eventVisitorKey(request: Request): Promise<string> {
   return `site_event:ip:${await sha256Hex(clientIp(request))}`;
 }
 
+// Keep the existing maintenance entrypoint, but expire only temporary quota
+// counters. Historical event rows must not be deleted by routine ingestion.
 export async function purgeExpiredSiteEvents(env: AppEnv): Promise<void> {
-  const eventCutoff = new Date(Date.now() - EVENT_RETENTION_DAYS * 86400000).toISOString();
   const quotaCutoff = `${new Date(Date.now() - RATE_LIMIT_RETENTION_DAYS * 86400000).toISOString().slice(0, 13)}:00:00Z`;
-  await env.DB.batch([
-    env.DB.prepare("DELETE FROM shipsite_events WHERE occurred_at < ?1").bind(eventCutoff),
-    env.DB.prepare("DELETE FROM site_event_rate_limits WHERE window_start < ?1").bind(quotaCutoff),
-  ]);
+  await env.DB.prepare("DELETE FROM site_event_rate_limits WHERE window_start < ?1").bind(quotaCutoff).run();
 }
 
 // The one helper every browser-relayed event flows through: validate, claim the
 // hourly per-visitor quota (fail-open if the quota check itself errors), persist
-// with the Worker's ISO time, then sweep retention.
+// with the Worker's ISO time, then expire old quota counters.
 export async function recordSiteEvent(env: AppEnv, request: Request, input: SiteEventInput): Promise<{ id: string }> {
   const event = validateSiteEventInput(input);
   try {
@@ -156,7 +180,7 @@ export async function recordSiteEvent(env: AppEnv, request: Request, input: Site
   try {
     await purgeExpiredSiteEvents(env);
   } catch (error) {
-    console.error("site event retention sweep failed", { code: safeMessage(error) });
+    console.error("site event quota cleanup failed", { code: safeMessage(error) });
   }
   return { id };
 }
