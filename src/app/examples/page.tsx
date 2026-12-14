@@ -83,7 +83,7 @@ export default function ExamplesPage() {
 
           <section className="examples-card">
             <h2>Fast flow: hear where the phrase repeats</h2>
-            <p>Tap each time you hear <em>line</em> in <em>line by line</em>. The short word <em>by</em> sits between the two taps. Listen for the same vowel sound coming back in <em>mine</em> at the end. Those familiar sounds give your ear something to follow at 148 BPM.</p>
+            <p className="info-content">Tap each time you hear <em>line</em> in <em>line by line</em>. The short word <em>by</em> sits between the two taps. Listen for the same vowel sound coming back in <em>mine</em> at the end. Those familiar sounds give your ear something to follow at 148 BPM. Keep tapping and <Link href="/freestyle-rap-generator">try freestyle practice with four cue words</Link>.</p>
             <TrackSample trackId="line-by-line" />
           </section>
         </div>
