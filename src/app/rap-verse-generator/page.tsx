@@ -33,10 +33,10 @@ const data: ToolPageData = {
   },
   afterProof: (
     <div className="section-heading home-prompt-link" style={{ padding: "0 24px" }}>
+      <p>Eight bars fit four rhyming couplets. Try it: <Link href="/bars-generator">write 8 bars from four cue words</Link>.</p>
       <p>If two bars make the same point, <Link href="/rap-line-generator">rewrite a single rap line</Link> to move the scene forward. Read it aloud with the bars on either side to check the flow.</p>
     </div>
   ),
-  links: [["Need a short run instead? Try the bars generator", "/bars-generator"]],
   faqs: [
     ["Is the rap verse generator free?", "Yes. One complete AI-assisted lyric draft is available per day without a card."],
     ["How long is a rap verse?", "A verse can vary, but 8, 16, and 24 bars are useful planning lengths. Choose the space your idea actually needs."],
