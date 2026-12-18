@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, ClipboardText, LockKey, MagicWand, PencilSimpleLine, ShieldCheck, SignIn, SpinnerGap } from "@phosphor-icons/react";
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 import { trackEvent, useToolMeasurement } from "@/lib/analytics";
 import { composeLyricsBrief, type StudioVariant } from "@/lib/lyrics-brief";
@@ -34,7 +34,37 @@ async function errorCode(response: Response): Promise<string> {
   return payload?.error?.code ?? "REQUEST_FAILED";
 }
 
-export function LyricStudio({ defaultMode = "rap", compact = false, direct = false, variant = "standard", storyPlaceholder, briefNote }: { defaultMode?: Mode; compact?: boolean; direct?: boolean; variant?: StudioVariant; storyPlaceholder?: string; briefNote?: string }) {
+export type StudioRefill = {
+  label: string;
+  hint: string;
+  values: {
+    source: "ai";
+    mode: Mode;
+    story: string;
+    person: string;
+    details: string;
+    limits: string;
+    tone: string;
+    clean: boolean;
+    perspective: string;
+    delivery: string;
+    hookAnchor: string;
+  };
+};
+
+type LyricStudioProps = {
+  defaultMode?: Mode;
+  compact?: boolean;
+  direct?: boolean;
+  variant?: StudioVariant;
+  storyPlaceholder?: string;
+  briefNote?: string;
+  refill?: StudioRefill;
+  children?: ReactNode;
+};
+
+export function LyricStudio({ defaultMode = "rap", compact = false, direct = false, variant = "standard", storyPlaceholder, briefNote, refill, children }: LyricStudioProps) {
+  const storyRef = useRef<HTMLTextAreaElement>(null);
   const [source, setSource] = useState<Source>("ai");
   const [mode, setMode] = useState<Mode>(defaultMode);
   const [story, setStory] = useState("");
@@ -242,6 +272,39 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
     setMessage("");
   };
 
+  const loadExample = () => {
+    if (!refill || !hydrated || state === "loading") return;
+    const values = refill.values;
+    if (source !== values.source) {
+      if (lyricsText.trim() && !window.confirm("Switching to an AI draft will clear your pasted lyrics. Continue?")) return;
+      switchSource(values.source);
+    } else {
+      tool.changed("another");
+      setMessage("");
+      setState(result ? "ready" : "idle");
+    }
+    setMode(values.mode);
+    setStory(values.story);
+    setPerson(values.person);
+    setDetails(values.details);
+    setLimits(values.limits);
+    setTone(values.tone);
+    setClean(values.clean);
+    setPerspective(values.perspective);
+    setDelivery(values.delivery);
+    setHookAnchor(values.hookAnchor);
+
+    // The story field mounts after a switch from the manual lyrics form.
+    window.requestAnimationFrame(() => {
+      const field = storyRef.current;
+      if (!field) return;
+      field.focus({ preventScroll: true });
+      field.setSelectionRange(0, 0);
+      field.scrollTop = 0;
+      field.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+  };
+
   const editLyrics = (value: string) => {
     setLyricsText(value);
     if (confirmedVersionId && value !== result?.lyrics) setConfirmedVersionId(null);
@@ -249,7 +312,7 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
 
   const loginHref = `/api/auth/login?returnTo=${encodeURIComponent("/?continue=audio#studio")}`;
 
-  return (
+  const studio = (
     <section className={`studio-section${compact ? " studio-compact" : ""}${direct ? " studio-direct" : ""}`} id="studio">
       {!direct ? <div className="section-heading"><BeatEyebrow from="Start with the truth" to="Shape the bars" centered /><h2>Start with one real moment.</h2><p>Tell us what happened—or paste your lyrics. You approve every word before audio.</p></div> : null}
       <div className="studio-shell">
@@ -265,7 +328,7 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
 
           {source === "ai" ? <>
             <label htmlFor="story">{variant === "freestyle" ? "Theme — what happens in your story? (at least 20 characters)" : modeCopy[mode].question}</label>
-            <textarea id="story" value={story} onChange={(event) => setStory(event.target.value)} placeholder={storyPlaceholder ?? modeCopy[mode].placeholder} maxLength={6000} required />
+            <textarea ref={storyRef} id="story" value={story} onChange={(event) => setStory(event.target.value)} placeholder={storyPlaceholder ?? modeCopy[mode].placeholder} maxLength={6000} required />
             {variant === "freestyle" ? <fieldset className="direction-fields" style={{ minWidth: 0 }}>
               <legend>Set up your freestyle drill</legend>
               <p>Enter four prompt words in the order you want to use them. Choose 8 bars for two bars per cue, or give each connection more room with 16 or 24 bars.</p>
@@ -388,5 +451,20 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
         </article> : null}
       </div>
     </section>
+  );
+
+  if (!refill) return studio;
+
+  return (
+    <>
+      {studio}
+      {children}
+      <div className="studio-refill">
+        <p>{refill.hint}</p>
+        <button type="button" className="button button-primary" onClick={loadExample} disabled={!hydrated || state === "loading"}>
+          {refill.label}
+        </button>
+      </div>
+    </>
   );
 }
