@@ -1,20 +1,23 @@
+import { FreestylePractice } from "./FreestylePractice";
 import type { Metadata } from "next";
 import { ToolLanding, type ToolPageData } from "@/components/sections/ToolLanding";
 import { HashLink } from "@/components/ui/HashLink";
 
 export const metadata: Metadata = {
-  title: "Freestyle Rap Generator — Four Cues, Three Rounds",
-  description: "Get freestyle rap practice with four cues. Generate an editable verse, change one rhyme, then try delivering your rap lyrics freestyle without reading the draft.",
+  title: { absolute: "Freestyle Rap Generator | Random Words, Timer and Practice" },
+  description: "Practice freestyle rap with a random word generator. Set a timer, skip a word or go full screen, then read an eight-bar verse with your four prompts.",
   alternates: { canonical: "/freestyle-rap-generator" },
 };
 
 const cues = "receipt → subway → sunrise → mic";
 
 const data: ToolPageData = {
-  eyebrow: "Freestyle rap practice · Three rounds",
+  eyebrow: "Freestyle word generator · Free practice",
   title: "Freestyle Rap Generator",
-  description: "Want to perform your rap lyrics freestyle? Start with a verse you can edit. Read it on beat, change one rhyme, then tell the story again with only four cue words in sight.",
+  description: "Start a timed round with four random words. Rap two bars per word, then read an eight-bar example built from the same cues.",
   mode: "rap",
+  starter: <FreestylePractice />,
+  note: "Unlimited timed practice · No sign-in",
   studioVariant: "freestyle",
   storyPlaceholder: "I froze at last week’s open mic. After my night shift at the diner, I work up the nerve to ask the host for another slot.",
   briefNote: "Use the selected freestyle length for the first practice verse, with one bar per line. Connect the supplied prompt words in order through actions in one continuous story.",
@@ -80,13 +83,15 @@ Tonight I flip that slip and give ’em all I got.`,
     </>
   ),
   links: [
+    ["Turn your practice into a verse and hook", "/rap-lyrics-generator"],
+    ["Try a two-sided rap battle", "/rap-battle-generator"],
     ["Need prompts? Try the rap prompt generator", "/rap-prompt-generator"],
     ["Need a sharper closing line? Try the rap punchline generator", "/rap-punchline-generator"],
     ["Want bars you can keep? Try the bars generator", "/bars-generator"],
   ],
   faqs: [
-    ["Is the freestyle rap generator free?", "Yes. One complete AI-assisted practice draft is available per day without a card."],
-    ["Does it include a freestyle timer?", "No. This tool creates an editable prompt-word verse. Use your preferred beat or timer while practicing it."],
+    ["Is the freestyle rap generator free?", "Timed rounds and read-aloud patterns are free. You also get one AI-assisted draft a day without a card."],
+    ["Does it include a freestyle timer?", "Yes. Pick 4, 8, 12 or 16 seconds per word. You can pause or skip a word and practice in full screen. Bring your own beat."],
     ["How many prompt words should I add?", "Use four for this drill. With 8 bars, give each cue two bars. Try four bars per cue at 16 bars, or six at 24 bars."],
     ["Can beginners use it?", "Yes. Choose approachable rhymes and 8 bars, then increase the length or rhyme density as the exercise becomes easier."],
   ],

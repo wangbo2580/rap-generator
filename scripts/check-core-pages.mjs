@@ -37,7 +37,7 @@ const evidence = {
   "/rap-lyrics-generator": ["Saturday in the garage", "Red box on the concrete", "Use these lyrics"],
   "/rap-battle-generator": ["Microwave Max", "Slow-Cook Sam", "Keep this round"],
   "/diss-track-generator": ["<audio", "birthday-roast.mp3", "Off-limits topics"],
-  "/freestyle-rap-generator": ["Round 1", "Round 2", "Round 3"],
+  "/freestyle-rap-generator": ["Start random round", "Skip word", "Round 1", "Round 2", "Round 3"],
 };
 for (const [path, tokens] of Object.entries(evidence)) {
   const html = content.get(path);

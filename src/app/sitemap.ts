@@ -16,7 +16,7 @@ const modified = {
   "/rap-lyrics-generator": "2026-12-18",
   "/ai-rap-lyrics-generator": "2026-12-16",
   "/rap-song-lyrics-generator": "2026-11-15",
-  "/freestyle-rap-generator": "2026-12-14",
+  "/freestyle-rap-generator": "2026-12-18",
   "/bars-generator": "2026-12-15",
   "/rap-prompt-generator": "2026-12-14",
   "/rap-battle-generator": "2026-12-18",
