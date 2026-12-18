@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { LyricStudio } from "./LyricStudio";
+import { LyricStudio, type StudioRefill } from "./LyricStudio";
 import { FAQSection } from "./FAQSection";
 import { PageShell } from "@/components/layout/PageShell";
 import { HashLink } from "@/components/ui/HashLink";
@@ -28,7 +28,12 @@ export type ToolPageData = {
   introTitle: string;
   intro: string;
   points: readonly [string, string][];
-  proof: ProofExample;
+  proof?: ProofExample;
+  studioFirst?: {
+    className: string;
+    example: ReactNode;
+    refill?: StudioRefill;
+  };
   afterProof?: ReactNode;
   faqs: readonly (readonly [string, string])[];
   studioReturnLabel?: string;
@@ -40,16 +45,23 @@ export type ToolPageData = {
 };
 
 export function ToolLanding({ data, children }: { data: ToolPageData; children?: ReactNode }) {
-  return (
-    <PageShell>
-      <main>
-        <ToolPageHero eyebrow={data.eyebrow} title={data.title} description={data.description} href="#studio" cta={data.cta ?? "Start writing — free"} note={data.note ?? "No card required · Private by default"} />
-        <LyricStudio defaultMode={data.mode} compact={data.compact} direct variant={data.studioVariant} storyPlaceholder={data.storyPlaceholder} briefNote={data.briefNote} />
+  const { studioFirst } = data;
+  const studioProps = {
+    defaultMode: data.mode,
+    compact: data.compact,
+    direct: true,
+    variant: data.studioVariant,
+    storyPlaceholder: data.storyPlaceholder,
+    briefNote: data.briefNote,
+  };
+  const belowStudio = (
+    <>
+        {studioFirst?.example}
         <section className="task-section">
-          <div><p className="plain-eyebrow">Built for this task</p><h2>{data.introTitle}</h2><p>{data.intro}</p></div>
+          <div><p className="plain-eyebrow">{studioFirst ? data.eyebrow : "Built for this task"}</p><h2>{data.introTitle}</h2><p>{data.intro}</p></div>
           <div className="task-points">{data.points.map(([title, text], index) => <article key={title}><span>0{index + 1}</span><h3>{title}</h3><p>{text}</p></article>)}</div>
         </section>
-        <ToolProof proof={data.proof} />
+        {data.proof ? <ToolProof proof={data.proof} /> : null}
         {data.afterProof}
         <FAQSection faqs={data.faqs} title={`About the ${data.title.toLowerCase()}`} />
         {data.studioReturnLabel ? (
@@ -60,6 +72,25 @@ export function ToolLanding({ data, children }: { data: ToolPageData; children?:
         {data.links?.length ? <ToolPaths links={data.links} /> : null}
         <RelatedTools />
         {children}
+    </>
+  );
+
+  return (
+    <PageShell>
+      <main className={studioFirst?.className}>
+        {studioFirst ? (
+          <header><h1>{data.title}</h1><p>{data.description}</p></header>
+        ) : (
+          <ToolPageHero eyebrow={data.eyebrow} title={data.title} description={data.description} href="#studio" cta={data.cta ?? "Start writing — free"} note={data.note ?? "No card required · Private by default"} />
+        )}
+        {studioFirst?.refill ? (
+          <LyricStudio {...studioProps} refill={studioFirst.refill}>{belowStudio}</LyricStudio>
+        ) : (
+          <>
+            <LyricStudio {...studioProps} />
+            {belowStudio}
+          </>
+        )}
       </main>
     </PageShell>
   );
