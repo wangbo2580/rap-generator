@@ -1,22 +1,26 @@
+import { DissExample } from "@/components/sections/WritingExamples";
 import type { Metadata } from "next";
 import { ToolLanding, type ToolPageData } from "@/components/sections/ToolLanding";
 import { boundaryAnswer, lyricsThenAudioAnswer } from "@/lib/plans";
 
 export const metadata: Metadata = {
-  title: "Diss Track Generator — Write a Rap Diss You Can Edit",
-  description: "Use this diss track generator for a rap diss track or diss rap. Set the joke and the limits, edit the lyrics free, then make a full MP3 for 100 credits.",
+  title: { absolute: "Diss Track Generator | Hear a Sample and Write Your Own" },
+  description: "Turn one harmless habit into a playful rap for a fictional rival or consenting adult. Hear an example, set your limits and edit the lyrics free.",
   alternates: { canonical: "/diss-track-generator" },
 };
 
 const data: ToolPageData = {
   eyebrow: "One directed diss · Lyrics before audio",
   title: "Diss Track Generator",
-  description: "Write a diss track from a real moment, an inside joke, or a battle angle. A rap diss track generator and a diss rap generator are this same page: one track, aimed at a harmless habit, with the limits set first.",
+  description: "Turn one harmless habit into a playful rap for a fictional rival or consenting adult. Hear an example, set your limits and edit the lyrics free.",
+  cta: "Start my own diss",
   mode: "diss",
+  starter: <DissExample />,
+  studioVariant: "diss-track",
   note: "Lyrics are free · A full MP3 is 100 credits",
   briefNote: "Write one directed diss track with a hook and verses. Aim at a harmless habit. Honor every off-limits topic in the brief.",
   introTitle: "A diss track is one joke with a boundary.",
-  intro: "This diss track generator writes one directed rap: a setup the group already understands, a hook that repeats the angle, and verses that stay inside the limits you name. Use it for a rap diss track or a diss rap when the joke is about a habit, a rivalry, or a friend who is in on it. A two-sided exchange belongs on the rap battle generator. A short tease belongs on the AI roast generator. The MP3, when you want it, costs 100 Studio Credits after you approve the lyrics.",
+  intro: "Use the rap diss track generator to build one joke across two verses. In the birthday example, start with the candles burning down, repeat the late arrival in the hook, then reveal the slice everyone saved.",
   points: [
     ["Name the relationship", "A friend, a teammate, or a fictional rival. The generator needs to know why the joke is allowed."],
     ["Aim at the habit", "A missed call, a loud promise, a paused match. The specific habit is the diss. The person's worth is not."],
@@ -24,7 +28,7 @@ const data: ToolPageData = {
   ],
   proof: {
     eyebrow: "A joke with context",
-    title: "Aim at the habit, not the person's worth.",
+    title: "Turn a gaming boast into a verse.",
     description: "A playful diss has a recognizable setup and a boundary. The generator needs the shared behavior friends already laugh about, plus a clear list of subjects it must leave alone.",
     briefLabel: "Example roast fuel",
     brief: "For my adult friend Jay, who promises to carry our team and then goes silent when the match starts. Competitive but friendly. Keep family, appearance, money, and private life off-limits.",
@@ -37,7 +41,7 @@ const data: ToolPageData = {
     ],
   },
   faqs: [
-    ["Is this a diss track generator?", "Yes. You describe the joke and the limits, then you get one editable diss track. A rap diss track generator and a diss rap generator point to this same page and this same task."],
+    ["How do I keep a diss rap generator playful?", "Give it one shared incident and a list of topics to avoid. Read the hook aloud. If the person would feel singled out, change the line before you approve it."],
     ["Is the diss track generator free?", "The lyric project is free: 1 complete lyric project per day and 5 verse rewrites per day, with no payment card. The full MP3 costs 100 Studio Credits."],
     ["Can I make a diss track for a friend?", "Yes, when the joke is consensual and stays within the boundaries you set. The service is for people 18 or older."],
     ["What content is blocked?", "Real threats, doxxing, hate, harassment, non-consensual intimate content, and content targeting minors are blocked. A blocked request does not spend audio credits."],

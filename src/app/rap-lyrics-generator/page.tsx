@@ -1,33 +1,18 @@
+import { LyricsExample } from "@/components/sections/WritingExamples";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ToolLanding, type ToolPageData } from "@/components/sections/ToolLanding";
 import { lyricsThenAudioAnswer } from "@/lib/plans";
 
 export const metadata: Metadata = {
-  title: "Free Rap Lyrics Generator — Verses and Hooks",
-  description: "Generate structured rap lyrics from your topic and story, then edit every line before you copy or approve the draft.",
+  title: { absolute: "Free Rap Lyrics Generator | 8 or 16 Bars and a Hook" },
+  description: "Start with a story or edit the bike ride below. Choose 8 or 16 bars, try a new rhyme and keep the hook that sounds like you.",
   alternates: { canonical: "/rap-lyrics-generator" },
 };
 
-const data: ToolPageData = {
-  eyebrow: "Lyrics only · Free",
-  title: "Free Rap Lyrics Generator",
-  description: "Turn a topic, story, or idea into editable verses and a hook. Keep what sounds true and change what does not.",
-  mode: "rap",
-  introTitle: "A useful rap lyrics generator needs more than a topic.",
-  intro: "This rap lyrics generator takes the story, mood, people, and details you want the lyrics to carry, then returns clear verse and hook sections in the language of your brief. Treat it as a rap text generator first: every line stays editable before anything becomes audio, so the words remain yours.",
-  points: [
-    ["Set the scene", "Give the rap lyric generator a moment you can picture: “My brother and I spend Saturdays rebuilding an old bike.” Put “my brother” under “Who is it for?”"],
-    ["Choose the tone", "Pick Confident if the story is about getting that bike back on the road. Pick Emotional if you miss those Saturdays together."],
-    ["Choose a detail worth repeating", "In “Details or inside jokes,” add the red toolbox, scraped knuckles and the first ride after sunset. Try saying “side by side” twice out loud. Does it still feel like the two of you?"],
-  ],
+const example = {
   proof: {
-    eyebrow: "From idea to sections",
-    title: "Use one true detail as the center of the draft.",
-    description: "The generator works best when the brief contains a scene, not just a subject. A place, time, object, or repeated phrase gives the hook and verses something concrete to share.",
-    briefLabel: "Example brief",
     brief: "A confident rap about rebuilding an old bike with my brother every Saturday. Mention the red toolbox, scraped knuckles, and the first ride after sunset.",
-    resultLabel: "Illustrative verse and hook · not generator output",
     result: `[Verse 1]
 Red box on the concrete, grease across the frame,
 Me and my brother, same Saturday game.
@@ -43,12 +28,24 @@ Two hands on the work, one road with our name,
 You slow down for me, I do the same.
 We ride side by side, take the long way home,
 We ride side by side, take the long way home.`,
-    notes: [
-      "One scene keeps the verse focused.",
-      "Specific objects replace generic motivational language.",
-      "The hook carries the relationship, not just the topic.",
-    ],
   },
+};
+
+const data: ToolPageData = {
+  eyebrow: "Lyrics only · Free",
+  title: "Free Rap Lyrics Generator",
+  description: "Start with a story or edit the bike ride below. Choose 8 or 16 bars, try a new rhyme and keep the hook that sounds like you.",
+  cta: "Write from my story",
+  mode: "rap",
+  studioVariant: "lyrics-workshop",
+  introTitle: "From a Saturday repair to a hook",
+  intro: "The same ride can sound triumphant or nostalgic. Change the tone and give the hook a detail both brothers would remember.",
+  points: [
+    ["Set the scene", "Give the rap lyric generator a moment you can picture: “My brother and I spend Saturdays rebuilding an old bike.” Put “my brother” under “Who is it for?”"],
+    ["Choose the tone", "Pick Confident if the story is about getting that bike back on the road. Pick Emotional if you miss those Saturdays together."],
+    ["Choose a detail worth repeating", "In “Details or inside jokes,” add the red toolbox, scraped knuckles and the first ride after sunset. Try saying “side by side” twice out loud. Does it still feel like the two of you?"],
+  ],
+  starter: <LyricsExample example={example.proof.result} brief={example.proof.brief} />,
   afterProof: (
     <section className="task-section">
       <div>
@@ -86,6 +83,7 @@ We ride side by side, take the long way home.`,
   ],
   studioReturnLabel: "Back to the rap lyrics generator",
   links: [
+    ["Practice the verse with four freestyle words", "/freestyle-rap-generator"],
     ["ai rap generator", "/ai-rap-generator"],
     ["AI rap lyrics generator", "/ai-rap-lyrics-generator"],
     ["Rap song generator", "/rap-song-generator"],

@@ -23,7 +23,7 @@ const sharedFormValues = {
 type RapExampleRefill = typeof sharedFormValues & { delivery: RapExampleDelivery };
 
 // Capture input only. Do not use this as a public refill until both runs have been reviewed.
-export function makeRapExampleCaptureRequest(delivery: RapExampleDelivery): Required<LyricsInput> {
+export function makeRapExampleCaptureRequest(delivery: RapExampleDelivery): Required<Omit<LyricsInput, "format">> {
   const { mode, perspective, tone, clean, person, details, limits } = sharedFormValues;
   const brief = composeLyricsBrief({
     story,
@@ -40,7 +40,7 @@ export function makeRapExampleCaptureRequest(delivery: RapExampleDelivery): Requ
 
 type Capture<D extends RapExampleDelivery> = {
   delivery: D;
-  request: Required<LyricsInput>;
+  request: Required<Omit<LyricsInput, "format">>;
   evidence: {
     reference: string;
     provider: "fal";

@@ -1,3 +1,4 @@
+import { validFormat, type DraftFormat } from "../lib/draft-format";
 import { currentUser } from "./auth";
 import type { AppEnv } from "./env";
 import { positiveInt } from "./env";
@@ -12,6 +13,7 @@ export type LyricsInput = {
   brief?: string;
   tone?: string;
   clean?: boolean;
+  format?: DraftFormat;
   structure?: "short" | "standard";
 };
 
@@ -99,7 +101,7 @@ export async function createLyricsProject(env: AppEnv, request: Request, input: 
   const mode = input.mode;
   const brief = input.brief?.trim() ?? "";
   const maxBrief = positiveInt(env.MAX_BRIEF_CHARS, 6000);
-  if (!mode || !["rap", "diss", "roast"].includes(mode) || brief.length < 20 || brief.length > maxBrief) {
+  if (!mode || !["rap", "diss", "roast"].includes(mode) || (input.format !== undefined && !validFormat(input.format, mode)) || brief.length < 20 || brief.length > maxBrief) {
     throw new Error("INVALID_LYRICS_INPUT");
   }
   const user = await currentUser(request, env);
@@ -126,6 +128,7 @@ export async function createLyricsProject(env: AppEnv, request: Request, input: 
     brief,
     tone: safety.sanitizedStyle,
     clean: input.clean !== false,
+    format: input.format,
     structure: input.structure ?? "standard",
   });
   const maxLyrics = Math.min(positiveInt(env.MAX_LYRICS_CHARS, 3500), 3500);
@@ -146,7 +149,7 @@ export async function createLyricsProject(env: AppEnv, request: Request, input: 
        (id, user_id, anonymous_subject_hash, mode, brief_json, safety_state, status)
        VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'lyrics_ready')`,
     ).bind(projectId, user?.id ?? null, guest?.subjectHash ?? null, mode,
-      JSON.stringify({ brief, tone: input.tone ?? null, clean: input.clean !== false, structure: input.structure ?? "standard" }),
+      JSON.stringify({ brief, tone: input.tone ?? null, clean: input.clean !== false, format: input.format, structure: input.structure ?? "standard" }),
       safety.decision === "soft_filter" ? "soft_filtered" : "allowed"),
     env.DB.prepare(
       `INSERT INTO lyrics_versions

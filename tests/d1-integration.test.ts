@@ -218,15 +218,18 @@ test("subscription renewals create period-scoped grants and refund only the matc
          VALUES ('order-pro', 'request-pro', ?1, 'creem', 'test', 'pro_monthly', 'test-pro-monthly', 'sub-pro', 'completed', CURRENT_TIMESTAMP)`,
       ).bind(userId),
     ]);
-    const firstStart = "2026-09-01T00:00:00.000Z";
-    const secondStart = "2026-10-01T00:00:00.000Z";
+    // Both test grants must still be unexpired when D1 compares against CURRENT_TIMESTAMP.
+    const today = new Date();
+    const period = (offset: number) => new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + offset, 1)).toISOString();
+    const firstStart = period(0);
+    const secondStart = period(1);
     await applySubscriptionEvent(env, "event-first", "subscription.paid", {
       id: "sub-pro", mode: "test", product: { id: "test-pro-monthly", price: 899, currency: "USD" }, current_period_start_date: firstStart,
       current_period_end_date: secondStart, transaction: { id: "txn-first", amount: 899, currency: "USD" },
     }, firstStart);
     await applySubscriptionEvent(env, "event-renewal", "subscription.paid", {
       id: "sub-pro", mode: "test", product: { id: "test-pro-monthly", price: 899, currency: "USD" }, current_period_start_date: secondStart,
-      current_period_end_date: "2026-11-01T00:00:00.000Z", last_transaction_id: "txn-renewal",
+      current_period_end_date: period(2), last_transaction_id: "txn-renewal",
     }, secondStart);
     assert.equal(await creditBalance(env, userId), 2400);
     const payments = await env.DB.prepare(`SELECT COUNT(*) AS count FROM subscription_payments WHERE user_id = ?1`).bind(userId).first<{ count: number }>();
@@ -683,11 +686,11 @@ test("feedback survives a local D1 insert, admin read, status update, restore, a
       ...baseEnv,
       SESSION_SECRET: "feedback-session-secret",
       RATE_LIMIT_SECRET: "feedback-rate-secret",
-      FEEDBACK_ADMIN_EMAILS: " WBO861496@GMAIL.COM ",
+      FEEDBACK_ADMIN_EMAILS: " admin@example.test ",
       FEEDBACK_SUBMISSIONS_PER_HOUR: "2",
     } as AppEnv;
     await env.DB.batch([
-      env.DB.prepare(`INSERT INTO users (id, google_sub, email) VALUES ('feedback-admin', 'google-feedback-admin', 'wbo861496@gmail.com')`),
+      env.DB.prepare(`INSERT INTO users (id, google_sub, email) VALUES ('feedback-admin', 'google-feedback-admin', 'admin@example.test')`),
       env.DB.prepare(`INSERT INTO users (id, google_sub, email) VALUES ('feedback-reader', 'google-feedback-reader', 'reader@example.test')`),
     ]);
 

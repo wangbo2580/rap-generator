@@ -34,6 +34,7 @@ export type ToolPageData = {
     example: ReactNode;
     refill?: StudioRefill;
   };
+  starter?: ReactNode;
   afterProof?: ReactNode;
   faqs: readonly (readonly [string, string])[];
   studioReturnLabel?: string;
@@ -47,6 +48,7 @@ export type ToolPageData = {
 export function ToolLanding({ data, children }: { data: ToolPageData; children?: ReactNode }) {
   const { studioFirst } = data;
   const studioProps = {
+    starter: data.starter,
     defaultMode: data.mode,
     compact: data.compact,
     direct: true,
@@ -81,7 +83,7 @@ export function ToolLanding({ data, children }: { data: ToolPageData; children?:
         {studioFirst ? (
           <header><h1>{data.title}</h1><p>{data.description}</p></header>
         ) : (
-          <ToolPageHero eyebrow={data.eyebrow} title={data.title} description={data.description} href="#studio" cta={data.cta ?? "Start writing — free"} note={data.note ?? "No card required · Private by default"} />
+          <ToolPageHero eyebrow={data.eyebrow} title={data.title} description={data.description} href={data.starter ? "#draft-form" : "#studio"} cta={data.cta ?? "Start writing — free"} note={data.note ?? "No card required · Private by default"} />
         )}
         {studioFirst?.refill ? (
           <LyricStudio {...studioProps} refill={studioFirst.refill}>{belowStudio}</LyricStudio>

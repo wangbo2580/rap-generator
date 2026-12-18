@@ -5,6 +5,7 @@ import { FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } f
 
 import { trackEvent, useToolMeasurement } from "@/lib/analytics";
 import { composeLyricsBrief, type StudioVariant } from "@/lib/lyrics-brief";
+import { StarterContext, type Starter } from "./StudioStarter";
 import { AudioFlow } from "@/components/sections/AudioFlow";
 import { BeatEyebrow } from "@/components/ui/BeatEyebrow";
 
@@ -14,7 +15,7 @@ type Result = { projectId: string; versionId: string; lyrics: string; safety: st
 type User = { id: string; email: string; name: string | null; credits: number };
 type Health = { provider: { lyrics: string; audio: string }; authConfigured: boolean; paymentCheckoutEnabled: boolean };
 
-const STUDIO_STORAGE_KEY = "rap-generator-studio-v1";
+const sharedKey = "rap-generator-studio-v1";
 const modeCopy: Record<Mode, { label: string; question: string; placeholder: string }> = {
   rap: { label: "Rap", question: "What should the rap be about?", placeholder: "A late-night rooftop reunion with the same friends after everyone moved to different cities…" },
   diss: { label: "Diss", question: "What happened, and who is the playful diss for?", placeholder: "My friend always says he will carry the team, then disappears as soon as the match starts…" },
@@ -59,11 +60,13 @@ type LyricStudioProps = {
   variant?: StudioVariant;
   storyPlaceholder?: string;
   briefNote?: string;
+  starter?: ReactNode;
   refill?: StudioRefill;
   children?: ReactNode;
 };
 
-export function LyricStudio({ defaultMode = "rap", compact = false, direct = false, variant = "standard", storyPlaceholder, briefNote, refill, children }: LyricStudioProps) {
+export function LyricStudio({ defaultMode = "rap", compact = false, direct = false, variant = "standard", storyPlaceholder, briefNote, starter, refill, children }: LyricStudioProps) {
+  const storageKey = starter ? sharedKey + "-" + variant : sharedKey;
   const storyRef = useRef<HTMLTextAreaElement>(null);
   const [source, setSource] = useState<Source>("ai");
   const [mode, setMode] = useState<Mode>(defaultMode);
@@ -116,7 +119,7 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
   }, []);
 
   useEffect(() => {
-    const stored = sessionStorage.getItem(STUDIO_STORAGE_KEY);
+    const stored = sessionStorage.getItem(storageKey);
     if (stored) {
       try {
         const value = JSON.parse(stored) as { source?: Source; mode?: Mode; lyricsText?: string; result?: Result | null; confirmedVersionId?: string | null };
@@ -129,7 +132,7 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
         }
         if (typeof value.confirmedVersionId === "string") setConfirmedVersionId(value.confirmedVersionId);
       } catch {
-        sessionStorage.removeItem(STUDIO_STORAGE_KEY);
+        sessionStorage.removeItem(storageKey);
       }
     }
     setHydrated(true);
@@ -138,16 +141,16 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
       .then((response) => response.ok ? response.json() : Promise.reject(new Error("HEALTH_UNAVAILABLE")))
       .then((payload) => setHealth(payload as Health))
       .catch(() => setHealth(null));
-  }, [refreshUser]);
+  }, [refreshUser, storageKey]);
 
   useEffect(() => {
     if (!hydrated) return;
     if (!lyricsText && !result) {
-      sessionStorage.removeItem(STUDIO_STORAGE_KEY);
+      sessionStorage.removeItem(storageKey);
       return;
     }
-    sessionStorage.setItem(STUDIO_STORAGE_KEY, JSON.stringify({ source, mode, lyricsText, result, confirmedVersionId }));
-  }, [confirmedVersionId, hydrated, lyricsText, mode, result, source]);
+    sessionStorage.setItem(storageKey, JSON.stringify({ source, mode, lyricsText, result, confirmedVersionId }));
+  }, [confirmedVersionId, hydrated, lyricsText, mode, result, source, storageKey]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -175,6 +178,11 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
     }
     setState("loading");
     tool.start(mode, "cloud");
+    const format = variant === "lyrics-workshop" ? "lyrics-" + parseInt(verseLength)
+      : variant === "rap-battle" ? (battleRounds === "one round each" ? "battle-1" : "battle-2")
+      : variant === "diss-track" ? "diss-track"
+      : starter && variant === "freestyle" ? "practice-" + parseInt(verseLength)
+      : undefined;
     const brief = [
       composeLyricsBrief({
         story, person, details, limits, variant, perspective, delivery, hookAnchor, songShape, energyArc,
@@ -187,7 +195,7 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
       const response = await fetch("/api/lyrics/generate", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ mode, brief, tone, clean, structure: compact ? "short" : "standard" }),
+        body: JSON.stringify({ mode, brief, tone, clean, format, structure: compact ? "short" : "standard" }),
       });
       if (!response.ok) throw new Error(await errorCode(response));
       const payload = await response.json() as Result;
@@ -310,13 +318,46 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
     if (confirmedVersionId && value !== result?.lyrics) setConfirmedVersionId(null);
   };
 
-  const loginHref = `/api/auth/login?returnTo=${encodeURIComponent("/?continue=audio#studio")}`;
+  const start = (value: Starter) => {
+    if (!hydrated || state === "loading") return false;
+    if ((lyricsText.trim() || story.trim() || person || details || limits || responderName || promptWords) &&
+        !window.confirm("Replace the current draft and brief in this tab?")) return false;
+    const manual = "lyrics" in value;
+    setSource(manual ? "own" : "ai");
+    setMode(defaultMode);
+    setMessage("");
+    setResult(null);
+    setConfirmedVersionId(null);
+    setState("idle");
+    setLyricsText(manual ? value.lyrics : "");
+    setStory(manual ? "" : value.story);
+    setPerson(manual ? "" : value.person ?? "");
+    setDetails(manual ? "" : value.details ?? "");
+    setLimits(manual ? "" : value.limits ?? "");
+    setTone(manual ? "playful" : value.tone ?? "playful");
+    setPromptWords(manual ? "" : value.cues ?? "");
+    setResponderName(manual ? "" : value.responder ?? "");
+    setVerseLength(manual ? "16 bars" : value.bars ?? "8 bars");
+    setBattleRounds(manual ? "one round each" : value.rounds ?? "one round each");
+    setClean(true);
+    trackEvent("starter_loaded", { variant, source: manual ? "edit" : "brief" });
+    requestAnimationFrame(() => {
+      const field = document.getElementById(manual ? "own-lyrics" : "story");
+      field?.focus({ preventScroll: true });
+      field?.scrollIntoView({ block: "center" });
+    });
+    return true;
+  };
+
+  const returnPath = starter && typeof window !== "undefined" ? window.location.pathname : "/";
+  const loginHref = `/api/auth/login?returnTo=${encodeURIComponent(returnPath + (starter ? "?continue=audio#lyric-result" : "?continue=audio#studio"))}`;
 
   const studio = (
     <section className={`studio-section${compact ? " studio-compact" : ""}${direct ? " studio-direct" : ""}`} id="studio">
       {!direct ? <div className="section-heading"><BeatEyebrow from="Start with the truth" to="Shape the bars" centered /><h2>Start with one real moment.</h2><p>Tell us what happened—or paste your lyrics. You approve every word before audio.</p></div> : null}
       <div className="studio-shell">
-        <form className="story-form" onSubmit={submit} onChangeCapture={(event) => {
+        {starter && <StarterContext.Provider value={start}>{starter}</StarterContext.Provider>}
+        <form id="draft-form" className="story-form" onSubmit={submit} onChangeCapture={(event) => {
           const target = event.target;
           tool.changed(target instanceof HTMLTextAreaElement || (target instanceof HTMLInputElement && target.type !== "checkbox") ? "another" : "adjust");
         }}>
@@ -324,11 +365,18 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
             <button type="button" className={source === "ai" ? "active" : ""} aria-pressed={source === "ai"} onClick={() => switchSource("ai")}><MagicWand size={18} />AI writes a draft</button>
             <button type="button" className={source === "own" ? "active" : ""} aria-pressed={source === "own"} onClick={() => switchSource("own")}><PencilSimpleLine size={18} />I have lyrics</button>
           </div>
-          <div className="mode-switch" role="group" aria-label="Choose a writing mode">{(Object.keys(modeCopy) as Mode[]).map((item) => <button key={item} type="button" className={mode === item ? "active" : ""} aria-pressed={mode === item} onClick={() => { if (item !== mode) tool.changed("adjust"); setMode(item); }}>{modeCopy[item].label}</button>)}</div>
+          {!starter && <div className="mode-switch" role="group" aria-label="Choose a writing mode">{(Object.keys(modeCopy) as Mode[]).map((item) => <button key={item} type="button" className={mode === item ? "active" : ""} aria-pressed={mode === item} onClick={() => { if (item !== mode) tool.changed("adjust"); setMode(item); }}>{modeCopy[item].label}</button>)}</div>}
 
           {source === "ai" ? <>
-            <label htmlFor="story">{variant === "freestyle" ? "Theme — what happens in your story? (at least 20 characters)" : modeCopy[mode].question}</label>
+            <label htmlFor="story">{variant === "rap-battle" ? "What are the two sides arguing about?" : variant === "freestyle" ? "Theme — what happens in your story? (at least 20 characters)" : modeCopy[mode].question}</label>
             <textarea ref={storyRef} id="story" value={story} onChange={(event) => setStory(event.target.value)} placeholder={storyPlaceholder ?? modeCopy[mode].placeholder} maxLength={6000} required />
+            {variant === "lyrics-workshop" && <fieldset className="direction-fields">
+              <legend>Verse and hook</legend>
+              <label htmlFor="lyrics-length">Verse length before the four-line hook</label>
+              <select id="lyrics-length" value={verseLength} onChange={event => setVerseLength(event.target.value)}>
+                <option value="8 bars">8 bars</option><option value="16 bars">16 bars</option>
+              </select>
+            </fieldset>}
             {variant === "freestyle" ? <fieldset className="direction-fields" style={{ minWidth: 0 }}>
               <legend>Set up your freestyle drill</legend>
               <p>Enter four prompt words in the order you want to use them. Choose 8 bars for two bars per cue, or give each connection more room with 16 or 24 bars.</p>
@@ -339,7 +387,7 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
               </div>
             </fieldset> : null}
             <div className="field-grid">
-              <div><label htmlFor="person">Who is it for?</label><input id="person" value={person} onChange={(event) => setPerson(event.target.value)} placeholder="Name or nickname, with permission" /></div>
+              <div><label htmlFor="person">{variant === "rap-battle" ? "Who opens the battle?" : "Who is it for?"}</label><input id="person" value={person} onChange={(event) => setPerson(event.target.value)} placeholder="Name or nickname, with permission" /></div>
               <div><label htmlFor="details">Details or inside jokes</label><input id="details" value={details} onChange={(event) => setDetails(event.target.value)} placeholder="The little things your people know" /></div>
               <div><label htmlFor="limits">What is off-limits?</label><input id="limits" value={limits} onChange={(event) => setLimits(event.target.value)} placeholder="Sensitive topics to avoid" /></div>
               <div><label htmlFor="tone">Tone</label><select id="tone" value={tone} onChange={(event) => setTone(event.target.value)}><option value="playful">Playful</option><option value="confident">Confident</option><option value="emotional">Emotional</option><option value="competitive">Competitive</option></select></div>
@@ -424,7 +472,7 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
 
           <aside className="creation-safety-note"><ShieldCheck size={19} weight="fill" /><span><strong>Keep it original and safe.</strong> No NSFW or sexually explicit content, threats, harassment, private data, self-harm promotion, extremist propaganda, voice cloning, artist impersonation, or copyrighted lyric continuation.</span></aside>
 
-          <div className="form-footer"><p><LockKey size={17} weight="fill" aria-hidden="true" />Your draft is private by default.</p><button className="button button-primary" type="submit" disabled={state === "loading"}>{state === "loading" ? <><SpinnerGap className="spin" size={20} />Working…</> : source === "ai" ? `Write My ${modeCopy[mode].label} — Free` : "Review My Lyrics"}</button></div>
+          <div className="form-footer"><p><LockKey size={17} weight="fill" aria-hidden="true" />Your draft is private by default.</p><button className="button button-primary" type="submit" disabled={state === "loading"}>{state === "loading" ? <><SpinnerGap className="spin" size={20} />Working…</> : source === "ai" && variant === "rap-battle" ? "Write Both Sides — Free" : source === "ai" ? `Write My ${modeCopy[mode].label} — Free` : "Review My Lyrics"}</button></div>
           <p className={`form-status ${state === "error" ? "error" : ""}`} role="status" aria-live="polite">{message}</p>
         </form>
 

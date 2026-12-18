@@ -1,5 +1,7 @@
 export type StudioVariant =
   | "standard"
+  | "lyrics-workshop"
+  | "diss-track"
   | "guided-ai"
   | "song-structure"
   | "rap-lines"
@@ -74,7 +76,7 @@ export function composeLyricsBrief(fields: LyricsBriefFields): string {
 
   return [
     fields.story,
-    fields.person ? `Who it is for: ${fields.person}` : "",
+    fields.person && fields.variant === "rap-battle" ? `Opening battler: ${fields.person}` : fields.person ? `Who it is for: ${fields.person}` : "",
     fields.details ? `Details to mention: ${fields.details}` : "",
     ...direction,
     fields.limits ? `Off-limits: ${fields.limits}` : "",
