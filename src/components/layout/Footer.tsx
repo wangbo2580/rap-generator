@@ -10,7 +10,7 @@ export function Footer() {
       <div className="footer-grid">
         <div><p className="footer-brand">Rap Generator</p><p>Turn real moments into editable bars. Add audio only when the words feel right.</p><p className="footer-operator">Operated by an individual based in China.</p></div>
         <div><strong>Tools</strong>{tools.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}</div>
-        <div><strong>Learn</strong><Link href="/examples">Examples</Link><Link href="/pricing">Pricing</Link><Link href="/license">Usage rights</Link><Link href="/faq">FAQ</Link></div>
+        <div><strong>Learn</strong><Link href="/examples">Examples</Link><Link href="/pricing">Pricing</Link><Link href="/license">Usage rights</Link><Link href="/">FAQ</Link></div>
         <div><strong>Legal</strong>{legal.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}</div>
       </div>
       <div className="footer-bottom"><span>© 2026 Rap Generator. AI-assisted drafts require review.</span><div><CookieSettingsButton /><a href="mailto:support@rapgenerator.tools">support@rapgenerator.tools</a></div></div>

@@ -51,6 +51,14 @@ test("validated acquisition pages are discoverable through the sitemap", () => {
   }
 });
 
+test("retired /faq route redirects home and stays out of the sitemap", () => {
+  const sitemap = read("src/app/sitemap.ts");
+  assert.ok(!sitemap.includes('"/faq"'), "/faq must stay out of the sitemap");
+  const middleware = read("src/middleware.ts");
+  assert.ok(middleware.includes('pathname === "/faq"'), "middleware must intercept /faq");
+  assert.ok(middleware.includes(", 301"), "/faq redirect must return 301");
+});
+
 test("every indexed acquisition page declares a self canonical", () => {
   for (const [path] of expectedPages) {
     const route = `/${path.split("/")[2]}`;

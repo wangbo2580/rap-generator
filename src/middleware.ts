@@ -7,6 +7,19 @@ const LEGACY_WORKER_HOST = "rap-generator.wbo861496.workers.dev";
 export function middleware(request: NextRequest) {
   const hostname = request.nextUrl.hostname;
 
+  // Retired page: /faq now lives in the homepage answer section.
+  if (request.nextUrl.pathname === "/faq") {
+    const homeUrl = request.nextUrl.clone();
+    homeUrl.pathname = "/";
+    homeUrl.search = "";
+    if (hostname === `www.${CANONICAL_HOST}` || hostname === LEGACY_WORKER_HOST) {
+      homeUrl.hostname = CANONICAL_HOST;
+      homeUrl.protocol = "https:";
+      homeUrl.port = "";
+    }
+    return NextResponse.redirect(homeUrl, 301);
+  }
+
   if (hostname !== `www.${CANONICAL_HOST}` && hostname !== LEGACY_WORKER_HOST) {
     return NextResponse.next();
   }
