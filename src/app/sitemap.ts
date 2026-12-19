@@ -26,7 +26,6 @@ const modified = {
   "/examples": "2026-12-14",
   "/pricing": "2026-11-15",
   "/license": "2026-10-09",
-  "/faq": "2026-12-17",
   "/privacy": "2026-10-09",
   "/terms": "2026-10-09",
   "/acceptable-use": "2026-10-09",
