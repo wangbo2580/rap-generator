@@ -14,7 +14,12 @@ const pages = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([,url]) => {
   return new URL(url).pathname;
 });
 assert.equal(pages.length, new Set(pages).size);
-assert.ok(pages.length >= 33);
+assert.ok(pages.length >= 32);
+const faq = await fetch(new URL("/faq", origin), { redirect: "manual" });
+assert.equal(faq.status, 301, "/faq");
+const faqLocation = faq.headers.get("location");
+assert.ok(faqLocation, "/faq location header");
+assert.equal(new URL(faqLocation, origin).pathname, "/", "/faq must redirect to /");
 const robots = await (await get("/robots.txt")).text();
 assert.match(robots, /Allow: \/\s/);
 assert.match(robots, /Disallow: \/api\//);
