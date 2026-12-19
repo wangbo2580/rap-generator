@@ -29,6 +29,8 @@ const freeDraftAnswer = (
     <strong>Example prompt:</strong> Write a rap about practicing my first verse in a laundromat at midnight. Tell it in first person and repeat “Let the dryers keep time” in the hook.
     <br />
     Copy this prompt and paste it into the <a href="/ai-rap-generator" className="text-button">AI Rap Generator</a> to start your draft.
+    <br /><br />
+    If you want the AI to direct the narrator and delivery instead, the <a href="/ai-rap-lyrics-generator" className="text-button">ai rap lyrics generator</a> is the guided version. When your text is already written and you want a finished track, the <a href="/ai-rap-song-generator" className="text-button">ai rap song generator</a> turns it into a full song.
   </>
 );
 
