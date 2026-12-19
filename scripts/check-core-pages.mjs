@@ -14,7 +14,7 @@ const pages = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([,url]) => {
   return new URL(url).pathname;
 });
 assert.equal(pages.length, new Set(pages).size);
-assert.ok(pages.length >= 33);
+assert.ok(pages.length >= 32);
 const robots = await (await get("/robots.txt")).text();
 assert.match(robots, /Allow: \/\s/);
 assert.match(robots, /Disallow: \/api\//);

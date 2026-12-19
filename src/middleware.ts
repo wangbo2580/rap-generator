@@ -7,6 +7,14 @@ const LEGACY_WORKER_HOST = "rap-generator.wbo861496.workers.dev";
 export function middleware(request: NextRequest) {
   const hostname = request.nextUrl.hostname;
 
+  // /faq was merged into the homepage; permanently redirect the retired path to /.
+  if (request.nextUrl.pathname === "/faq" || request.nextUrl.pathname === "/faq/") {
+    const homeUrl = request.nextUrl.clone();
+    homeUrl.pathname = "/";
+    homeUrl.search = "";
+    return NextResponse.redirect(homeUrl, 301);
+  }
+
   if (hostname !== `www.${CANONICAL_HOST}` && hostname !== LEGACY_WORKER_HOST) {
     return NextResponse.next();
   }
