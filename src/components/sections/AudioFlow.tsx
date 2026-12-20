@@ -32,6 +32,7 @@ export function AudioFlow({
   style,
   balance,
   audioMode,
+  showSongOffer,
   onBalanceRefresh,
 }: {
   projectId: string;
@@ -39,6 +40,7 @@ export function AudioFlow({
   style: string;
   balance: number;
   audioMode: string;
+  showSongOffer?: boolean;
   onBalanceRefresh: () => Promise<void>;
 }) {
   const [job, setJob] = useState<AudioJob | null>(null);
@@ -149,7 +151,7 @@ export function AudioFlow({
           </button>
         </div>
         {!providerEnabled ? <p className="audio-note">Audio is safely disabled in this environment until the fal production mode is enabled.</p> : null}
-        {providerEnabled && balance < selected.credits ? <p className="audio-note">You need {selected.credits - balance} more credits. See current options on the Pricing page.</p> : null}
+        {providerEnabled && balance < selected.credits ? <p className="audio-note">You need {selected.credits - balance} more credits. {showSongOffer ? <a href="/pricing" style={{ textDecoration: "underline" }} onClick={() => trackEvent("song_pricing_click", { source: "approved" })}>Compare plans · 600 credits for $4.99 once</a> : "See current options on the Pricing page."}</p> : null}
       </> : <div className={`audio-job audio-job-${job.status}`}>
         <div className="job-status"><span>{active ? <SpinnerGap className="spin" size={24} /> : <Waveform size={24} />}</span><div><strong>{jobMessage(job)}</strong>{job.error_code ? <small>Reference: {job.error_code}</small> : null}</div></div>
         {job.status === "completed" && job.asset_id ? <>

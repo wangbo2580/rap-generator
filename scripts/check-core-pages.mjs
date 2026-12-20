@@ -29,7 +29,15 @@ const ico = Buffer.from(await (await get("/favicon.ico")).arrayBuffer());
 assert.equal(ico.readUInt32LE(0), 65536);
 const graph = new Map(), content = new Map();
 for (const path of pages) {
-  const html = (await (await get(path)).text()).replaceAll("<!-- -->", "").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  const source = await (await get(path)).text();
+  if (["/rap-song-generator", "/ai-rap-song-generator"].includes(path)) {
+    const schema = source.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    assert.ok(schema, path + " missing structured data");
+    const app = JSON.parse(schema[1]);
+    assert.equal(app["@type"], "WebApplication");
+    assert.equal(app.url, live + path);
+  }
+  const html = source.replaceAll("<!-- -->", "").replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
   const canonical = [...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)];
   assert.equal(canonical.length, 1, path);
   assert.equal(new URL(canonical[0][1]).href, new URL(path, live).href, path);
@@ -39,6 +47,8 @@ for (const path of pages) {
   content.set(path, html);
 }
 const evidence = {
+  "/rap-song-generator": ["roommate-mix.mp3", "Try a story starter", 'id="song-shape"', 'id="song-beat"'],
+  "/ai-rap-song-generator": ["line-by-line.mp3", "Try this hook in the editor", 'id="own-lyrics"', 'id="song-beat"'],
   "/rap-lyrics-generator": ["Saturday in the garage", "Red box on the concrete", "Use these lyrics"],
   "/rap-battle-generator": ["Microwave Max", "Slow-Cook Sam", "Keep this round"],
   "/diss-track-generator": ["<audio", "birthday-roast.mp3", "Off-limits topics"],

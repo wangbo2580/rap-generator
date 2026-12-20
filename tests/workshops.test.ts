@@ -33,10 +33,22 @@ test("the public sitemap has unique canonical URLs and preserves page-specific d
   assert.equal(days.size, urls.length);
   assert.equal(days.get("/bars-generator"), "2026-12-15");
   assert.equal(days.get("/ai-rap-lyrics-generator"), "2026-12-16");
-  assert.equal(days.get("/faq"), "2026-12-17");
+  assert.equal(days.has("/faq"), false);
+  assert.equal(days.get("/rap-song-generator"), "2026-12-20");
+  assert.equal(days.get("/ai-rap-song-generator"), "2026-12-20");
   for (const { url, lastModified } of urls) {
     assert.equal(new URL(url).origin, "https://rapgenerator.tools");
     assert.doesNotMatch(url, /\/(account|billing|share|api|admin)(\/|$)/);
     assert.match(String(lastModified), /^\d{4}-\d{2}-\d{2}$/);
   }
+});
+
+test("song layouts send the chosen section order to the lyric engine", () => {
+  for (const key of ["song-hook", "song-verse", "song-short"] as const) {
+    assert.equal(validFormat(key, "rap"), true);
+    assert.equal(validFormat(key, "diss"), false);
+  }
+  assert.match(formats["song-hook"], /^Write \[Hook\], \[Verse 1\]/);
+  assert.match(formats["song-verse"], /^Write \[Verse 1\], \[Hook\]/);
+  assert.match(formats["song-short"], /Intro.*Hook.*Verse.*Hook.*Outro/);
 });

@@ -15,6 +15,7 @@ type Result = { projectId: string; versionId: string; lyrics: string; safety: st
 type User = { id: string; email: string; name: string | null; credits: number };
 type Health = { provider: { lyrics: string; audio: string }; authConfigured: boolean; paymentCheckoutEnabled: boolean };
 
+const beatOptions = ["Modern hip-hop", "Boom bap", "Trap", "Lo-fi hip-hop"];
 const sharedKey = "rap-generator-studio-v1";
 const modeCopy: Record<Mode, { label: string; question: string; placeholder: string }> = {
   rap: { label: "Rap", question: "What should the rap be about?", placeholder: "A late-night rooftop reunion with the same friends after everyone moved to different cities…" },
@@ -66,9 +67,11 @@ type LyricStudioProps = {
 };
 
 export function LyricStudio({ defaultMode = "rap", compact = false, direct = false, variant = "standard", storyPlaceholder, briefNote, starter, refill, children }: LyricStudioProps) {
+  const song = !!starter && (variant === "song-structure" || variant === "text-to-rap-song");
+  const [beat, setBeat] = useState("Modern hip-hop");
   const storageKey = starter ? sharedKey + "-" + variant : sharedKey;
   const storyRef = useRef<HTMLTextAreaElement>(null);
-  const [source, setSource] = useState<Source>("ai");
+  const [source, setSource] = useState<Source>(song && variant === "text-to-rap-song" ? "own" : "ai");
   const [mode, setMode] = useState<Mode>(defaultMode);
   const [story, setStory] = useState("");
   const [person, setPerson] = useState("");
@@ -122,7 +125,9 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
     const stored = sessionStorage.getItem(storageKey);
     if (stored) {
       try {
-        const value = JSON.parse(stored) as { source?: Source; mode?: Mode; lyricsText?: string; result?: Result | null; confirmedVersionId?: string | null };
+        const value = JSON.parse(stored) as { beat?: string; tone?: string; source?: Source; mode?: Mode; lyricsText?: string; result?: Result | null; confirmedVersionId?: string | null };
+        if (song && value.beat && beatOptions.includes(value.beat)) setBeat(value.beat);
+        if (song && value.tone && ["playful", "confident", "emotional", "competitive"].includes(value.tone)) setTone(value.tone);
         if (value.source === "ai" || value.source === "own") setSource(value.source);
         if (value.mode && modeCopy[value.mode]) setMode(value.mode);
         if (typeof value.lyricsText === "string") setLyricsText(value.lyricsText.slice(0, 3500));
@@ -149,8 +154,8 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
       sessionStorage.removeItem(storageKey);
       return;
     }
-    sessionStorage.setItem(storageKey, JSON.stringify({ source, mode, lyricsText, result, confirmedVersionId }));
-  }, [confirmedVersionId, hydrated, lyricsText, mode, result, source, storageKey]);
+    sessionStorage.setItem(storageKey, JSON.stringify({ source, mode, lyricsText, result, confirmedVersionId, ...(song ? { tone, beat } : {}) }));
+  }, [confirmedVersionId, hydrated, lyricsText, mode, result, source, storageKey, song, tone, beat]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -178,7 +183,8 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
     }
     setState("loading");
     tool.start(mode, "cloud");
-    const format = variant === "lyrics-workshop" ? "lyrics-" + parseInt(verseLength)
+    const format = song ? (songShape.startsWith("intro") ? "song-short" : songShape.startsWith("verse") ? "song-verse" : "song-hook")
+      : variant === "lyrics-workshop" ? "lyrics-" + parseInt(verseLength)
       : variant === "rap-battle" ? (battleRounds === "one round each" ? "battle-1" : "battle-2")
       : variant === "diss-track" ? "diss-track"
       : starter && variant === "freestyle" ? "practice-" + parseInt(verseLength)
@@ -191,6 +197,12 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
       }),
       briefNote?.trim() ?? "",
     ].filter(Boolean).join("\n");
+    if (song && brief.length > 6000) {
+      tool.finish("limit");
+      setMessage("Shorten your notes or extra details by " + (brief.length - 6000) + " characters to fit the song brief.");
+      setState("error");
+      return;
+    }
     try {
       const response = await fetch("/api/lyrics/generate", {
         method: "POST",
@@ -270,7 +282,8 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
   };
 
   const switchSource = (next: Source) => {
-    if (next === source) return;
+    if (next === source || state === "loading") return;
+    if (song && lyricsText.trim() && !window.confirm("Switch writing modes and clear these lyrics?")) return;
     tool.changed("another");
     setSource(next);
     setResult(null);
@@ -320,7 +333,7 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
 
   const start = (value: Starter) => {
     if (!hydrated || state === "loading") return false;
-    if ((lyricsText.trim() || story.trim() || person || details || limits || responderName || promptWords) &&
+    if ((lyricsText.trim() || story.trim() || person || details || limits || responderName || promptWords || (song && hookAnchor)) &&
         !window.confirm("Replace the current draft and brief in this tab?")) return false;
     const manual = "lyrics" in value;
     setSource(manual ? "own" : "ai");
@@ -331,6 +344,7 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
     setState("idle");
     setLyricsText(manual ? value.lyrics : "");
     setStory(manual ? "" : value.story);
+    if (song) setHookAnchor(manual ? "" : value.hook ?? "");
     setPerson(manual ? "" : value.person ?? "");
     setDetails(manual ? "" : value.details ?? "");
     setLimits(manual ? "" : value.limits ?? "");
@@ -365,10 +379,11 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
             <button type="button" className={source === "ai" ? "active" : ""} aria-pressed={source === "ai"} onClick={() => switchSource("ai")}><MagicWand size={18} />AI writes a draft</button>
             <button type="button" className={source === "own" ? "active" : ""} aria-pressed={source === "own"} onClick={() => switchSource("own")}><PencilSimpleLine size={18} />I have lyrics</button>
           </div>
+          {song && source === "own" && <p className="song-hint">Review keeps your words. Choose AI drafting only if you want new lines.</p>}
           {!starter && <div className="mode-switch" role="group" aria-label="Choose a writing mode">{(Object.keys(modeCopy) as Mode[]).map((item) => <button key={item} type="button" className={mode === item ? "active" : ""} aria-pressed={mode === item} onClick={() => { if (item !== mode) tool.changed("adjust"); setMode(item); }}>{modeCopy[item].label}</button>)}</div>}
 
           {source === "ai" ? <>
-            <label htmlFor="story">{variant === "rap-battle" ? "What are the two sides arguing about?" : variant === "freestyle" ? "Theme — what happens in your story? (at least 20 characters)" : modeCopy[mode].question}</label>
+            <label htmlFor="story">{song ? (variant === "text-to-rap-song" ? "Your notes or unfinished lines" : "Tell the story behind your song") : variant === "rap-battle" ? "What are the two sides arguing about?" : variant === "freestyle" ? "Theme — what happens in your story? (at least 20 characters)" : modeCopy[mode].question}</label>
             <textarea ref={storyRef} id="story" value={story} onChange={(event) => setStory(event.target.value)} placeholder={storyPlaceholder ?? modeCopy[mode].placeholder} maxLength={6000} required />
             {variant === "lyrics-workshop" && <fieldset className="direction-fields">
               <legend>Verse and hook</legend>
@@ -465,13 +480,20 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
             <label className="clean-toggle"><input type="checkbox" checked={clean} onChange={(event) => setClean(event.target.checked)} /><span><strong>Keep the language clean</strong><small>Turn this off only to allow profanity. Sexual or NSFW content is never allowed.</small></span></label>
           </> : <>
             <label htmlFor="own-lyrics">Paste or write your complete lyrics</label>
-            <textarea id="own-lyrics" className="manual-lyrics" value={lyricsText} onChange={(event) => setLyricsText(event.target.value)} placeholder={'[Verse 1]\nWrite your bars here…\n\n[Hook]\nAdd the line people remember…'} maxLength={3500} required />
+            <textarea id="own-lyrics" className="manual-lyrics" value={lyricsText} onChange={(event) => editLyrics(event.target.value)} placeholder={'[Verse 1]\nWrite your bars here…\n\n[Hook]\nAdd the line people remember…'} maxLength={3500} required />
             <div className="manual-meta"><span>Section tags help the arrangement: [Verse], [Hook], [Bridge], [Outro]</span><b>{lyricsText.length.toLocaleString()} / 3,500</b></div>
             <label htmlFor="manual-tone">Sound direction</label><select id="manual-tone" value={tone} onChange={(event) => setTone(event.target.value)}><option value="playful">Playful</option><option value="confident">Confident</option><option value="emotional">Emotional</option><option value="competitive">Competitive</option></select>
           </>}
 
           <aside className="creation-safety-note"><ShieldCheck size={19} weight="fill" /><span><strong>Keep it original and safe.</strong> No NSFW or sexually explicit content, threats, harassment, private data, self-harm promotion, extremist propaganda, voice cloning, artist impersonation, or copyrighted lyric continuation.</span></aside>
 
+          {song && <>
+            <label htmlFor="song-beat">Beat style for the MP3</label>
+            <select id="song-beat" value={beat} onChange={e => setBeat(e.target.value)}>
+              {beatOptions.map(option => <option key={option}>{option}</option>)}
+            </select>
+            <p className="song-hint">Review lyrics free. A full track with vocals and a beat costs 100 credits. <a href="/pricing" onClick={() => trackEvent("song_pricing_click", { variant, source })}>$4.99 for 600 credits</a> · One-time purchase.</p>
+          </>}
           <div className="form-footer"><p><LockKey size={17} weight="fill" aria-hidden="true" />Your draft is private by default.</p><button className="button button-primary" type="submit" disabled={state === "loading"}>{state === "loading" ? <><SpinnerGap className="spin" size={20} />Working…</> : source === "ai" && variant === "rap-battle" ? "Write Both Sides — Free" : source === "ai" ? `Write My ${modeCopy[mode].label} — Free` : "Review My Lyrics"}</button></div>
           <p className={`form-status ${state === "error" ? "error" : ""}`} role="status" aria-live="polite">{message}</p>
         </form>
@@ -491,7 +513,8 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
           {confirmedVersionId && user && result.projectId ? <AudioFlow
             projectId={result.projectId}
             versionId={confirmedVersionId}
-            style={`${tone} original rap; clear vocal; use the confirmed lyrics exactly`}
+            style={`${song ? beat + ", " : ""}${tone} original rap; clear vocal; use the confirmed lyrics exactly`}
+            showSongOffer={song}
             balance={user.credits}
             audioMode={health?.provider.audio ?? "disabled"}
             onBalanceRefresh={refreshUser}

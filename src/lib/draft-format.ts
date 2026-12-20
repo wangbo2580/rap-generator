@@ -1,4 +1,7 @@
 export const formats = {
+  "song-hook": "Write [Hook], [Verse 1], [Hook], [Verse 2], [Hook]. Repeat the same four hook lines each time. Use eight bars per verse.",
+  "song-verse": "Write [Verse 1], [Hook], [Verse 2], [Hook]. Eight bars per verse and the same four-line hook twice.",
+  "song-short": "Write [Intro], [Hook], [Verse], [Hook], [Outro]. Two-line intro and outro, eight-bar verse, same four-line hook twice.",
   "lyrics-8": "Write [Verse] with exactly 8 bars followed by a 4-line [Hook].",
   "lyrics-16": "Write [Verse] with exactly 16 bars followed by a 4-line [Hook].",
   "battle-1": "Write one round only. Label each turn [Round 1 — Name]. Give each side four lines. The reply must flip the opener's claim. No hook.",

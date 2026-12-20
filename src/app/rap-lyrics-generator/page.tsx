@@ -43,7 +43,7 @@ const data: ToolPageData = {
   points: [
     ["Step 1 — Write one true sentence about a real moment", "Fill the story field with a scene you can picture: what happened, who was there, one detail only your people would know. “My brother and I spend Saturdays rebuilding an old bike” beats “life is a struggle” every time, because a concrete scene gives the rap lyric generator something specific to rhyme around. Vague in, vague out."],
     ["Step 2 — Pick the tone and the details worth repeating", "Choose Confident if the story is about getting the thing done, Emotional if you miss it. Then put the specifics — the red toolbox, the scraped knuckles, the first ride after sunset — into the details field. Your hook will be built from one of those details, so choose the one you would actually say out loud twice."],
-    ["Step 3 — Keep, change, and cut the draft line by line", "The draft arrives as labeled sections — [Verse] and [Hook] — inside an editable box. Read it once and mark the lines that already sound like you; leave those alone. Rewrite one line at a time, copy the text whenever you want, and only when the words are final take them to the song generator for audio. The lyrics step stays free."],
+    ["Step 3 — Keep, change, and cut the draft line by line", "The draft arrives as labeled sections — [Verse] and [Hook] — inside an editable box. Read it once and mark the lines that already sound like you; leave those alone. Edit the text by hand, one line at a time, copy the text whenever you want, and only when the words are final take them to the song generator for audio. The lyrics step stays free."],
   ],
   starter: <LyricsExample example={example.proof.result} brief={example.proof.brief} />,
   afterProof: (

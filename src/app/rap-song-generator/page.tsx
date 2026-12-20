@@ -1,17 +1,21 @@
+import { SongStarter } from "@/components/sections/SongStarter";
+import styles from "@/components/sections/song.module.css";
 import type { Metadata } from "next";
 import { ToolLanding, type ToolPageData } from "@/components/sections/ToolLanding";
 import { boundaryAnswer, lyricsThenAudioAnswer } from "@/lib/plans";
 
 export const metadata: Metadata = {
-  title: "Rap Song Generator — Make a Complete Rap Song",
-  description: "Generate a rap song with a hook, verses, and a layout you choose. Edit the lyrics free, then make a full MP3 for 100 credits.",
+  title: { absolute: "Rap Song Generator | Write a Hook, Verses & Beat" },
+  description: "Turn a story into a rap song. Pick a layout, write a hook and edit your verses free. Hear an example before adding vocals and a beat to an MP3.",
   alternates: { canonical: "/rap-song-generator" },
 };
 
 const data: ToolPageData = {
   eyebrow: "A complete rap song · Lyrics first",
   title: "Rap Song Generator",
-  description: "Plan the hook, the section order, and the energy, then turn the approved lyrics into a full MP3 when you want the song file.",
+  description: "Start with a memory. Shape it into verses and a hook for free, then decide if you want a full track with vocals and a beat.",
+  studioFirst: { className: styles.page, example: null },
+  starter: <SongStarter />,
   mode: "rap",
   studioVariant: "song-structure",
   note: "Lyrics are free · A full MP3 is 100 credits",
@@ -39,6 +43,7 @@ const data: ToolPageData = {
     ],
   },
   faqs: [
+    ["Can I make a rap song with a beat?", "Yes. Pick a beat style and approve the lyrics first. The optional 100-credit render includes vocals, drums and a mixed MP3. The player here is a recorded example."],
     ["Can you generate a rap as a full song?", "Yes. Describe the story, choose the section order, and the draft comes back as a rap song with a hook and verses. You edit it, then you can make the MP3."],
     ["Can you make me a rap song from a short idea?", "Yes, when the idea has a scene and a line the hook can repeat. A topic alone produces a thinner song. Add the place, the person, and what changes between the verses."],
     ["Is this only lyrics?", "The first result is lyrics, because the song file uses the words you approve. Audio is the next step on this page. A full MP3 costs 100 Studio Credits."],
@@ -49,6 +54,8 @@ const data: ToolPageData = {
     boundaryAnswer,
   ],
   links: [
+    ["Listen to original rap examples", "/examples"],
+    ["Practice the flow with timed words", "/freestyle-rap-generator"],
     ["AI rap song generator", "/ai-rap-song-generator"],
     ["AI rap generator", "/ai-rap-generator"],
     ["Rap song lyrics", "/rap-song-lyrics-generator"],
@@ -59,5 +66,15 @@ const data: ToolPageData = {
 };
 
 export default function Page() {
-  return <ToolLanding data={data} />;
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: data.title,
+    url: "https://rapgenerator.tools/rap-song-generator",
+    applicationCategory: "MultimediaApplication",
+    operatingSystem: "Any",
+    description: data.description,
+    featureList: data.points.map(([feature]) => feature),
+  };
+  return <ToolLanding data={data}><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} /></ToolLanding>;
 }

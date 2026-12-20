@@ -4,6 +4,7 @@ import { createContext, useContext } from "react";
 
 export type Starter = {
   story: string;
+  hook?: string;
   person?: string;
   details?: string;
   limits?: string;
