@@ -8,9 +8,9 @@ import { CheckoutButton } from "@/components/billing/CheckoutButton";
 import { TrackedLink } from "@/components/ui/TrackedLink";
 import { PAID_PLANS } from "@/lib/plans";
 
-const steps = [
+const steps: ReadonlyArray<readonly [string, string, ReactNode]> = [
   ["01", "Tell the moment", "Add the people, details, tone, and boundaries that should shape the lyrics."],
-  ["02", "Edit every bar", "Keep your strongest lines and change only the verse, hook, or punchline that misses."],
+  ["02", "Edit every bar", <>Keep your strongest lines and change only the verse, hook, or punchline that misses. Try a new couplet with the <Link href="/rap-line-generator" className="text-button">rap line generator</Link>.</>],
   ["03", "Add audio later", "Approve the complete lyric first. Then review credits and available rights before a render."],
 ];
 
