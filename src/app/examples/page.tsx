@@ -1,3 +1,4 @@
+import { Practice } from "./Practice";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -7,7 +8,7 @@ import { sampleTracks } from "@/lib/sample-tracks";
 
 export const metadata: Metadata = {
   title: "Rap Examples: Four Original Tracks with Lyrics",
-  description: "Follow along with four rap lyrics examples and original audio. Hear how to build a hook, land a friendly roast, open a short video and shape a fast flow.",
+  description: "Hear four original rap examples and edit two-line templates for a hook, a birthday roast, a video opener or a fast flow. Copy your lines into the song editor.",
   alternates: { canonical: "/examples" },
 };
 
@@ -29,6 +30,10 @@ const examplesStyles = `
 .examples-notice h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); line-height: 1.15; }
 .examples-notice p { max-width: 720px; margin: 0; color: var(--navy-soft); font-size: 1rem; line-height: 1.65; }
 .examples-notice .button { justify-self: start; margin-top: 6px; }
+.examples-practice { margin-top: 16px; line-height: 1.55; }
+.examples-practice summary { cursor: pointer; font-weight: 800; padding: 12px 0; }
+.examples-practice textarea { display: block; width: 100%; margin: 12px 0; padding: 12px; resize: vertical; background: var(--paper); color: var(--navy); border: 1px solid var(--sage); border-radius: 10px; }
+.examples-practice a { display: inline-block; margin-top: 10px; text-decoration: underline; }
 @media (max-width: 700px) {
   .examples-grid { grid-template-columns: 1fr; }
   .examples-card { padding: 22px; }
@@ -36,7 +41,7 @@ const examplesStyles = `
 }
 `;
 
-function TrackSample({ trackId }: { trackId: string }) {
+function TrackSample({ trackId }: { trackId: Parameters<typeof Practice>[0]["id"] }) {
   const track = sampleTracks.find((sample) => sample.id === trackId);
   if (!track) throw new Error(`Missing example track: ${trackId}`);
 
@@ -44,6 +49,7 @@ function TrackSample({ trackId }: { trackId: string }) {
     <>
       <blockquote className="examples-card-excerpt">&ldquo;{track.excerpt}&rdquo;</blockquote>
       <SamplePlayer track={track} />
+      <Practice id={trackId} />
     </>
   );
 }
