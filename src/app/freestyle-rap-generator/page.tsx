@@ -73,6 +73,18 @@ Tonight I flip that slip and give ’em all I got.`,
             <p>If you lose a rhyme, keep tapping and move to the next cue. At the end, ask yourself: could a listener tell why I went back to the mic?</p>
           </div>
         </section>
+        <section>
+          <h2>Round 4: keep the scene, change the point of view</h2>
+          <div>
+            <p><strong>Fixed example:</strong> {cues}. A friend taps a beat on the train while the rapper gets ready to perform.</p>
+            <p><strong>First person · Tell it as I</strong></p>
+            <blockquote>On the subway at sunrise, I clutch my receipt—mic on my mind while my friend taps the beat.</blockquote>
+            <p><strong>Second person · Speak to your friend as you</strong></p>
+            <blockquote>On the subway at sunrise, you tap out the beat—keep it steady for the mic while I clutch my receipt.</blockquote>
+            <p>Keep the ride, the time and the actions the same. Lead with “I” to share what’s on your mind, then lead with “you” to tell your friend what you want them to keep doing.</p>
+            <p>To build either line into a verse, open the <a href="/ai-rap-lyrics-generator">AI rap lyrics generator</a> and enter your scene and any cues you want to reuse. Under “Direct the AI draft,” set “Point of view” to “First person — I / we” or “Direct address — you.”</p>
+          </div>
+        </section>
       </div>
       <section className="subpage-hero">
         <h2>Try the drill with your own words</h2>
