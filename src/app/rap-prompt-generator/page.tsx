@@ -1,3 +1,4 @@
+import { PromptMixer } from "./PromptMixer";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ToolLanding, type ToolPageData } from "@/components/sections/ToolLanding";
@@ -11,8 +12,11 @@ export const metadata: Metadata = {
 const data: ToolPageData = {
   eyebrow: "Copy-ready prompts · Free",
   title: "Rap Prompt Generator for Blank-Page Sessions",
-  description: "Pick a scene, a mood, a style, or a rhyme hint, copy the prompt, and write. Every prompt below gives you a place, a stake, and a direction so the first bar has somewhere to land.",
+  description: "Mix a scene, mood, delivery and rhyme pattern into one of 81 prompts. Copy it or open it in the editor to add your own details.",
   mode: "rap",
+  starter: <PromptMixer />,
+  cta: "Skip to lyric editor",
+  note: "Free to mix and copy · No sign-in",
   compact: true,
   introTitle: "A prompt is a situation, not a topic.",
   intro: "“Write about success” stalls because it has no place in it. The rap prompt topics that actually produce bars start with a corner, a shift, or a session under pressure, then add a mood, a style, and a rhyme hint. Copy one as-is or swap the details for your own blocks—the structure still holds.",

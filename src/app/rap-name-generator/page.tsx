@@ -1,3 +1,4 @@
+import { LyricStudio } from "@/components/sections/LyricStudio";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/layout/PageShell";
 import { FAQSection } from "@/components/sections/FAQSection";
@@ -20,7 +21,7 @@ const faqs = [
 export default function Page() {
   return <PageShell><main>
     <ToolPageHero eyebrow="Six names · Six personas · Free" title="Rap Name Generator With Persona and Intro Bars" description="Create rapper names from your sound, personality, story, and favorite themes—then carry your favorite into an editable rap." href="#name-tool" cta="Generate 6 rap names" note="No legal name required · Results stay in your browser" />
-    <RapNameGenerator />
+    <LyricStudio direct compact starter={<RapNameGenerator />} />
     <section className="task-section">
       <div><p className="plain-eyebrow">More than random words</p><h2>Build a rap name around a point of view.</h2><p>A memorable name should fit the way you write and perform. Start with the personality people hear in your bars, then add one image or theme that gives the name a world of its own.</p></div>
       <div className="task-points">
