@@ -1,3 +1,4 @@
+import { visitPolicy } from './visit-policy'
 // @ts-expect-error The OpenNext worker is generated before Cloudflare builds this entrypoint.
 import handler from "./.open-next/worker.js";
 
@@ -12,6 +13,7 @@ export default {
       url.hostname = "rapgenerator.tools";
       return Response.redirect(url.toString(), 308);
     }
+    if (url.pathname === '/__visit-policy' && request.method === 'GET') return visitPolicy(request)
     return handler.fetch(request, env, context);
   },
   scheduled(_controller: ScheduledController, env: AppEnv, context: ExecutionContext) {

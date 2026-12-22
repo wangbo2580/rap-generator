@@ -27,9 +27,44 @@ function safely<T>(operation: () => T): T | undefined {
   try { return operation(); } catch { return undefined; }
 }
 
+type Mode = "automatic" | "ask" | "off";
+let policy: Promise<Mode> | undefined;
+let mode: Mode | undefined;
+
+export function privacySignal(): boolean {
+  return mode === "off" || window.navigator?.doNotTrack === "1" ||
+    !!(window.navigator as Navigator & {globalPrivacyControl?: boolean})?.globalPrivacyControl;
+}
+
+export function visitMode(): Promise<Mode> {
+  return policy ??= (async (): Promise<Mode> => {
+    if (privacySignal()) return "off";
+    if (!productionAnalyticsEnabled()) return "ask";
+    try {
+      const res = await fetch("/__visit-policy", { credentials:"omit", referrerPolicy:"no-referrer",
+        cache:"no-store", signal:AbortSignal.timeout(3500) });
+      const payload: unknown = res.ok ? await res.json() : null;
+      const decision = payload && typeof payload === "object" && "mode" in payload ? payload.mode : "ask";
+      return decision === "automatic" || decision === "off" ? decision : "ask";
+    } catch { return "ask"; }
+  })().then(value => { mode = value; return value; });
+}
+
+export function publicVisit(): boolean {
+  const loc = window.location;
+  return !/^\/(account|billing|admin|api|contact|auth|checkout|orders?|share|verify)(\/|$)/i.test(loc.pathname) &&
+    !Array.from(new URLSearchParams(loc.search).keys()).some(k => /token|code|session|password|auth|email|payment|checkout|order|secret/i.test(k));
+}
+
 export function canMeasure(): boolean {
-  return typeof window !== "undefined" && !window.location.pathname.startsWith("/admin/feedback") &&
-    safely(() => analyticsConsentGranted(window.localStorage)) === true;
+  if (typeof window === "undefined" || !publicVisit() || privacySignal()) return false;
+  if (productionAnalyticsEnabled() && !mode) return false;
+  return safely(() => analyticsConsentGranted(window.localStorage)) === true;
+}
+
+export function canCountPage(): boolean {
+  if (typeof window === "undefined" || !publicVisit() || privacySignal()) return false;
+  return canMeasure() || (mode === "automatic" && safely(() => window.localStorage.getItem(ANALYTICS_CONSENT_KEY)) === null);
 }
 
 export function clearMeasurementVisit(): void {
@@ -119,7 +154,7 @@ function measurementProps(input: EventProps): EventProps {
 
 // The sole browser event transport. No payment rows can originate in the page.
 export function trackEvent(name: string, input: EventProps = {}, eventPath?: string): void {
-  if (!canMeasure() || WORKER_EVENTS.has(name) || !/^[a-z][a-z0-9_]{1,39}$/.test(name)) return;
+  if (!(name === "page_view" ? canCountPage() : canMeasure()) || WORKER_EVENTS.has(name) || !/^[a-z][a-z0-9_]{1,39}$/.test(name)) return;
   const path = eventPath ?? window.location.pathname;
   if (!path.startsWith("/") || path.startsWith("//") || path.startsWith("/admin/feedback") || /[?#@]/.test(path)) return;
   const props = measurementProps(input);
@@ -129,7 +164,7 @@ export function trackEvent(name: string, input: EventProps = {}, eventPath?: str
   safely(() => (window.__shipsiteEvents ??= []).push({ name, path, at: new Date().toISOString() }));
   safely(() => postSiteEvent(name, path, siteProps, sid));
   if (!productionAnalyticsEnabled()) return;
-  safely(() => window.gtag?.("event", name, { ...props, page_location: window.location.origin + path }));
+  safely(() => window.gtag?.("event", name, { ...props, page_location: window.location.origin + path, page_referrer: typeof props.referrer === "string" ? "https://" + props.referrer : "" }));
   safely(() => window.plausible?.(name, { props }));
   safely(() => window.clarity?.("event", name));
   safely(() => window.clarity?.("set", "funnel_step", name));
@@ -173,7 +208,7 @@ export function trackPageView(restored = false): void {
     observedPath = path;
     viewSent = false;
   }
-  if (viewSent || !canMeasure()) return;
+  if (viewSent || !canCountPage()) return;
   viewSent = true;
   const props = entrancePending ? pageViewProps() : {};
   entrancePending = false;

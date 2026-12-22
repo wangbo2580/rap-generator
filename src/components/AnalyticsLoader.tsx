@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-import { canMeasure, clearMeasurementVisit, trackEvent, trackPageView } from "@/lib/analytics";
+import { visitMode, canCountPage, canMeasure, clearMeasurementVisit, trackEvent, trackPageView } from "@/lib/analytics";
 import { ANALYTICS_CONFIG, ANALYTICS_CONSENT_KEY, productionAnalyticsEnabled } from "@/lib/analytics-config";
 
 type VendorWindow = Window & { dataLayer?: unknown[] };
@@ -13,6 +13,7 @@ function appendScript(src: string, attributes: Record<string, string> = {}): voi
     const script = document.createElement("script");
     script.src = src;
     script.async = true;
+    script.referrerPolicy = "no-referrer";
     script.dataset.shipsiteAnalytics = "true";
     for (const [key, value] of Object.entries(attributes)) script.setAttribute(key, value);
     document.head.appendChild(script);
@@ -22,23 +23,35 @@ function appendScript(src: string, attributes: Record<string, string> = {}): voi
 }
 
 let tagsLoaded = false;
+let optionalLoaded = false;
 
 function injectAnalyticsTags(): void {
-  if (tagsLoaded || !productionAnalyticsEnabled() || !canMeasure()) return;
-  tagsLoaded = true;
+  if (!productionAnalyticsEnabled() || !canCountPage()) return;
   const tags = ANALYTICS_CONFIG.analyticsTags;
   const vendor = window as VendorWindow;
   if (tags.ga4 || tags.gtm) vendor.dataLayer ??= [];
-  if (tags.ga4) {
+  if (tags.ga4 && !tagsLoaded) {
+    tagsLoaded = true;
     vendor.gtag ??= function () { vendor.dataLayer?.push(arguments); };
+    vendor.gtag("consent", "default", { ad_storage:"denied", ad_user_data:"denied", ad_personalization:"denied", analytics_storage:"granted" });
+    // Suppress the implicit hit before config, including with consent defaults.
+    const page: Record<string, string> = {page_location: window.location.origin + window.location.pathname, page_referrer:""};
+    const params = new URLSearchParams(window.location.search);
+    for (const field of ["source","medium","campaign"]) {
+      const value = params.get("utm_" + field);
+      if (value && /^[a-z0-9][a-z0-9_.-]{0,49}$/i.test(value)) page[field === "campaign" ? "campaign_name" : "campaign_" + field] = value;
+    }
+    vendor.gtag("set", {...page, send_page_view:false, allow_google_signals:false, allow_ad_personalization_signals:false});
     vendor.gtag("js", new Date());
     vendor.gtag("config", tags.ga4, {
-      send_page_view: false,
-      page_location: window.location.origin + window.location.pathname,
+      ...page, send_page_view: false, cookie_expires: 2592000, cookie_update: false,
+      allow_google_signals: false, allow_ad_personalization_signals: false,
     });
     appendScript(`https://www.googletagmanager.com/gtag/js?id=${tags.ga4}`);
   }
-  if (tags.clarity) {
+  if (!canMeasure() || optionalLoaded) return;
+  optionalLoaded = true;
+  if (tags.clarity && window.localStorage.getItem("rg_replay_v1") === "yes") {
     if (!vendor.clarity) {
       const clarity = function () { (clarity.q ??= []).push(arguments); } as NonNullable<Window["clarity"]> & { q?: unknown[] };
       vendor.clarity = clarity;
@@ -70,17 +83,23 @@ export function AnalyticsLoader() {
 
   useEffect(() => {
     const sync = () => {
-      if (canMeasure()) {
+      if (canCountPage()) {
         try { injectAnalyticsTags(); } catch { /* Vendor globals may be blocked. */ }
       }
       trackPageView();
     };
     const consentChanged = () => {
       if (!canMeasure()) clearMeasurementVisit();
+      if (!canCountPage() && tagsLoaded) {
+        Reflect.set(window, "ga-disable-" + ANALYTICS_CONFIG.ga4Id, true);
+        window.location.reload();
+        return;
+      }
       sync();
     };
     const storageChanged = (event: StorageEvent) => {
-      if (event.key === ANALYTICS_CONSENT_KEY || event.key === null) consentChanged();
+      if (event.key === "rg_replay_v1" && optionalLoaded) window.location.reload();
+      else if (event.key === ANALYTICS_CONSENT_KEY || event.key === null) consentChanged();
     };
     const restored = (event: PageTransitionEvent) => {
       if (event.persisted) trackPageView(true);
@@ -92,13 +111,15 @@ export function AnalyticsLoader() {
       const format = control.getAttribute("data-shipsite-export");
       trackEvent("export", format === "mp3" ? { format } : {});
     };
-    sync();
     if (pathname.startsWith("/admin/feedback")) return;
+    let active = true;
+    void visitMode().then(() => { if (active) sync(); });
     window.addEventListener("shipsite:analytics-consent", consentChanged);
     window.addEventListener("storage", storageChanged);
     window.addEventListener("pageshow", restored);
     document.addEventListener("click", exported);
     return () => {
+      active = false;
       window.removeEventListener("shipsite:analytics-consent", consentChanged);
       window.removeEventListener("storage", storageChanged);
       window.removeEventListener("pageshow", restored);
