@@ -61,12 +61,13 @@ type LyricStudioProps = {
   variant?: StudioVariant;
   storyPlaceholder?: string;
   briefNote?: string;
+  exercise?: ReactNode;
   starter?: ReactNode;
   refill?: StudioRefill;
   children?: ReactNode;
 };
 
-export function LyricStudio({ defaultMode = "rap", compact = false, direct = false, variant = "standard", storyPlaceholder, briefNote, starter, refill, children }: LyricStudioProps) {
+export function LyricStudio({ defaultMode = "rap", compact = false, direct = false, variant = "standard", storyPlaceholder, briefNote, exercise, starter, refill, children }: LyricStudioProps) {
   const song = !!starter && (variant === "song-structure" || variant === "text-to-rap-song");
   const [beat, setBeat] = useState("Modern hip-hop");
   const storageKey = starter ? sharedKey + "-" + variant : sharedKey;
@@ -370,6 +371,7 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
     <section className={`studio-section${compact ? " studio-compact" : ""}${direct ? " studio-direct" : ""}`} id="studio">
       {!direct ? <div className="section-heading"><BeatEyebrow from="Start with the truth" to="Shape the bars" centered /><h2>Start with one real moment.</h2><p>Tell us what happened—or paste your lyrics. You approve every word before audio.</p></div> : null}
       <div className="studio-shell">
+        {exercise && <StarterContext.Provider value={start}>{exercise}</StarterContext.Provider>}
         {starter && <StarterContext.Provider value={start}>{starter}</StarterContext.Provider>}
         <form id="draft-form" className="story-form" onSubmit={submit} onChangeCapture={(event) => {
           const target = event.target;

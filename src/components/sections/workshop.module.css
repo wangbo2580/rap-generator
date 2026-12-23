@@ -55,3 +55,11 @@
   .panel .actions, .home .actions { gap: 6px; }
   .actions button, .actions a { padding-inline: 10px; }
 }
+.picks { display: grid; gap: 8px; margin: 14px 0; }
+.picks button { display: flex; align-items: baseline; gap: 12px; text-align: left; border: 1px solid #b3b9be; border-radius: 12px; background: white; color: var(--navy); line-height: 1.5; padding: 13px 16px; min-width: 0; }
+.picks button[aria-pressed=true] { background: var(--navy); color: var(--paper); }
+.picks strong { font-size: .85rem; }
+.picks button[aria-pressed=true] strong { color: #ffb28a; }
+.picks span { min-width: 0; overflow-wrap: anywhere; }
+.pair { white-space: pre-wrap; border-left: 3px solid #b63d0d; padding: 6px 14px; font-weight: 700; }
+@media (max-width: 600px) { .picks button { display: grid; gap: 2px; } }

@@ -1,0 +1,114 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useStarter } from "./StudioStarter";
+import { angles, battleKey, families, nextLines, pendingPick, sets, suggestedFamily } from "@/lib/couplets";
+import { trackEvent } from "@/lib/analytics";
+import styles from "./workshop.module.css";
+
+export function CoupletWorkshop({ battle = false }: { battle?: boolean }) {
+  const start = useStarter();
+  const [topic, setTopic] = useState(0);
+  const [opening, setOpening] = useState(battle ? sets[0].setup : "I ran three blocks for the last train.");
+  const [family, setFamily] = useState(0);
+  const [index, select] = useState(0);
+  const [edits, edit] = useState<Record<string,string>>({});
+  const [message, tell] = useState("");
+  const mode = battle ? "punchline" : "next_line";
+  const options = battle ? sets[topic].ends : nextLines(opening, family);
+  const key = (i: number) => (battle ? topic : family) + "-" + options[i];
+  const ending = edits[key(index)] ?? options[index];
+  const lyrics = opening + "\n" + ending;
+  const valid = !!opening.trim() && !!ending.trim();
+  function choose(i: number) {
+    select(i); tell("");
+    trackEvent("couplet_choice", { mode, variant: String(i+1) });
+  }
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(lyrics);
+      tell("Both lines copied.");
+      trackEvent("copy_result_click", { mode });
+    } catch { tell("Select your two lines below and copy them manually."); }
+  }
+  function send() {
+    if (!battle) {
+      if (start({ lyrics })) trackEvent("couplet_loaded", { mode });
+      return;
+    }
+    try {
+      const old = pendingPick(sessionStorage.getItem(battleKey), Date.now());
+      if (old && old !== lyrics && !confirm("Replace the pair waiting for review in Battle?")) return;
+      sessionStorage.setItem(battleKey, JSON.stringify({ lyrics, until: Date.now()+600000 }));
+      trackEvent("couplet_sent", { mode, destination: "battle" });
+      location.assign("/rap-battle-generator#studio");
+    } catch { tell("This tab can’t carry your lines. Copy them and paste into the battle editor."); }
+  }
+
+  return <section className={styles.panel} aria-label={battle ? "Punchline picker" : "Next line picker"} data-clarity-mask="true">
+    <h2>{battle ? "One setup, three punchlines" : "Two ways to follow your line"}</h2>
+    <p>{battle ? "Choose a premise or rewrite the setup. Try the same pause before each payoff." : "Paste your last bar. If its last word matches a sound below, we’ll suggest that rhyme family. You can also switch sounds."}</p>
+    {battle && <div className={styles.actions}>{sets.map((set, i) =>
+      <button key={set.label} aria-pressed={topic === i} onClick={() => {
+        if (opening !== sets[topic].setup && !confirm("Replace your setup with this example?")) return;
+        setTopic(i);setOpening(set.setup);select(0);tell("");
+      }}>{set.label}</button>)}</div>}
+    <div className={battle ? undefined : styles.grid}>
+      <label>{battle ? "Your setup" : "Your last line"}
+        <input maxLength={240} value={opening} onChange={e => {
+          const value = e.target.value;
+          setOpening(value);tell("");
+          const match = suggestedFamily(value);
+          if (!battle && match >= 0) setFamily(match);
+        }}/>
+      </label>
+      {!battle && <label>End sound
+        <select value={family} onChange={e => {setFamily(Number(e.target.value));select(0);tell("");trackEvent("line_sound_change", { mode });}}>
+          {families.map((words,i) => <option value={i} key={words[0]}>{words.slice(0,3).join(" / ")}</option>)}
+        </select>
+      </label>}
+    </div>
+    {!battle && suggestedFamily(opening) !== family && <small>Using your selected sound. Read it aloud to check the rhyme.</small>}
+    <div className={styles.picks}>{options.map((text,i) =>
+      <button key={key(i)} aria-pressed={index===i} onClick={()=>choose(i)}>
+        <strong>{battle ? angles[i] : i===0 ? "A" : "B"}</strong>
+        <span>{edits[key(i)] ?? text}</span>
+      </button>)}</div>
+    <label>Edit the ending<input maxLength={240} value={ending} onChange={e=>{edit({...edits,[key(index)]:e.target.value});tell("");}}/></label>
+    <p className={styles.pair} aria-live="polite">{valid ? lyrics : "Fill in both lines to continue."}</p>
+    <div className={styles.actions}>
+      <button className={styles.primary} disabled={!valid} onClick={send}>{battle ? "Take both lines to Battle" : "Edit both lines in the studio"}</button>
+      <button disabled={!valid} onClick={copy}>Copy both lines</button>
+      <a href="#draft-form">AI draft options</a>
+    </div>
+    <p role="status">{message || "Free editable examples. No AI draft or credits used."}</p>
+    {battle && <small>Battle lets you review this pair before replacing a draft. The handoff is available in this tab for ten minutes.</small>}
+  </section>;
+}
+
+export function BattlePickup() {
+  const start = useStarter();
+  const [value, set] = useState("");
+  useEffect(()=>{
+    try {
+      const raw = sessionStorage.getItem(battleKey);
+      const lyrics = pendingPick(raw,Date.now());
+      if (!lyrics && raw) sessionStorage.removeItem(battleKey);
+      set(lyrics);
+    } catch { /* The regular editor remains available. */ }
+  },[]);
+  if (!value) return null;
+  function clear() {
+    set("");
+    try {sessionStorage.removeItem(battleKey);} catch { /* Storage may be disabled. */ }
+  }
+  return <section className={styles.panel} aria-label="Review your punchline" data-clarity-mask="true">
+    <h2>Your opening pair</h2>
+    <p className={styles.pair}>{value}</p>
+    <p>Keep both lines for the first voice. Write the comeback underneath.</p>
+    <div className={styles.actions}><button className={styles.primary} onClick={()=>{
+      if (start({ lyrics: value })) {clear();trackEvent("couplet_loaded",{mode:"battle"});}
+    }}>Use pair in battle editor</button>
+    <button onClick={clear}>Discard incoming pair</button></div>
+  </section>;
+}

@@ -1,19 +1,21 @@
+import { CoupletWorkshop } from "@/components/sections/CoupletWorkshop";
 import type { Metadata } from "next";
 import { ToolLanding, type ToolPageData } from "@/components/sections/ToolLanding";
 
 export const metadata: Metadata = {
   title: "Rap Punchline Generator — Write Funny Punchlines Free",
-  description: "Generate rap punchlines with a real setup and a payoff. Aim the joke, choose the flip, and edit every bar before you copy it.",
+  description: "Test three punchlines on the same setup. Compare wordplay, exaggeration and deadpan endings, then copy your lines or open them in a rap battle.",
   alternates: { canonical: "/rap-punchline-generator" },
-  other: { "last-modified": "2026-12-12" },
+  other: { "last-modified": "2026-12-23" },
 };
 
 const data: ToolPageData = {
   eyebrow: "Setup and payoff · Free",
   title: "Rap Punchline Generator for Bars That Land",
-  description: "Turn one target and one angle into couplets with a real flip. Read them out loud, keep the punchlines that get a reaction, and rewrite the rest.",
+  description: "Try one setup with three different payoffs. Keep your favorite pair and write the comeback in the battle editor.",
   mode: "rap",
   compact: true,
+  exercise: <CoupletWorkshop battle />,
   studioVariant: "rap-lines",
   introTitle: "A punchline is a setup wearing a disguise.",
   intro: "Funny rap punchlines run on misdirection: the first bar promises one story and the final word quietly tells a different one. This rap punchline generator takes your target and angle, writes short setup-and-payoff couplets, and leaves every line editable so you can sharpen the flip until the room reacts.",
@@ -33,6 +35,7 @@ const data: ToolPageData = {
     notes: ["The setup behaves like a normal sentence.", "The flip hides in the couplet's final word.", "Specific objects keep the joke from sounding generic."],
   },
   links: [
+    ["Write the reply in Rap Battle", "/rap-battle-generator"],
     ["Back to the hub: Rap Generator", "/"],
     ["Need any short section? Try the rap line generator", "/rap-line-generator"],
     ["Need a chorus instead? Try the rap hook generator", "/rap-hook-generator"],

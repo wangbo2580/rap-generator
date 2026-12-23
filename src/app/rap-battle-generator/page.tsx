@@ -1,3 +1,4 @@
+import { BattlePickup } from "@/components/sections/CoupletWorkshop";
 import { BattleExample } from "@/components/sections/WritingExamples";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -48,7 +49,7 @@ const data: ToolPageData = {
   description: "Name two rivals, run one or two rounds, and edit every boast and comeback line by line.",
   cta: "Set up my battle",
   mode: "diss",
-  starter: <BattleExample />,
+  starter: <><BattlePickup /><BattleExample /></>,
   studioVariant: "rap-battle",
   introTitle: "How to make a comeback land",
   intro: "Give both voices a harmless angle and let the second turn answer what the first one actually said. The result stays structured by speaker and round, with the same safety boundaries as the diss generator.",

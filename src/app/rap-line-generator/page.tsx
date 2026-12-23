@@ -1,19 +1,21 @@
+import { CoupletWorkshop } from "@/components/sections/CoupletWorkshop";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ToolLanding, type ToolPageData } from "@/components/sections/ToolLanding";
 
 export const metadata: Metadata = {
-  title: "Rap Line Generator — Write 2, 4 or 8 Bars Free",
-  description: "Generate a focused set of 2, 4, or 8 rap lines from your idea. Choose the rhyme pattern and final payoff, then edit every bar.",
+  title: "Rap Line Generator – Find a Next Line That Rhymes",
+  description: "Paste your last rap line, choose a rhyme sound and compare two endings. Edit and copy the pair for free or draft 2, 4 or 8 bars.",
   alternates: { canonical: "/rap-line-generator" },
 };
 
 const data: ToolPageData = {
   eyebrow: "2, 4 or 8 lines · Free",
   title: "Rap Line Generator for Focused Bars",
-  description: "Turn one idea into a short set of rap lines. Choose the exact length, rhyme pattern, and final payoff before you generate.",
+  description: "Keep your last line and find a second one that rhymes. Try two editable endings or start an AI draft of 2, 4 or 8 bars.",
   mode: "rap",
   compact: true,
+  exercise: <CoupletWorkshop />,
   studioVariant: "rap-lines",
   introTitle: "Write the bars you need—not a whole song.",
   intro: "Use this when you need an opening, transition, caption, or punchline-sized section. The line count is fixed before generation, so the draft stays compact enough to test out loud and rewrite quickly.",

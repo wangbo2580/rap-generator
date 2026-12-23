@@ -34,6 +34,7 @@ export type ToolPageData = {
     example: ReactNode;
     refill?: StudioRefill;
   };
+  exercise?: ReactNode;
   starter?: ReactNode;
   afterProof?: ReactNode;
   faqs: readonly (readonly [string, string])[];
@@ -48,6 +49,7 @@ export type ToolPageData = {
 export function ToolLanding({ data, children }: { data: ToolPageData; children?: ReactNode }) {
   const { studioFirst } = data;
   const studioProps = {
+    exercise: data.exercise,
     starter: data.starter,
     defaultMode: data.mode,
     compact: data.compact,
