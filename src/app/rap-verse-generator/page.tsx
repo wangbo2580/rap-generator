@@ -1,18 +1,20 @@
+import { VerseWorkshop } from "@/components/sections/StoryBars";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ToolLanding, type ToolPageData } from "@/components/sections/ToolLanding";
 
 export const metadata: Metadata = {
   title: "Rap Verse Generator — Write 8, 16 or 24 Bars",
-  description: "Generate one complete rap verse with 8, 16, or 24 bars. Choose a rhyme scheme and flow direction, then edit the result.",
+  description: "Write the same scene from two perspectives. Compare eight bars, edit your favorite or generate an 8, 16 or 24-bar verse with rhyme and flow controls.",
   alternates: { canonical: "/rap-verse-generator" },
 };
 
 const data: ToolPageData = {
   eyebrow: "One complete verse · Free",
   title: "Rap Verse Generator With Bar and Rhyme Controls",
-  description: "Develop one idea across 8, 16, or 24 bars. Choose the rhyme scheme and flow before the editable verse is written.",
+  description: "Compare your story with a friend’s view in eight editable bars. Or choose rhyme and flow for an 8, 16 or 24-bar AI draft.",
   mode: "rap",
+  exercise: <VerseWorkshop />,
   studioVariant: "rap-verse",
   introTitle: "A verse should move, not circle the same thought.",
   intro: "Give the draft a starting scene, a change, and a destination. The selected bar count creates enough room for that progression while the rhyme and flow controls keep the voice consistent.",

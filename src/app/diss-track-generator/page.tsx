@@ -1,3 +1,4 @@
+import { RoastPickup } from "@/components/sections/StoryBars";
 import { DissExample } from "@/components/sections/WritingExamples";
 import type { Metadata } from "next";
 import { ToolLanding, type ToolPageData } from "@/components/sections/ToolLanding";
@@ -15,6 +16,7 @@ const data: ToolPageData = {
   description: "Turn one harmless habit into a playful rap for a fictional rival or consenting adult. Hear an example, set your limits and edit the lyrics free.",
   cta: "Start my own diss",
   mode: "diss",
+  exercise: <RoastPickup />,
   starter: <DissExample />,
   studioVariant: "diss-track",
   note: "Lyrics are free · A full MP3 is 100 credits",

@@ -1,16 +1,18 @@
+import { RoastWorkshop } from "@/components/sections/StoryBars";
 import type { Metadata } from "next";
 import { ToolLanding, type ToolPageData } from "@/components/sections/ToolLanding";
 
 export const metadata: Metadata = {
   title: "AI Roast Generator — Playful Roasts With Boundaries",
-  description: "Create a short roast from shared context. Choose the intensity, protect off-limits topics, and expand it into a diss track.",
+  description: "Turn a friendly joke into four editable rap bars. Choose a warm ending or a self-roast, copy your lines or review them in the diss track editor.",
   alternates: { canonical: "/ai-roast-generator" },
 };
 const data: ToolPageData = {
   eyebrow: "Short, playful, controlled",
   title: "AI Roast Generator for Playful Jokes",
-  description: "Write a short roast from shared context, choose the intensity, and keep sensitive topics off-limits.",
+  description: "Try a four-bar joke, change the ending and take your edits to Diss. For an AI draft, choose the intensity and set your limits below.",
   mode: "roast",
+  exercise: <RoastWorkshop />,
   compact: true,
   introTitle: "A good roast knows the relationship.",
   intro: "Shared context makes a joke feel personal. A clear boundary keeps it from becoming cruel. Start with one harmless habit and one clean angle instead of asking for random insults.",

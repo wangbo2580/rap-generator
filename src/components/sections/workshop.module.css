@@ -63,3 +63,8 @@
 .picks span { min-width: 0; overflow-wrap: anywhere; }
 .pair { white-space: pre-wrap; border-left: 3px solid #b63d0d; padding: 6px 14px; font-weight: 700; }
 @media (max-width: 600px) { .picks button { display: grid; gap: 2px; } }
+.storyFields { margin: 18px 0 10px; }
+.storyFields label + label { margin-top: 12px; }
+.panel .voice { display: grid; gap: 4px; }
+.voice span { white-space: pre-line; }
+.panel small + .actions { margin-top: 16px; }
