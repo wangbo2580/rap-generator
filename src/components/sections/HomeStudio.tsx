@@ -10,9 +10,8 @@ const tasks = [
   { id: "text", label: "Start from my text", variant: "text-to-rap-song" as StudioVariant, note: "Paste notes or finished lines and turn them into an original rap song." },
 ] as const;
 
-export function HomeStudio({ initialTask }: { initialTask?: string }) {
-  const initial = tasks.some((item) => item.id === initialTask) ? initialTask as (typeof tasks)[number]["id"] : "lyrics";
-  const [task, setTask] = useState<(typeof tasks)[number]["id"]>(initial);
+export function HomeStudio() {
+  const [task, setTask] = useState<(typeof tasks)[number]["id"]>("lyrics");
   const current = tasks.find((item) => item.id === task) ?? tasks[0];
 
   return (

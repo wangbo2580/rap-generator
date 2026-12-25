@@ -1,21 +1,21 @@
 export const CANONICAL_ORIGIN = "https://rapgenerator.tools";
 
-/** Permanent consolidations. Keys never include a trailing slash. */
+/** Permanent consolidations. Keys never include a trailing slash. Targets are clean canonical paths. */
 export const MERGED_REDIRECTS = {
-  "/ai-rap-generator": "/?task=lyrics",
-  "/rap-song-generator": "/?task=song",
-  "/ai-rap-song-generator": "/?task=text",
-  "/rap-lyrics-generator": "/?task=lyrics",
-  "/ai-rap-lyrics-generator": "/?task=lyrics",
-  "/rap-song-lyrics-generator": "/?task=song",
-  "/rap-hook-generator": "/rap-line-generator?mode=hook",
-  "/rap-punchline-generator": "/rap-line-generator?mode=punchline",
-  "/rap-verse-generator": "/rap-line-generator?mode=verse",
-  "/bars-generator": "/rap-line-generator?mode=bars",
-  "/rap-prompt-generator": "/rap-line-generator?mode=prompt",
-  "/ai-roast-generator": "/diss-track-generator?angle=roast",
-  "/tribute-rap-generator": "/birthday-rap-generator?occasion=tribute",
-  "/friend-group-rap-generator": "/birthday-rap-generator?occasion=friends",
+  "/ai-rap-generator": "/",
+  "/rap-song-generator": "/",
+  "/ai-rap-song-generator": "/",
+  "/rap-lyrics-generator": "/",
+  "/ai-rap-lyrics-generator": "/",
+  "/rap-song-lyrics-generator": "/",
+  "/rap-hook-generator": "/rap-line-generator",
+  "/rap-punchline-generator": "/rap-line-generator",
+  "/rap-verse-generator": "/rap-line-generator",
+  "/bars-generator": "/rap-line-generator",
+  "/rap-prompt-generator": "/rap-line-generator",
+  "/ai-roast-generator": "/diss-track-generator",
+  "/tribute-rap-generator": "/birthday-rap-generator",
+  "/friend-group-rap-generator": "/birthday-rap-generator",
 } as const;
 
 export type MergedPath = keyof typeof MERGED_REDIRECTS;
@@ -46,9 +46,7 @@ export function mergedRedirectUrl(requestUrl: string | URL): URL | undefined {
   const target = mergedRedirectTarget(url.pathname);
   if (!target) return undefined;
   const destination = new URL(target, url.origin);
-  url.searchParams.forEach((value, key) => {
-    if (!destination.searchParams.has(key)) destination.searchParams.append(key, value);
-  });
+  destination.search = url.search;
   return destination;
 }
 

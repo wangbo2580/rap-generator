@@ -24,9 +24,8 @@ const occasions = [
   },
 ] as const;
 
-export function OccasionStudio({ initialOccasion }: { initialOccasion?: string }) {
-  const initial = occasions.some((item) => item.id === initialOccasion) ? initialOccasion as (typeof occasions)[number]["id"] : "birthday";
-  const [occasion, setOccasion] = useState<(typeof occasions)[number]["id"]>(initial);
+export function OccasionStudio() {
+  const [occasion, setOccasion] = useState<(typeof occasions)[number]["id"]>("birthday");
   const current = occasions.find((item) => item.id === occasion) ?? occasions[0];
 
   return (

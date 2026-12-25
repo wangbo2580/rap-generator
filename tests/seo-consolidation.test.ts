@@ -8,25 +8,24 @@ import { MERGED_PATHS, MERGED_REDIRECTS, mergedRedirectTarget, mergedRedirectUrl
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
-function expectedTarget(path: (typeof MERGED_PATHS)[number]) {
-  return new URL(MERGED_REDIRECTS[path], "https://rapgenerator.tools");
-}
-
-test("every merged URL maps to the exact retained target", () => {
-  assert.equal(MERGED_REDIRECTS["/ai-rap-generator"], "/?task=lyrics");
-  assert.equal(MERGED_REDIRECTS["/rap-song-generator"], "/?task=song");
-  assert.equal(MERGED_REDIRECTS["/ai-rap-song-generator"], "/?task=text");
-  assert.equal(MERGED_REDIRECTS["/rap-lyrics-generator"], "/?task=lyrics");
-  assert.equal(MERGED_REDIRECTS["/ai-rap-lyrics-generator"], "/?task=lyrics");
-  assert.equal(MERGED_REDIRECTS["/rap-song-lyrics-generator"], "/?task=song");
-  assert.equal(MERGED_REDIRECTS["/rap-hook-generator"], "/rap-line-generator?mode=hook");
-  assert.equal(MERGED_REDIRECTS["/rap-punchline-generator"], "/rap-line-generator?mode=punchline");
-  assert.equal(MERGED_REDIRECTS["/rap-verse-generator"], "/rap-line-generator?mode=verse");
-  assert.equal(MERGED_REDIRECTS["/bars-generator"], "/rap-line-generator?mode=bars");
-  assert.equal(MERGED_REDIRECTS["/rap-prompt-generator"], "/rap-line-generator?mode=prompt");
-  assert.equal(MERGED_REDIRECTS["/ai-roast-generator"], "/diss-track-generator?angle=roast");
-  assert.equal(MERGED_REDIRECTS["/tribute-rap-generator"], "/birthday-rap-generator?occasion=tribute");
-  assert.equal(MERGED_REDIRECTS["/friend-group-rap-generator"], "/birthday-rap-generator?occasion=friends");
+test("every merged URL maps to the exact retained canonical path", () => {
+  assert.equal(MERGED_REDIRECTS["/ai-rap-generator"], "/");
+  assert.equal(MERGED_REDIRECTS["/rap-song-generator"], "/");
+  assert.equal(MERGED_REDIRECTS["/ai-rap-song-generator"], "/");
+  assert.equal(MERGED_REDIRECTS["/rap-lyrics-generator"], "/");
+  assert.equal(MERGED_REDIRECTS["/ai-rap-lyrics-generator"], "/");
+  assert.equal(MERGED_REDIRECTS["/rap-song-lyrics-generator"], "/");
+  assert.equal(MERGED_REDIRECTS["/rap-hook-generator"], "/rap-line-generator");
+  assert.equal(MERGED_REDIRECTS["/rap-punchline-generator"], "/rap-line-generator");
+  assert.equal(MERGED_REDIRECTS["/rap-verse-generator"], "/rap-line-generator");
+  assert.equal(MERGED_REDIRECTS["/bars-generator"], "/rap-line-generator");
+  assert.equal(MERGED_REDIRECTS["/rap-prompt-generator"], "/rap-line-generator");
+  assert.equal(MERGED_REDIRECTS["/ai-roast-generator"], "/diss-track-generator");
+  assert.equal(MERGED_REDIRECTS["/tribute-rap-generator"], "/birthday-rap-generator");
+  assert.equal(MERGED_REDIRECTS["/friend-group-rap-generator"], "/birthday-rap-generator");
+  for (const target of Object.values(MERGED_REDIRECTS)) {
+    assert.equal(target.includes("?"), false, `${target} must be a clean canonical path`);
+  }
 });
 
 test("trailing-slash merged paths resolve to the same target", () => {
@@ -36,13 +35,14 @@ test("trailing-slash merged paths resolve to the same target", () => {
   }
 });
 
-test("merged redirects preserve query strings", () => {
+test("merged redirects preserve incoming query strings without injecting mode params", () => {
   const destination = mergedRedirectUrl("https://rapgenerator.tools/ai-rap-generator/?utm_source=bing&x=1");
   assert.ok(destination);
   assert.equal(destination.pathname, "/");
-  assert.equal(destination.searchParams.get("task"), "lyrics");
   assert.equal(destination.searchParams.get("utm_source"), "bing");
   assert.equal(destination.searchParams.get("x"), "1");
+  assert.equal(destination.searchParams.has("task"), false);
+  assert.equal(destination.searchParams.has("mode"), false);
 });
 
 test("middleware returns HTTP 301 for every merged URL and trailing-slash twin", () => {
@@ -53,10 +53,9 @@ test("middleware returns HTTP 301 for every merged URL and trailing-slash twin",
       const location = response.headers.get("location");
       assert.ok(location, candidate);
       const target = new URL(location, "https://rapgenerator.tools");
-      const expected = expectedTarget(path);
-      assert.equal(target.pathname, expected.pathname, candidate);
-      for (const [key, value] of expected.searchParams) assert.equal(target.searchParams.get(key), value, candidate);
+      assert.equal(target.pathname, MERGED_REDIRECTS[path], candidate);
       assert.equal(target.searchParams.get("keep"), "1", candidate);
+      assert.equal([...target.searchParams.keys()].some((key) => ["task", "mode", "angle", "occasion"].includes(key)), false, candidate);
     }
   }
 });
@@ -67,11 +66,18 @@ test("next.config registers true 301 redirects rather than 308 permanent flags",
   assert.doesNotMatch(config, /permanent:\s*true/);
   for (const entry of nextMergedRedirects()) {
     assert.equal(entry.statusCode, 301);
+    assert.equal(entry.destination.includes("?"), false);
   }
   const worker = read("custom-worker.ts");
   assert.match(worker, /mergedRedirectUrl/);
   assert.match(worker, /Response\.redirect\(merged\.toString\(\), 301\)/);
   assert.match(read("next.config.ts"), /skipTrailingSlashRedirect:\s*true/);
+});
+
+test("retained tool pages stay statically renderable without searchParams", () => {
+  for (const path of ["src/app/page.tsx", "src/app/rap-line-generator/page.tsx", "src/app/diss-track-generator/page.tsx", "src/app/birthday-rap-generator/page.tsx"]) {
+    assert.doesNotMatch(read(path), /searchParams/);
+  }
 });
 
 test("sitemap includes only retained canonical URLs", () => {

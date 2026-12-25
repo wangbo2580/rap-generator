@@ -39,13 +39,12 @@ const endings = [
   },
 ];
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {
-  const { mode } = await searchParams;
+export default function Page() {
   return (
     <PageShell>
       <main>
         <ToolPageHero eyebrow="Verse, hook, punchline, bars, next line · Free" title="Rap Line Generator for Focused Bars" description="Choose Verse, Hook, Punchline, Bars, Next Line, or Prompt. Keep the lines that land and edit the rest before you take anything to a full song." href="#studio" cta="Start writing — free" note="No card required · Private by default" />
-        <LineModeStudio initialMode={mode} />
+        <LineModeStudio />
         <section className="task-section">
           <div><p className="plain-eyebrow">Built for this task</p><h2>Write the bars you need, then stop.</h2><p>Use this page when the job is smaller than a full song. Pick the mode that matches the missing piece, generate a compact draft, and read it out loud before you keep it.</p></div>
           <div className="task-points">

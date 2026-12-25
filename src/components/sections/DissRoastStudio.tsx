@@ -10,9 +10,8 @@ const angles = [
   { id: "roast", label: "Short roast", mode: "roast" as const, variant: "standard" as const, note: "Write a shorter playful tease, then keep or expand the lines in the same editor." },
 ] as const;
 
-export function DissRoastStudio({ initialAngle }: { initialAngle?: string }) {
-  const initial = angles.some((item) => item.id === initialAngle) ? initialAngle as (typeof angles)[number]["id"] : "diss";
-  const [angle, setAngle] = useState<(typeof angles)[number]["id"]>(initial);
+export function DissRoastStudio() {
+  const [angle, setAngle] = useState<(typeof angles)[number]["id"]>("diss");
   const current = angles.find((item) => item.id === angle) ?? angles[0];
 
   return (

@@ -3,20 +3,20 @@ import assert from "node:assert/strict";
 const origin = process.argv[2] ?? "http://127.0.0.1:3218";
 const live = "https://rapgenerator.tools";
 const merged = {
-  "/ai-rap-generator": "/?task=lyrics",
-  "/rap-song-generator": "/?task=song",
-  "/ai-rap-song-generator": "/?task=text",
-  "/rap-lyrics-generator": "/?task=lyrics",
-  "/ai-rap-lyrics-generator": "/?task=lyrics",
-  "/rap-song-lyrics-generator": "/?task=song",
-  "/rap-hook-generator": "/rap-line-generator?mode=hook",
-  "/rap-punchline-generator": "/rap-line-generator?mode=punchline",
-  "/rap-verse-generator": "/rap-line-generator?mode=verse",
-  "/bars-generator": "/rap-line-generator?mode=bars",
-  "/rap-prompt-generator": "/rap-line-generator?mode=prompt",
-  "/ai-roast-generator": "/diss-track-generator?angle=roast",
-  "/tribute-rap-generator": "/birthday-rap-generator?occasion=tribute",
-  "/friend-group-rap-generator": "/birthday-rap-generator?occasion=friends",
+  "/ai-rap-generator": "/",
+  "/rap-song-generator": "/",
+  "/ai-rap-song-generator": "/",
+  "/rap-lyrics-generator": "/",
+  "/ai-rap-lyrics-generator": "/",
+  "/rap-song-lyrics-generator": "/",
+  "/rap-hook-generator": "/rap-line-generator",
+  "/rap-punchline-generator": "/rap-line-generator",
+  "/rap-verse-generator": "/rap-line-generator",
+  "/bars-generator": "/rap-line-generator",
+  "/rap-prompt-generator": "/rap-line-generator",
+  "/ai-roast-generator": "/diss-track-generator",
+  "/tribute-rap-generator": "/birthday-rap-generator",
+  "/friend-group-rap-generator": "/birthday-rap-generator",
 };
 async function get(path) {
   const response = await fetch(new URL(path, origin), { redirect: "manual" });
@@ -46,10 +46,11 @@ for (const [path, target] of Object.entries(merged)) {
     const location = response.headers.get("location");
     assert.ok(location, candidate);
     const resolved = new URL(location, origin);
-    const expected = new URL(target, origin);
-    assert.equal(resolved.pathname, expected.pathname, candidate);
-    for (const [key, value] of expected.searchParams) assert.equal(resolved.searchParams.get(key), value, candidate);
+    assert.equal(resolved.pathname, target, candidate);
     assert.equal(resolved.searchParams.get("keep"), "1", candidate);
+    for (const injected of ["task", "mode", "angle", "occasion"]) {
+      assert.equal(resolved.searchParams.has(injected), false, `${candidate} injected ${injected}`);
+    }
   }
 }
 const robots = await (await get("/robots.txt")).text();

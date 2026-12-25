@@ -13,9 +13,8 @@ export const metadata: Metadata = {
   description: "Use this rap generator to write editable rap lyrics, plan a full rap song, or start from your own text. Keep the lines you like before you decide on audio.",
 };
 
-export default async function HomePage({ searchParams }: { searchParams: Promise<{ task?: string }> }) {
-  const { task } = await searchParams;
-  return <><link rel="canonical" href="https://rapgenerator.tools/" /><Header /><main><HeroSection /><HomeStudio initialTask={task} />
+export default function HomePage() {
+  return <><link rel="canonical" href="https://rapgenerator.tools/" /><Header /><main><HeroSection /><HomeStudio />
     <section className={styles.home}>
       <h2>Can you beat this comeback?</h2>
       <p><strong>Max</strong>　One spin around the plate and every bite is hot.</p>

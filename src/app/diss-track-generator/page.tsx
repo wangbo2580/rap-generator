@@ -23,13 +23,12 @@ const faqs = [
   boundaryAnswer,
 ] as const;
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ angle?: string }> }) {
-  const { angle } = await searchParams;
+export default function Page() {
   return (
     <PageShell>
       <main>
         <ToolPageHero eyebrow="One directed diss · Lyrics before audio" title="Diss Track Generator" description="Turn one harmless habit into a playful rap for a fictional rival or consenting adult. Choose Diss track or Short roast, set your limits, and edit the lyrics free." href="#studio" cta="Start my own diss" note="Lyrics are free · A full MP3 is 100 credits" />
-        <DissRoastStudio initialAngle={angle} />
+        <DissRoastStudio />
         <section className="task-section">
           <div><p className="plain-eyebrow">Built for this task</p><h2>A diss track is one joke with a boundary.</h2><p>Use the rap diss track generator to build one joke across two verses. In the birthday example, start with the candles burning down, repeat the late arrival in the hook, then reveal the slice everyone saved. Switch to Short roast when you only need a four-bar tease.</p></div>
           <div className="task-points">

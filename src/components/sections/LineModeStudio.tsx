@@ -16,9 +16,8 @@ const modes = [
   { id: "prompt", label: "Prompt", variant: "rap-lines" as StudioVariant, compact: true, exercise: undefined, starter: <PromptMixer />, note: "Mix a scene, mood, delivery, and rhyme starter, then write from it." },
 ] as const;
 
-export function LineModeStudio({ initialMode }: { initialMode?: string }) {
-  const initial = modes.some((item) => item.id === initialMode) ? initialMode as (typeof modes)[number]["id"] : "next-line";
-  const [mode, setMode] = useState<(typeof modes)[number]["id"]>(initial);
+export function LineModeStudio() {
+  const [mode, setMode] = useState<(typeof modes)[number]["id"]>("next-line");
   const current = modes.find((item) => item.id === mode) ?? modes[4];
 
   return (

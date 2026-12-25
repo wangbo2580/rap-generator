@@ -22,13 +22,12 @@ const faqs = [
   boundaryAnswer,
 ] as const;
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ occasion?: string }> }) {
-  const { occasion } = await searchParams;
+export default function Page() {
   return (
     <PageShell>
       <main>
         <ToolPageHero eyebrow="One occasion rap · Lyrics first" title="Birthday Rap Generator" description="Turn a specific memory into a birthday rap with a hook and verses. Switch to Tribute or Friend group when the occasion is thanks or the whole hangout." href="#studio" cta="Start writing — free" note="Lyrics are free · One MP3 is 100 credits" />
-        <OccasionStudio initialOccasion={occasion} />
+        <OccasionStudio />
         <section className="task-section">
           <div><p className="plain-eyebrow">Built for this task</p><h2>A birthday rap needs a memory, not a greeting-card chorus.</h2><p>This page writes a birthday rap: bars about a person you know, a hook they would recognize, and a full MP3 after you approve the lyrics. It fits the one-track path on the Starter Pack — $4.99 once, 600 credits, about 6 tracks, valid for 12 months — because one event track costs 100 credits. Switch to Tribute when the song is thanks, and Friend group when the whole hangout is the subject.</p></div>
           <div className="task-points">
