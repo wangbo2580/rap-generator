@@ -126,6 +126,8 @@ h3 { margin: 0; }
 .mode-switch { width: fit-content; display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #efe5d5; }
 .mode-switch button { min-width: 92px; min-height: 42px; border: 0; border-radius: 9px; color: #49586b; background: transparent; font-weight: 800; }
 .mode-switch button.active { color: white; background: var(--navy); }
+.task-switch { width: 100%; max-width: 920px; flex-wrap: wrap; margin: 12px 0 8px; }
+.task-switch button { min-width: 0; flex: 1 1 120px; }
 .story-form label:not(.clean-toggle) { display: block; margin: 27px 0 10px; font-weight: 800; }
 .story-form textarea, .story-form input, .story-form select { width: 100%; min-height: 50px; padding: 14px 16px; border: 1px solid rgba(16, 41, 74, 0.2); border-radius: 12px; color: var(--navy); background: #fff; font-size: 1rem; }
 .story-form textarea { min-height: 142px; resize: vertical; line-height: 1.6; }

@@ -23,6 +23,10 @@ function DraftActions({ text, mode }: { text: string; mode: "verse" | "roast" })
       if (start({ lyrics: text })) trackEvent("verse_loaded", { mode });
       return;
     }
+    if (start({ lyrics: text })) {
+      trackEvent("roast_loaded", { mode: "diss" });
+      return;
+    }
     try {
       const old = readRoast(sessionStorage.getItem(roastKey), Date.now());
       if (old && old !== text && !confirm("Replace the roast waiting for review in Diss?")) return;
@@ -110,7 +114,7 @@ export function RoastWorkshop() {
       }}>{name}</button>)}</div>
     {ready ? <>
       <label>Edit or remove any line<textarea rows={5} maxLength={3500} value={text} onChange={e => edit(e.target.value)}/></label>
-      <small>Read it back. Would they laugh too? Diss holds your words for review in this tab for ten minutes. You decide whether to replace a saved draft.</small>
+      <small>Read it back. Would they laugh too? Keep the lines that land, then continue in the editor on this page.</small>
       <DraftActions text={text} mode="roast"/>
     </> : <p role="status">Add both the joke and the twist to build your draft.</p>}
   </section>;

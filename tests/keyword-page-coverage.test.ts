@@ -1,53 +1,53 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { composeLyricsBrief } from "../src/lib/lyrics-brief";
+import { MERGED_PATHS, MERGED_REDIRECTS, RETAINED_TOOL_PATHS } from "../src/lib/merged-redirects";
 import { boundaryAnswer, lyricsThenAudioAnswer } from "../src/lib/plans";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
-const expectedPages = [
+const retainedPages = [
+  ["src/app/page.tsx", "Rap Generator"],
   ["src/app/rap-line-generator/page.tsx", "Rap Line Generator"],
-  ["src/app/rap-hook-generator/page.tsx", "Rap Hook Generator"],
-  ["src/app/rap-verse-generator/page.tsx", "Rap Verse Generator"],
-  ["src/app/rap-lyrics-generator/page.tsx", "Free Rap Lyrics Generator"],
-  ["src/app/ai-rap-lyrics-generator/page.tsx", "AI Rap Lyrics Generator"],
-  ["src/app/rap-song-lyrics-generator/page.tsx", "Rap Song Lyrics Generator"],
   ["src/app/freestyle-rap-generator/page.tsx", "Freestyle Rap Generator"],
-  ["src/app/rap-prompt-generator/page.tsx", "Rap Prompt Generator"],
   ["src/app/rap-battle-generator/page.tsx", "Rap Battle Generator"],
   ["src/app/diss-track-generator/page.tsx", "Diss Track Generator"],
-  ["src/app/rap-name-generator/page.tsx", "Rap Name Generator"],
-  ["src/app/ai-roast-generator/page.tsx", "AI Roast Generator"],
-  ["src/app/ai-rap-generator/page.tsx", "AI Rap Generator"],
-  ["src/app/rap-song-generator/page.tsx", "Rap Song Generator"],
-  ["src/app/ai-rap-song-generator/page.tsx", "AI Rap Song Generator"],
   ["src/app/birthday-rap-generator/page.tsx", "Birthday Rap Generator"],
-  ["src/app/tribute-rap-generator/page.tsx", "Tribute Rap Generator"],
-  ["src/app/friend-group-rap-generator/page.tsx", "Friend-Group Rap Generator"],
+  ["src/app/rap-name-generator/page.tsx", "Rap Name Generator"],
 ] as const;
 
-const songAndOccasionPages = [
-  "src/app/ai-rap-generator/page.tsx",
-  "src/app/rap-song-generator/page.tsx",
-  "src/app/ai-rap-song-generator/page.tsx",
-  "src/app/birthday-rap-generator/page.tsx",
-  "src/app/tribute-rap-generator/page.tsx",
-  "src/app/friend-group-rap-generator/page.tsx",
-  "src/app/diss-track-generator/page.tsx",
-] as const;
+const marketingSurfaces = [
+  ...retainedPages.map(([path]) => path),
+  "src/components/sections/HomeSections.tsx",
+  "src/components/sections/FAQSection.tsx",
+  "src/components/layout/Footer.tsx",
+  "src/components/sections/ToolLanding.tsx",
+  "src/app/examples/page.tsx",
+  "src/app/pricing/Estimate.tsx",
+];
 
-test("validated acquisition keywords have intentional landing pages", () => {
-  for (const [path, phrase] of expectedPages) {
+test("retained acquisition pages keep their intentional titles", () => {
+  for (const [path, phrase] of retainedPages) {
     assert.match(read(path), new RegExp(phrase));
   }
 });
 
-test("validated acquisition pages are discoverable through the sitemap", () => {
+test("merged synonym routes are gone so they cannot serve 200", () => {
+  for (const path of MERGED_PATHS) {
+    const dir = `src/app${path}`;
+    assert.equal(existsSync(new URL(`../${dir}/page.tsx`, import.meta.url)), false, `${dir} must be removed`);
+  }
+});
+
+test("retained acquisition pages are discoverable through the sitemap", () => {
   const sitemap = read("src/app/sitemap.ts");
-  for (const [path] of expectedPages) {
-    const route = `/${path.split("/")[2]}`;
-    assert.ok(sitemap.includes(`\"${route}\"`), `${route} is missing from the sitemap`);
+  for (const route of RETAINED_TOOL_PATHS) {
+    if (route === "/") assert.ok(sitemap.includes('"/"'), "homepage is missing from the sitemap");
+    else assert.ok(sitemap.includes(`"${route}"`), `${route} is missing from the sitemap`);
+  }
+  for (const path of MERGED_PATHS) {
+    assert.equal(sitemap.includes(`"${path}"`), false, `${path} must stay out of the sitemap`);
   }
 });
 
@@ -59,8 +59,10 @@ test("retired /faq route redirects home and stays out of the sitemap", () => {
   assert.ok(middleware.includes(", 301"), "/faq redirect must return 301");
 });
 
-test("every indexed acquisition page declares a self canonical", () => {
-  for (const [path] of expectedPages) {
+test("every retained acquisition page declares a self canonical", () => {
+  assert.match(read("src/app/page.tsx"), /rel="canonical" href="https:\/\/rapgenerator\.tools\/"/);
+  for (const [path] of retainedPages) {
+    if (path === "src/app/page.tsx") continue;
     const route = `/${path.split("/")[2]}`;
     assert.match(read(path), new RegExp(`canonical:\\s*["']${route}["']`));
   }
@@ -73,11 +75,14 @@ test("pricing page uses the public verse-rewrite allowance", () => {
 });
 
 test("song and occasion pages state the public lyrics-then-audio offer", () => {
-  for (const path of songAndOccasionPages) {
+  for (const path of ["src/app/page.tsx", "src/app/diss-track-generator/page.tsx", "src/app/birthday-rap-generator/page.tsx"]) {
     const page = read(path);
-    assert.match(page, /lyricsThenAudioAnswer/);
-    assert.match(page, /boundaryAnswer/);
-    assert.match(page, /canonical:\s*["']\/[a-z0-9-]+["']/);
+    if (path !== "src/app/page.tsx") {
+      assert.match(page, /lyricsThenAudioAnswer/);
+      assert.match(page, /boundaryAnswer/);
+    }
+    if (path === "src/app/page.tsx") assert.match(page, /rel="canonical" href="https:\/\/rapgenerator\.tools\/"/);
+    else assert.match(page, /canonical:\s*["']\/[a-z0-9-]+["']/);
   }
   assert.match(lyricsThenAudioAnswer[1], /1 complete lyric project per day/);
   assert.match(lyricsThenAudioAnswer[1], /5 verse rewrites per day/);
@@ -93,59 +98,34 @@ test("song and occasion pages state the public lyrics-then-audio offer", () => {
   assert.match(boundaryAnswer[1], /copyrighted lyrics/);
 });
 
-test("full-song pages solve different tasks and avoid unpublished claims", () => {
-  const aiRap = read("src/app/ai-rap-generator/page.tsx");
-  const rapSong = read("src/app/rap-song-generator/page.tsx");
-  const aiSong = read("src/app/ai-rap-song-generator/page.tsx");
-  const birthday = read("src/app/birthday-rap-generator/page.tsx");
-  const tribute = read("src/app/tribute-rap-generator/page.tsx");
-  const friends = read("src/app/friend-group-rap-generator/page.tsx");
-  const diss = read("src/app/diss-track-generator/page.tsx");
-
-  assert.match(aiRap, /studioVariant:\s*"guided-ai"/);
-  assert.match(aiRap, /rap AI generator/i);
-  assert.match(aiRap, /AI rap generator free/i);
-  assert.match(rapSong, /studioVariant:\s*"song-structure"/);
-  assert.match(rapSong, /generate a rap/i);
-  assert.match(rapSong, /make me a rap song/i);
-  assert.match(aiSong, /studioVariant:\s*"text-to-rap-song"/);
-  assert.match(aiSong, /text to rap song generator/i);
-  assert.match(aiSong, /free AI rap song generator/i);
-  assert.match(birthday, /birthday rap/i);
-  assert.match(tribute, /tribute rap/i);
-  assert.match(friends, /friend-group rap/i);
-  assert.match(friends, /group joke/i);
-  assert.match(diss, /rap diss track generator/i);
-  assert.match(diss, /diss rap generator/i);
-
-  for (const page of [aiRap, rapSong, aiSong, birthday, tribute, friends, diss]) {
-    assert.doesNotMatch(page, /semrush|keyword difficulty|\bKD\b|\bCPC\b/i);
-    assert.doesNotMatch(page, /wu-tang|post malone|voice chang|mashup|gangsta/i);
-    assert.doesNotMatch(page, /testimonial|rated 5|five stars/i);
-  }
+test("homepage covers the merged core intents without unpublished claims", () => {
+  const home = [read("src/app/page.tsx"), read("src/components/sections/HomeSections.tsx"), read("src/components/sections/FAQSection.tsx"), read("src/components/sections/HomeStudio.tsx")].join("\n");
+  assert.match(home, /AI rap generator/i);
+  assert.match(home, /rap song generator/i);
+  assert.match(home, /rap lyrics generator/i);
+  assert.match(home, /guided-ai/);
+  assert.match(home, /song-structure/);
+  assert.match(home, /text-to-rap-song/);
+  assert.doesNotMatch(home, /semrush|keyword difficulty|\bKD\b|\bCPC\b/i);
+  assert.doesNotMatch(home, /wu-tang|post malone|voice chang|mashup|gangsta/i);
+  assert.doesNotMatch(home, /testimonial|rated 5|five stars/i);
 });
 
-test("same-mode lyrics pages solve distinct tasks instead of changing only the heading", () => {
-  const general = read("src/app/rap-lyrics-generator/page.tsx");
-  const guidedAi = read("src/app/ai-rap-lyrics-generator/page.tsx");
-  const song = read("src/app/rap-song-lyrics-generator/page.tsx");
-  const studio = read("src/components/sections/LyricStudio.tsx");
-
-  assert.match(general, /proof:\s*\{/);
-  assert.match(guidedAi, /studioVariant:\s*"guided-ai"/);
-  assert.match(studio, /Hook anchor or must-use phrase/i);
-  assert.match(song, /studioVariant:\s*"song-structure"/);
-  assert.match(song, /section order/i);
-  assert.match(studio, /Energy arc/i);
-  assert.match(song, /proof:\s*\{/);
+test("partial-lyric and occasion pages keep distinct jobs", () => {
+  const lines = read("src/app/rap-line-generator/page.tsx") + read("src/components/sections/LineModeStudio.tsx");
+  const birthday = read("src/app/birthday-rap-generator/page.tsx") + read("src/components/sections/OccasionStudio.tsx");
+  const diss = read("src/app/diss-track-generator/page.tsx") + read("src/components/sections/DissRoastStudio.tsx");
+  assert.match(lines, /Next Line/);
+  assert.match(lines, /Punchline/);
+  assert.match(lines, /rap-verse/);
+  assert.match(lines, /rap-hook/);
+  assert.match(birthday, /tribute rap/i);
+  assert.match(birthday, /friend-group rap/i);
+  assert.match(diss, /Short roast/);
+  assert.match(diss, /rap diss track generator/i);
 });
 
 test("tool-page copy does not advertise the unreleased section-rewrite UI", () => {
-  const marketingSurfaces = [
-    ...expectedPages.map(([path]) => path),
-    "src/components/sections/HomeSections.tsx",
-    "src/components/sections/FAQSection.tsx",
-  ];
   for (const path of marketingSurfaces) {
     assert.doesNotMatch(read(path), /five section rewrites/i);
     assert.doesNotMatch(read(path), /rewrite (?:only |one )?(?:the )?(?:verse|hook|section|part|line)/i);
@@ -196,4 +176,24 @@ test("page-specific controls change the generation brief", () => {
   assert.match(textSongBrief, /How to use the source text: use the text as story material and write original bars/);
   assert.match(textSongBrief, /Do not quote or continue copyrighted lyrics/);
   assert.notEqual(textSongBrief, songBrief);
+});
+
+test("footer, related tools, and marketing surfaces do not link to merged URLs", () => {
+  const sources = [
+    "src/components/layout/Footer.tsx",
+    "src/components/sections/ToolLanding.tsx",
+    "src/components/sections/HomeSections.tsx",
+    "src/components/sections/FAQSection.tsx",
+    "src/app/page.tsx",
+    ...readdirSync(new URL("../src/app", import.meta.url), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && existsSync(new URL(`../src/app/${entry.name}/page.tsx`, import.meta.url)))
+      .map((entry) => `src/app/${entry.name}/page.tsx`),
+  ];
+  for (const path of sources) {
+    const text = read(path);
+    for (const merged of MERGED_PATHS) {
+      assert.equal(text.includes(`"${merged}"`) || text.includes(`'${merged}'`) || text.includes(`href="${merged}"`), false, `${path} still links to ${merged}`);
+    }
+  }
+  assert.equal(Object.keys(MERGED_REDIRECTS).length, 14);
 });

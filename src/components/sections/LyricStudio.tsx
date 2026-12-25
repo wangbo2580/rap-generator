@@ -68,11 +68,11 @@ type LyricStudioProps = {
 };
 
 export function LyricStudio({ defaultMode = "rap", compact = false, direct = false, variant = "standard", storyPlaceholder, briefNote, exercise, starter, refill, children }: LyricStudioProps) {
-  const song = !!starter && (variant === "song-structure" || variant === "text-to-rap-song");
+  const song = variant === "song-structure" || variant === "text-to-rap-song";
   const [beat, setBeat] = useState("Modern hip-hop");
-  const storageKey = starter ? sharedKey + "-" + variant : sharedKey;
+  const storageKey = starter || variant !== "standard" ? sharedKey + "-" + variant : sharedKey;
   const storyRef = useRef<HTMLTextAreaElement>(null);
-  const [source, setSource] = useState<Source>(song && variant === "text-to-rap-song" ? "own" : "ai");
+  const [source, setSource] = useState<Source>(variant === "text-to-rap-song" ? "own" : "ai");
   const [mode, setMode] = useState<Mode>(defaultMode);
   const [story, setStory] = useState("");
   const [person, setPerson] = useState("");

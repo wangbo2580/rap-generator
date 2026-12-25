@@ -37,7 +37,7 @@ export function Practice({ id }: { id: keyof typeof exercises }) {
       </label>
       <button type="button" className="button button-secondary" disabled={!draft.trim()} onClick={copy}>Copy my lines</button>
       <div role="status">{message}</div>
-      <Link href="/ai-rap-song-generator">Open the song editor</Link>
+      <Link href="/#studio">Open the song editor</Link>
     </details>
   );
 }

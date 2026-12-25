@@ -1,50 +1,22 @@
-import { CoupletWorkshop } from "@/components/sections/CoupletWorkshop";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ToolLanding, type ToolPageData } from "@/components/sections/ToolLanding";
+import { PageShell } from "@/components/layout/PageShell";
+import { FAQSection } from "@/components/sections/FAQSection";
+import { LineModeStudio } from "@/components/sections/LineModeStudio";
+import { RelatedTools, ToolPageHero } from "@/components/sections/ToolLanding";
 
 export const metadata: Metadata = {
-  title: "Rap Line Generator – Find a Next Line That Rhymes",
-  description: "Paste your last rap line, choose a rhyme sound and compare two endings. Edit and copy the pair for free or draft 2, 4 or 8 bars.",
+  title: "Rap Line Generator – Verse, Hook, Punchline, Bars, and Next Line",
+  description: "Write a verse, hook, punchline, bar run, next line, or prompt starter. Switch modes, edit every line, and keep the draft free.",
   alternates: { canonical: "/rap-line-generator" },
 };
 
-const data: ToolPageData = {
-  eyebrow: "2, 4 or 8 lines · Free",
-  title: "Rap Line Generator for Focused Bars",
-  description: "Keep your last line and find a second one that rhymes. Try two editable endings or start an AI draft of 2, 4 or 8 bars.",
-  mode: "rap",
-  compact: true,
-  exercise: <CoupletWorkshop />,
-  studioVariant: "rap-lines",
-  introTitle: "Write the bars you need—not a whole song.",
-  intro: "Use this when you need an opening, transition, caption, or punchline-sized section. The line count is fixed before generation, so the draft stays compact enough to test out loud and rewrite quickly.",
-  points: [
-    ["Pick the exact size", "Generate 2, 4, or 8 lines instead of cutting a useful fragment out of a full song."],
-    ["Control the rhyme", "Choose couplets, alternating rhymes, or a looser internal-rhyme pattern."],
-    ["Plan the final bar", "End on the strongest image, a clean punchline, or an open setup for the next section."],
-  ],
-  proof: {
-    eyebrow: "Short form, clear job",
-    title: "Give every line a reason to be there.",
-    description: "A small output works best with one scene and one payoff. Concrete details make a four-line result easier to perform and less likely to sound generic.",
-    briefLabel: "Example direction",
-    brief: "Four lines about catching the last train after a long shift. Alternating rhyme. Mention a paper cup and sunrise; finish with the strongest image.",
-    resultLabel: "Example shape",
-    result: "Paper cup cooling while the night runs thin,\nLast train rolling with the daylight near,\nClocked out tired but the next day begins,\nSun on the rails like a road made clear.",
-    notes: ["The output length is explicit.", "Two concrete images carry the scene.", "The final line resolves the short section."],
-  },
-  links: [
-    ["Need prompts? Try the rap prompt generator", "/rap-prompt-generator"],
-    ["Need a longer run? Try the bars generator", "/bars-generator"],
-  ],
-  faqs: [
-    ["Is the rap line generator free?", "Yes. One complete AI-assisted draft is available per day without a card, and you can edit or copy the result."],
-    ["Is a rap line the same as a bar?", "People often use the terms interchangeably. This tool treats each displayed lyric line as one bar-sized writing unit."],
-    ["Can I generate only two lines?", "Yes. Choose 2 lines for a short setup, caption, or transition; 4 and 8-line options are also available."],
-    ["Does this generate a full song?", "No. It is intentionally focused on a short group of lines. Use the rap song lyrics generator for a complete section plan."],
-  ],
-};
+const faqs = [
+  ["Is the rap line generator free?", "Yes. One complete lyric project per day and 5 verse rewrites per day are available without a payment card, and you can edit or copy the result."],
+  ["What can I write on this page?", "Use Verse for 8, 16, or 24 bars, Hook for a repeatable chorus, Punchline for a setup and landing line, Bars for a cue-word run, Next Line to finish a couplet, or Prompt when you need a starter scene."],
+  ["Is a rap line the same as a bar?", "People often use the terms interchangeably. This studio treats each displayed lyric line as one bar-sized writing unit."],
+  ["Does this generate a full song?", "No. It stays on partial lyrics. Use the homepage studio when you want a complete verse-and-hook draft or a full song plan."],
+] as const;
 
 const opening = [
   "Last train home, I take my seat.",
@@ -67,40 +39,60 @@ const endings = [
   },
 ];
 
-export default function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ mode?: string }> }) {
+  const { mode } = await searchParams;
   return (
-    <ToolLanding data={data}>
-      <div className="how-section">
-        <div className="info-content">
-          <section>
-            <h2>One scene, two endings</h2>
-            <div>
-              {endings.map(({ label, beforePause, afterPause }) => (
-                <div key={label}>
-                  <h3>{label}</h3>
-                  <blockquote style={{ whiteSpace: "pre-line" }}>
-                    {[...opening, `${beforePause} ${afterPause}`].join("\n")}
-                  </blockquote>
-                </div>
-              ))}
-              <p>To try the second ending yourself, <Link href="/rap-punchline-generator">write a setup and punchline</Link> using the boots as your setup.</p>
-            </div>
-          </section>
-          <section>
-            <h2>Read it aloud: where to pause</h2>
-            <div>
-              <p>Read the first three bars at the same pace both times. In each final bar, pause at the slash (/).</p>
-              {endings.map(({ label, beforePause, afterPause, cue }) => (
-                <div key={label}>
-                  <h3>{label}</h3>
-                  <blockquote>{beforePause} / {afterPause}</blockquote>
-                  <p>{cue}</p>
-                </div>
-              ))}
-            </div>
-          </section>
+    <PageShell>
+      <main>
+        <ToolPageHero eyebrow="Verse, hook, punchline, bars, next line · Free" title="Rap Line Generator for Focused Bars" description="Choose Verse, Hook, Punchline, Bars, Next Line, or Prompt. Keep the lines that land and edit the rest before you take anything to a full song." href="#studio" cta="Start writing — free" note="No card required · Private by default" />
+        <LineModeStudio initialMode={mode} />
+        <section className="task-section">
+          <div><p className="plain-eyebrow">Built for this task</p><h2>Write the bars you need, then stop.</h2><p>Use this page when the job is smaller than a full song. Pick the mode that matches the missing piece, generate a compact draft, and read it out loud before you keep it.</p></div>
+          <div className="task-points">
+            <article><span>01</span><h3>Match the mode to the gap</h3><p>A missing chorus needs Hook. A stalled couplet needs Next Line. A full section needs Verse or Bars.</p></article>
+            <article><span>02</span><h3>Keep the output short</h3><p>Short drafts are easier to test out loud and rewrite quickly than a full song you have to cut down.</p></article>
+            <article><span>03</span><h3>Move up only when it works</h3><p>When a line, hook, or verse holds, take the same scene to the homepage studio for a complete lyric draft.</p></article>
+          </div>
+        </section>
+        <div className="how-section">
+          <div className="info-content">
+            <section>
+              <h2>One scene, two endings</h2>
+              <div>
+                {endings.map(({ label, beforePause, afterPause }) => (
+                  <div key={label}>
+                    <h3>{label}</h3>
+                    <blockquote style={{ whiteSpace: "pre-line" }}>
+                      {[...opening, `${beforePause} ${afterPause}`].join("\n")}
+                    </blockquote>
+                  </div>
+                ))}
+                <p>Switch to Punchline above and try the boots as your setup. The landing line should change the meaning, then you can keep the pair.</p>
+              </div>
+            </section>
+            <section>
+              <h2>Read it aloud: where to pause</h2>
+              <div>
+                <p>Read the first three bars at the same pace both times. In each final bar, pause at the slash (/).</p>
+                {endings.map(({ label, beforePause, afterPause, cue }) => (
+                  <div key={label}>
+                    <h3>{label}</h3>
+                    <blockquote>{beforePause} / {afterPause}</blockquote>
+                    <p>{cue}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
         </div>
-      </div>
-    </ToolLanding>
+        <FAQSection faqs={faqs} title="About the rap line generator" />
+        <section className="tool-paths"><p className="plain-eyebrow">From this page</p><h2>Choose the next rap task</h2><div>
+          <Link href="/">Write a full lyric draft</Link>
+          <Link href="/freestyle-rap-generator">Practice freestyle</Link>
+          <Link href="/rap-battle-generator">Write both sides of a battle</Link>
+        </div></section>
+        <RelatedTools />
+      </main>
+    </PageShell>
   );
 }

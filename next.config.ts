@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { nextMergedRedirects } from "./src/lib/merged-redirects";
 
 import("@opennextjs/cloudflare").then(({ initOpenNextCloudflareForDev }) =>
   initOpenNextCloudflareForDev(),
@@ -26,6 +27,10 @@ const privateInboxHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   allowedDevOrigins: ["127.0.0.1"],
+  skipTrailingSlashRedirect: true,
+  async redirects() {
+    return nextMergedRedirects();
+  },
   async headers() {
     return [
       {

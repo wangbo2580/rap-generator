@@ -18,7 +18,7 @@ test("one MP3 uses the server rate and shows both remaining balances", () => {
 test("each audio example has a distinct editable writing exercise", () => {
   const templates = sampleTracks.map(track => {
     const html = renderToStaticMarkup(createElement(Practice, { id: track.id as Parameters<typeof Practice>[0]["id"] }));
-    assert.match(html, /href="\/ai-rap-song-generator"/);
+    assert.match(html, /href="\/#studio"/);
     return html.match(/<textarea[^>]*>([^<]+)<\/textarea>/)![1];
   });
   assert.equal(new Set(templates).size, 4);
