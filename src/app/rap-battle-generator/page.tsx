@@ -106,7 +106,7 @@ const data: ToolPageData = {
           <p className="plain-eyebrow">Length</p>
           <h2>How long should a battle run: two rounds versus 8 or 16 bars.</h2>
           <p>Two rounds are a conversation: four short turns, one topic, a clear winner, over in under a minute. Eight or sixteen bars are a statement: one voice carrying a whole section of a track with nobody answering back. Choose by the job. If the point is the exchange itself — the laugh, the clapback, the forfeit — stay at one or two rounds and keep every turn short enough to read in one breath.</p>
-          <p>If one side deserves a full showcase, grow that side instead of stretching the battle. A search for a rap battle lyrics generator usually means exactly this decision: you want the back-and-forth written out as lyrics you can edit, and once a winner emerges, eight or sixteen bars on the <Link href="/rap-lyrics-generator">rap lyrics generator</Link> page give that winning angle room to breathe as a real verse.</p>
+          <p>If one side deserves a full showcase, grow that side instead of stretching the battle. A search for a rap battle lyrics generator usually means exactly this decision: you want the back-and-forth written out as lyrics you can edit, and once a winner emerges, eight or sixteen bars on the <Link href="/rap-line-generator">rap line generator</Link> give that winning angle room to breathe as a real verse.</p>
         </div>
         <div className="task-points">
           <article>
@@ -145,7 +145,7 @@ const data: ToolPageData = {
         <div>
           <p className="plain-eyebrow">Next step</p>
           <h2>From battle draft to complete track: which page to use next.</h2>
-          <p>When the exchange is settled, keep the winning voice and give it a home. Take the lines to the <Link href="/rap-lyrics-generator">rap lyrics generator</Link> and expand the winning angle into a labeled verse and hook built from the same scene, editing line by line as the section grows. When the words are final, the <Link href="/rap-song-generator">rap song generator</Link> turns the approved text into a full track with a beat and vocals.</p>
+          <p>When the exchange is settled, keep the winning voice and give it a home. Take the lines to the <Link href="/">homepage studio</Link> and expand the winning angle into a labeled verse and hook built from the same scene, editing line by line as the section grows. When the words are final, the same studio can plan the full song and, after approval, turn the text into a track with a beat and vocals.</p>
           <p>Keep the order: battle first to find the angle, lyrics second to build it out, audio last. Editing text on every page stays free, so stay in the draft box until each line reads clean out loud before you spend anything on sound.</p>
         </div>
       </section>
@@ -154,8 +154,8 @@ const data: ToolPageData = {
   links: [
     ["Want one voice and a hook? Write a diss track", "/diss-track-generator"],
     ["Practice your delivery with a freestyle drill", "/freestyle-rap-generator"],
-    ["Need the final bar to hit harder? Try the rap punchline generator", "/rap-punchline-generator"],
-    ["Turn the winning round into a full verse", "/rap-lyrics-generator"],
+    ["Need the final bar to hit harder? Use Punchline on the rap line generator", "/rap-line-generator"],
+    ["Turn the winning round into a full verse", "/"],
   ],
   faqs: [
     ["Is the rap battle generator free?", "Yes. One complete AI-assisted lyric draft is available per day without a card."],

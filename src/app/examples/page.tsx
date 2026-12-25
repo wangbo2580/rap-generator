@@ -96,7 +96,7 @@ export default function ExamplesPage() {
 
         <section className="examples-notice">
           <h2>Write a hook from your own details</h2>
-          <p>In the homepage lyric studio, name the person, describe the event and add a few details only they would recognize. Generate a draft, then edit the lyrics line by line until the hook sounds like you. The <Link href="/ai-rap-lyrics-generator">ai rap lyrics generator</Link> shows the same flow with a narrator and hook phrase you choose, and the <Link href="/ai-rap-song-generator">ai rap song generator</Link> takes text you already wrote all the way to a song.</p>
+          <p>In the homepage lyric studio, name the person, describe the event and add a few details only they would recognize. Generate a draft, then edit the lyrics line by line until the hook sounds like you. Choose Write lyrics to direct the narrator and hook phrase, or Start from my text when the lines are already written.</p>
           <Link className="button button-primary" href="/#studio">Write my rap</Link>
         </section>
       </main>

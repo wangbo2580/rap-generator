@@ -82,7 +82,7 @@ Tonight I flip that slip and give ’em all I got.`,
             <p><strong>Second person · Speak to your friend as you</strong></p>
             <blockquote>On the subway at sunrise, you tap out the beat—keep it steady for the mic while I clutch my receipt.</blockquote>
             <p>Keep the ride, the time and the actions the same. Lead with “I” to share what’s on your mind, then lead with “you” to tell your friend what you want them to keep doing.</p>
-            <p>To build either line into a verse, open the <a href="/ai-rap-lyrics-generator">AI rap lyrics generator</a> and enter your scene and any cues you want to reuse. Under “Direct the AI draft,” set “Point of view” to “First person — I / we” or “Direct address — you.”</p>
+            <p>To build either line into a verse, open the <a href="/">homepage studio</a> and enter your scene and any cues you want to reuse. Under “Direct the AI draft,” set “Point of view” to “First person — I / we” or “Direct address — you.”</p>
           </div>
         </section>
       </div>
@@ -95,11 +95,10 @@ Tonight I flip that slip and give ’em all I got.`,
     </>
   ),
   links: [
-    ["Turn your practice into a verse and hook", "/rap-lyrics-generator"],
+    ["Turn your practice into a verse and hook", "/"],
     ["Try a two-sided rap battle", "/rap-battle-generator"],
-    ["Need prompts? Try the rap prompt generator", "/rap-prompt-generator"],
-    ["Need a sharper closing line? Try the rap punchline generator", "/rap-punchline-generator"],
-    ["Want bars you can keep? Try the bars generator", "/bars-generator"],
+    ["Need a verse, hook, or next line?", "/rap-line-generator"],
+    ["Write a stage name for the session", "/rap-name-generator"],
   ],
   faqs: [
     ["Is the freestyle rap generator free?", "Timed rounds and read-aloud patterns are free. You also get one AI-assisted draft a day without a card."],

@@ -31,11 +31,13 @@ test("the public sitemap has unique canonical URLs and preserves page-specific d
   const urls = sitemap();
   const days = new Map(urls.map(row => [new URL(row.url).pathname, row.lastModified]));
   assert.equal(days.size, urls.length);
-  assert.equal(days.get("/bars-generator"), "2026-12-15");
-  assert.equal(days.get("/ai-rap-lyrics-generator"), "2026-12-16");
+  assert.equal(days.get("/rap-line-generator"), "2026-12-25");
+  assert.equal(days.get("/"), "2026-12-25");
   assert.equal(days.has("/faq"), false);
-  assert.equal(days.get("/rap-song-generator"), "2026-12-20");
-  assert.equal(days.get("/ai-rap-song-generator"), "2026-12-20");
+  assert.equal(days.has("/bars-generator"), false);
+  assert.equal(days.has("/rap-song-generator"), false);
+  assert.equal(days.get("/birthday-rap-generator"), "2026-12-25");
+  assert.equal(days.get("/diss-track-generator"), "2026-12-25");
   for (const { url, lastModified } of urls) {
     assert.equal(new URL(url).origin, "https://rapgenerator.tools");
     assert.doesNotMatch(url, /\/(account|billing|share|api|admin)(\/|$)/);

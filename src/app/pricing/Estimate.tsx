@@ -43,7 +43,7 @@ export function Estimate({ className }: { className?: string }) {
             <p>Pro · {monthly.price}/month · {monthlyBalance} credits left this month. Renews until canceled. Unused monthly credits expire.</p>
           </>}
         </div>
-        <Link href="/examples">Hear four samples</Link> · <Link href="/rap-song-generator">Draft a song</Link>
+        <Link href="/examples">Hear four samples</Link> · <Link href="/#studio">Draft a song</Link>
       </div>
     </section>
   );
