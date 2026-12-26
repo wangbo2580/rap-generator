@@ -1,5 +1,7 @@
 "use client";
 
+import { useDraftField } from "./StudioTask";
+
 import { useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { sampleTracks } from "@/lib/sample-tracks";
@@ -109,10 +111,10 @@ const angles = [
 
 export function DissExample() {
   const start = useStarter();
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useDraftField("WritingExamples.index", 0);
   const angle = angles[index];
   const sample = sampleTracks.find(t => t.id === angle.id)!;
-  const [limits, setLimits] = useState("Leave out family, appearance, money and private details.");
+  const [limits, setLimits] = useDraftField("WritingExamples.limits", "Leave out family, appearance, money and private details.");
   return <section className={styles.panel} aria-label="Diss track examples">
     <div className={styles.row}>
       <h2>Pick a running joke</h2>

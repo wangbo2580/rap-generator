@@ -1,5 +1,7 @@
 "use client";
 
+import { useDraftField } from "./StudioTask";
+
 import { useState } from "react";
 import { useStarter } from "@/components/sections/StudioStarter";
 import styles from "@/components/sections/workshop.module.css";
@@ -8,7 +10,7 @@ import { trackEvent } from "@/lib/analytics";
 
 export function PromptMixer() {
   const start = useStarter();
-  const [choice, setChoice] = useState<PromptChoice>({ Scene: 0, Mood: 0, Delivery: 0, Rhyme: 0 });
+  const [choice, setChoice] = useDraftField<PromptChoice>("PromptMixer.choice", { Scene: 0, Mood: 0, Delivery: 0, Rhyme: 0 });
   const [message, setMessage] = useState("");
   const prompt = buildPrompt(choice);
 

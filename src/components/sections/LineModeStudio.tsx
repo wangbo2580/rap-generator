@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { StudioTask, useStudioTask } from "./StudioTask";
 import { CoupletWorkshop } from "./CoupletWorkshop";
 import { LyricStudio } from "./LyricStudio";
 import { PromptMixer } from "./PromptMixer";
@@ -17,11 +18,11 @@ const modes = [
 ] as const;
 
 export function LineModeStudio() {
-  const [mode, setMode] = useState<(typeof modes)[number]["id"]>("next-line");
+  const { id: mode, select: setMode, draft } = useStudioTask(modes, "next-line");
   const current = modes.find((item) => item.id === mode) ?? modes[4];
 
   return (
-    <>
+    <StudioTask.Provider value={draft}>
       <div className="section-heading" style={{ padding: "12px 24px 0" }}>
         <p className="plain-eyebrow">Partial lyrics</p>
         <div className="mode-switch task-switch" role="group" aria-label="Choose a line-writing mode">
@@ -43,6 +44,6 @@ export function LineModeStudio() {
         storyPlaceholder={current.id === "bars" ? "Your topic in one line: the first car, the night shift, a rival's new chain…" : undefined}
         briefNote={current.id === "bars" ? "Optional: add a few prompt words if you want the bars forced through specific objects." : current.id === "punchline" ? "Write short setup-and-payoff couplets. Land the flip on the final word." : undefined}
       />
-    </>
+    </StudioTask.Provider>
   );
 }

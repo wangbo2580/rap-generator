@@ -1,5 +1,7 @@
 "use client";
 
+import { useDraftField } from "./StudioTask";
+
 import { useEffect, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { jokes, lifetime, perspectives, readRoast, roast, roastKey, scenes, usable } from "@/lib/story-bars";
@@ -46,9 +48,9 @@ function DraftActions({ text, mode }: { text: string; mode: "verse" | "roast" })
 }
 
 export function VerseWorkshop() {
-  const [scene, setScene] = useState(scenes[0]);
-  const [voice, choose] = useState(0);
-  const [edits, setEdits] = useState<(string | undefined)[]>([]);
+  const [scene, setScene] = useDraftField("StoryBars.scene", scenes[0]);
+  const [voice, choose] = useDraftField("StoryBars.voice", 0);
+  const [edits, setEdits] = useDraftField<(string | undefined)[]>("StoryBars.edits", []);
   const { place, moment, quote } = scene;
   const versions = perspectives(place, moment, quote);
   const valid = [place, moment, quote].every(s => s.trim());
@@ -85,10 +87,10 @@ export function VerseWorkshop() {
 }
 
 export function RoastWorkshop() {
-  const [setup, setSetup] = useState(jokes[0].line);
-  const [turn, setTurn] = useState(jokes[0].twist);
-  const [self, flip] = useState(false);
-  const [edited, edit] = useState<string>();
+  const [setup, setSetup] = useDraftField("StoryBars.setup", jokes[0].line);
+  const [turn, setTurn] = useDraftField("StoryBars.turn", jokes[0].twist);
+  const [self, flip] = useDraftField("StoryBars.self", false);
+  const [edited, edit] = useDraftField<string | undefined>("StoryBars.edited", undefined);
   const text = edited ?? roast(setup, turn, self);
   const ready = !!setup.trim() && !!turn.trim();
   function reset() {

@@ -20,6 +20,24 @@ export const MERGED_REDIRECTS = {
 
 export type MergedPath = keyof typeof MERGED_REDIRECTS;
 
+// Fragments are browser-only. The server and sitemap still see a single canonical path.
+export const MERGED_TASKS = {
+  "/ai-rap-generator": "lyrics",
+  "/rap-song-generator": "song",
+  "/ai-rap-song-generator": "text",
+  "/rap-lyrics-generator": "lyrics",
+  "/ai-rap-lyrics-generator": "lyrics",
+  "/rap-song-lyrics-generator": "song",
+  "/rap-hook-generator": "hook",
+  "/rap-punchline-generator": "punchline",
+  "/rap-verse-generator": "verse",
+  "/bars-generator": "bars",
+  "/rap-prompt-generator": "prompt",
+  "/ai-roast-generator": "roast",
+  "/tribute-rap-generator": "tribute",
+  "/friend-group-rap-generator": "friends",
+} as const satisfies Record<MergedPath, string>;
+
 export const MERGED_PATHS = Object.keys(MERGED_REDIRECTS) as MergedPath[];
 
 export const RETAINED_TOOL_PATHS = [
@@ -47,12 +65,13 @@ export function mergedRedirectUrl(requestUrl: string | URL): URL | undefined {
   if (!target) return undefined;
   const destination = new URL(target, url.origin);
   destination.search = url.search;
+  destination.hash = "write-" + MERGED_TASKS[stripTrailingSlash(url.pathname) as MergedPath];
   return destination;
 }
 
 export function nextMergedRedirects() {
   return MERGED_PATHS.flatMap((source) => {
-    const destination = MERGED_REDIRECTS[source];
+    const destination = MERGED_REDIRECTS[source] + "#write-" + MERGED_TASKS[source];
     return [
       { source, destination, statusCode: 301 as const },
       { source: `${source}/`, destination, statusCode: 301 as const },

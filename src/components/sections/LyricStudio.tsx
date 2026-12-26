@@ -1,7 +1,8 @@
 "use client";
 
 import { Check, ClipboardText, LockKey, MagicWand, PencilSimpleLine, ShieldCheck, SignIn, SpinnerGap } from "@phosphor-icons/react";
-import { FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { StudioTask, useDraftField } from "./StudioTask";
+import { useContext, FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 import { trackEvent, useToolMeasurement } from "@/lib/analytics";
 import { composeLyricsBrief, type StudioVariant } from "@/lib/lyrics-brief";
@@ -69,39 +70,43 @@ type LyricStudioProps = {
 
 export function LyricStudio({ defaultMode = "rap", compact = false, direct = false, variant = "standard", storyPlaceholder, briefNote, exercise, starter, refill, children }: LyricStudioProps) {
   const song = variant === "song-structure" || variant === "text-to-rap-song";
-  const [beat, setBeat] = useState("Modern hip-hop");
-  const storageKey = starter || variant !== "standard" ? sharedKey + "-" + variant : sharedKey;
+  const [beat, setBeat] = useDraftField("beat", "Modern hip-hop");
+  const task = useContext(StudioTask);
+  const legacyKey = starter || variant !== "standard" ? sharedKey + "-" + variant : sharedKey;
+  // Keep existing unique/default drafts. Split previously shared keys on the merged pages.
+  const storageKey = task && ["punchline", "prompt", "bars", "roast", "tribute", "friends"].includes(task.id)
+    ? sharedKey + "-task-" + task.id : legacyKey;
   const storyRef = useRef<HTMLTextAreaElement>(null);
-  const [source, setSource] = useState<Source>(variant === "text-to-rap-song" ? "own" : "ai");
-  const [mode, setMode] = useState<Mode>(defaultMode);
-  const [story, setStory] = useState("");
-  const [person, setPerson] = useState("");
-  const [details, setDetails] = useState("");
-  const [limits, setLimits] = useState("");
-  const [tone, setTone] = useState("playful");
-  const [clean, setClean] = useState(true);
-  const [perspective, setPerspective] = useState("first-person");
-  const [delivery, setDelivery] = useState("conversational");
-  const [hookAnchor, setHookAnchor] = useState("");
-  const [songShape, setSongShape] = useState("hook, verse 1, hook, verse 2, hook");
-  const [energyArc, setEnergyArc] = useState("build from reflective to confident");
-  const [lineCount, setLineCount] = useState("4 lines");
-  const [rhymePattern, setRhymePattern] = useState("rhyming couplets");
-  const [punchlineDirection, setPunchlineDirection] = useState("finish with the strongest image");
-  const [hookLength, setHookLength] = useState("4-line chorus");
-  const [repeatStyle, setRepeatStyle] = useState("repeat the anchor at the start and finish");
-  const [verseLength, setVerseLength] = useState("16 bars");
-  const [promptWords, setPromptWords] = useState("");
-  const [rhymeDifficulty, setRhymeDifficulty] = useState("approachable");
-  const [battleRounds, setBattleRounds] = useState("one round each");
-  const [responderName, setResponderName] = useState("");
-  const [responseStyle, setResponseStyle] = useState("witty comeback");
-  const [sourceUse, setSourceUse] = useState("use the text as story material and write original bars");
-  const [lyricsText, setLyricsText] = useState("");
+  const [source, setSource] = useDraftField<Source>("source", variant === "text-to-rap-song" ? "own" : "ai");
+  const [mode, setMode] = useDraftField<Mode>("mode", defaultMode);
+  const [story, setStory] = useDraftField("story", "");
+  const [person, setPerson] = useDraftField("person", "");
+  const [details, setDetails] = useDraftField("details", "");
+  const [limits, setLimits] = useDraftField("limits", "");
+  const [tone, setTone] = useDraftField("tone", "playful");
+  const [clean, setClean] = useDraftField("clean", true);
+  const [perspective, setPerspective] = useDraftField("perspective", "first-person");
+  const [delivery, setDelivery] = useDraftField("delivery", "conversational");
+  const [hookAnchor, setHookAnchor] = useDraftField("hookAnchor", "");
+  const [songShape, setSongShape] = useDraftField("songShape", "hook, verse 1, hook, verse 2, hook");
+  const [energyArc, setEnergyArc] = useDraftField("energyArc", "build from reflective to confident");
+  const [lineCount, setLineCount] = useDraftField("lineCount", "4 lines");
+  const [rhymePattern, setRhymePattern] = useDraftField("rhymePattern", "rhyming couplets");
+  const [punchlineDirection, setPunchlineDirection] = useDraftField("punchlineDirection", "finish with the strongest image");
+  const [hookLength, setHookLength] = useDraftField("hookLength", "4-line chorus");
+  const [repeatStyle, setRepeatStyle] = useDraftField("repeatStyle", "repeat the anchor at the start and finish");
+  const [verseLength, setVerseLength] = useDraftField("verseLength", "16 bars");
+  const [promptWords, setPromptWords] = useDraftField("promptWords", "");
+  const [rhymeDifficulty, setRhymeDifficulty] = useDraftField("rhymeDifficulty", "approachable");
+  const [battleRounds, setBattleRounds] = useDraftField("battleRounds", "one round each");
+  const [responderName, setResponderName] = useDraftField("responderName", "");
+  const [responseStyle, setResponseStyle] = useDraftField("responseStyle", "witty comeback");
+  const [sourceUse, setSourceUse] = useDraftField("sourceUse", "use the text as story material and write original bars");
+  const [lyricsText, setLyricsText] = useDraftField("lyricsText", "");
   const [state, setState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [message, setMessage] = useState("");
-  const [result, setResult] = useState<Result | null>(null);
-  const [confirmedVersionId, setConfirmedVersionId] = useState<string | null>(null);
+  const [result, setResult] = useDraftField<Result | null>("result", null);
+  const [confirmedVersionId, setConfirmedVersionId] = useDraftField<string | null>("confirmedVersionId", null);
   const [user, setUser] = useState<User | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [health, setHealth] = useState<Health | null>(null);
@@ -123,7 +128,8 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
   }, []);
 
   useEffect(() => {
-    const stored = sessionStorage.getItem(storageKey);
+    let stored: string | null = null;
+    try { stored = sessionStorage.getItem(storageKey); } catch { /* Memory only. */ }
     if (stored) {
       try {
         const value = JSON.parse(stored) as { beat?: string; tone?: string; source?: Source; mode?: Mode; lyricsText?: string; result?: Result | null; confirmedVersionId?: string | null };
@@ -138,7 +144,7 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
         }
         if (typeof value.confirmedVersionId === "string") setConfirmedVersionId(value.confirmedVersionId);
       } catch {
-        sessionStorage.removeItem(storageKey);
+        try { sessionStorage.removeItem(storageKey); } catch { /* Memory only. */ }
       }
     }
     setHydrated(true);
@@ -151,11 +157,13 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
 
   useEffect(() => {
     if (!hydrated) return;
-    if (!lyricsText && !result) {
-      sessionStorage.removeItem(storageKey);
-      return;
-    }
-    sessionStorage.setItem(storageKey, JSON.stringify({ source, mode, lyricsText, result, confirmedVersionId, ...(song ? { tone, beat } : {}) }));
+    try {
+      if (!lyricsText && !result) {
+        sessionStorage.removeItem(storageKey);
+        return;
+      }
+      sessionStorage.setItem(storageKey, JSON.stringify({ source, mode, lyricsText, result, confirmedVersionId, ...(song ? { tone, beat } : {}) }));
+    } catch { /* In-memory edits still work when storage is unavailable. */ }
   }, [confirmedVersionId, hydrated, lyricsText, mode, result, source, storageKey, song, tone, beat]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -282,15 +290,17 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
     }
   };
 
+  type SourceDraft = { lyrics: string; result: Result | null; confirmed: string | null };
+  const [otherSource, rememberSource] = useDraftField<SourceDraft | null>("otherSource", null);
   const switchSource = (next: Source) => {
     if (next === source || state === "loading") return;
-    if (song && lyricsText.trim() && !window.confirm("Switch writing modes and clear these lyrics?")) return;
+    rememberSource({ lyrics: lyricsText, result, confirmed: confirmedVersionId });
     tool.changed("another");
     setSource(next);
-    setResult(null);
-    setLyricsText("");
-    setConfirmedVersionId(null);
-    setState("idle");
+    setResult(otherSource?.result ?? null);
+    setLyricsText(otherSource?.lyrics ?? "");
+    setConfirmedVersionId(otherSource?.confirmed ?? null);
+    setState(otherSource?.result ? "ready" : "idle");
     setMessage("");
   };
 
@@ -298,7 +308,6 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
     if (!refill || !hydrated || state === "loading") return;
     const values = refill.values;
     if (source !== values.source) {
-      if (lyricsText.trim() && !window.confirm("Switching to an AI draft will clear your pasted lyrics. Continue?")) return;
       switchSource(values.source);
     } else {
       tool.changed("another");

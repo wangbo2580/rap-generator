@@ -1,5 +1,7 @@
 "use client";
 
+import { useDraftField } from "./StudioTask";
+
 import { useEffect, useState } from "react";
 import { useStarter } from "./StudioStarter";
 import { angles, battleKey, families, nextLines, pendingPick, sets, suggestedFamily } from "@/lib/couplets";
@@ -8,11 +10,11 @@ import styles from "./workshop.module.css";
 
 export function CoupletWorkshop({ battle = false }: { battle?: boolean }) {
   const start = useStarter();
-  const [topic, setTopic] = useState(0);
-  const [opening, setOpening] = useState(battle ? sets[0].setup : "I ran three blocks for the last train.");
-  const [family, setFamily] = useState(0);
-  const [index, select] = useState(0);
-  const [edits, edit] = useState<Record<string,string>>({});
+  const [topic, setTopic] = useDraftField("CoupletWorkshop.topic", 0);
+  const [opening, setOpening] = useDraftField("CoupletWorkshop.opening", battle ? sets[0].setup : "I ran three blocks for the last train.");
+  const [family, setFamily] = useDraftField("CoupletWorkshop.family", 0);
+  const [index, select] = useDraftField("CoupletWorkshop.index", 0);
+  const [edits, edit] = useDraftField<Record<string,string>>("CoupletWorkshop.edits", {});
   const [message, tell] = useState("");
   const mode = battle ? "punchline" : "next_line";
   const options = battle ? sets[topic].ends : nextLines(opening, family);

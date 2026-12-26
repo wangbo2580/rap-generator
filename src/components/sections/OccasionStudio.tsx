@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { StudioTask, useStudioTask } from "./StudioTask";
 import { LyricStudio } from "./LyricStudio";
 
 const occasions = [
@@ -25,11 +25,11 @@ const occasions = [
 ] as const;
 
 export function OccasionStudio() {
-  const [occasion, setOccasion] = useState<(typeof occasions)[number]["id"]>("birthday");
+  const { id: occasion, select: setOccasion, draft } = useStudioTask(occasions, "birthday");
   const current = occasions.find((item) => item.id === occasion) ?? occasions[0];
 
   return (
-    <>
+    <StudioTask.Provider value={draft}>
       <div className="section-heading" style={{ padding: "12px 24px 0" }}>
         <p className="plain-eyebrow">Occasion</p>
         <div className="mode-switch task-switch" role="group" aria-label="Choose an occasion">
@@ -41,6 +41,6 @@ export function OccasionStudio() {
         </div>
       </div>
       <LyricStudio key={current.id} direct storyPlaceholder={current.placeholder} briefNote={current.briefNote} />
-    </>
+    </StudioTask.Provider>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { StudioTask, useStudioTask } from "./StudioTask";
 import { LyricStudio } from "./LyricStudio";
 import type { StudioVariant } from "@/lib/lyrics-brief";
 
@@ -11,11 +11,11 @@ const tasks = [
 ] as const;
 
 export function HomeStudio() {
-  const [task, setTask] = useState<(typeof tasks)[number]["id"]>("lyrics");
+  const { id: task, select: setTask, draft } = useStudioTask(tasks, "lyrics");
   const current = tasks.find((item) => item.id === task) ?? tasks[0];
 
   return (
-    <>
+    <StudioTask.Provider value={draft}>
       <div className="section-heading" style={{ padding: "0 24px 8px" }}>
         <p className="plain-eyebrow">Choose the writing job</p>
         <div className="mode-switch task-switch" role="group" aria-label="Choose a rap writing task">
@@ -28,6 +28,6 @@ export function HomeStudio() {
         <p>{current.note}</p>
       </div>
       <LyricStudio key={current.id} variant={current.variant} />
-    </>
+    </StudioTask.Provider>
   );
 }

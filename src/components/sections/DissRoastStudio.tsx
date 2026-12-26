@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { StudioTask, useStudioTask } from "./StudioTask";
 import { DissExample } from "./WritingExamples";
 import { LyricStudio } from "./LyricStudio";
 import { RoastPickup, RoastWorkshop } from "./StoryBars";
@@ -11,11 +11,11 @@ const angles = [
 ] as const;
 
 export function DissRoastStudio() {
-  const [angle, setAngle] = useState<(typeof angles)[number]["id"]>("diss");
+  const { id: angle, select: setAngle, draft } = useStudioTask(angles, "diss");
   const current = angles.find((item) => item.id === angle) ?? angles[0];
 
   return (
-    <>
+    <StudioTask.Provider value={draft}>
       <div className="section-heading" style={{ padding: "12px 24px 0" }}>
         <p className="plain-eyebrow">Joke angle</p>
         <div className="mode-switch task-switch" role="group" aria-label="Choose diss or roast">
@@ -37,6 +37,6 @@ export function DissRoastStudio() {
         starter={current.id === "diss" ? <DissExample /> : undefined}
         briefNote={current.id === "diss" ? "Write one directed diss track with a hook and verses. Aim at a harmless habit. Honor every off-limits topic in the brief." : "Write a short playful roast about one harmless habit. Keep the joke inside the off-limits list."}
       />
-    </>
+    </StudioTask.Provider>
   );
 }

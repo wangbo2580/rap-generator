@@ -4,7 +4,7 @@ import test from "node:test";
 import { NextRequest } from "next/server";
 import sitemap from "../src/app/sitemap";
 import { middleware } from "../src/middleware";
-import { MERGED_PATHS, MERGED_REDIRECTS, mergedRedirectTarget, mergedRedirectUrl, nextMergedRedirects } from "../src/lib/merged-redirects";
+import { MERGED_TASKS, MERGED_PATHS, MERGED_REDIRECTS, mergedRedirectTarget, mergedRedirectUrl, nextMergedRedirects } from "../src/lib/merged-redirects";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -95,4 +95,18 @@ test("sitemap includes only retained canonical URLs", () => {
 test("homepage canonical is the trailing-slash live URL", () => {
   assert.match(read("src/app/page.tsx"), /rel="canonical" href="https:\/\/rapgenerator\.tools\/"/);
   assert.equal(sitemap()[0]?.url, "https://rapgenerator.tools/");
+});
+
+test("legacy studio fragments match the writing job and preserve attribution", () => {
+  const tasks = ["lyrics","song","text","lyrics","lyrics","song","hook","punchline","verse","bars","prompt","roast","tribute","friends"];
+  for (const [i, path] of MERGED_PATHS.entries()) {
+    assert.equal(MERGED_TASKS[path], tasks[i], path);
+    for (const source of [path, path + "/"]) {
+      const url = mergedRedirectUrl("https://rapgenerator.tools" + source + "?utm_source=test")!;
+      assert.equal(url.hash, "#write-" + tasks[i], path);
+      assert.equal(url.search, "?utm_source=test");
+      assert.equal(url.pathname, MERGED_REDIRECTS[path]);
+      assert.equal(nextMergedRedirects().find(entry => entry.source === source)?.destination, url.pathname + url.hash);
+    }
+  }
 });
