@@ -16,11 +16,11 @@ export function HomeStudio() {
 
   return (
     <StudioTask.Provider value={draft}>
-      <div className="section-heading" style={{ padding: "0 24px 8px" }}>
+      <div id="writing-job" className="section-heading" style={{ scrollMarginTop:100, padding: "0 24px 8px" }}>
         <p className="plain-eyebrow">Choose the writing job</p>
         <div className="mode-switch task-switch" role="group" aria-label="Choose a rap writing task">
           {tasks.map((item) => (
-            <button key={item.id} type="button" className={task === item.id ? "active" : ""} aria-pressed={task === item.id} onClick={() => setTask(item.id)}>
+            <button id={"write-" + item.id} style={{scrollMarginTop:120}} key={item.id} type="button" className={task === item.id ? "active" : ""} aria-pressed={task === item.id} onClick={() => setTask(item.id)}>
               {item.label}
             </button>
           ))}

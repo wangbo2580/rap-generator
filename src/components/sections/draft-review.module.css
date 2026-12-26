@@ -1,0 +1,6 @@
+.review {color:var(--navy);background:var(--paper-soft);border-radius:12px;padding:14px 16px;margin:12px 0;line-height:1.5;overflow-wrap:anywhere;text-align:left}
+.review summary {cursor:pointer;font-weight:750}
+.review p {color:var(--navy-soft);font-size:.94rem;margin:10px 0}
+.review button {display:inline-block;padding:8px 11px;max-width:100%;text-align:left;margin:4px 5px 4px 0;white-space:normal;overflow-wrap:anywhere;color:var(--navy);border:1px solid var(--sage);border-radius:8px;background:white;cursor:pointer}
+.review button:hover{border-color:var(--orange-dark)}
+.review a {text-decoration:underline;color:var(--navy);font-weight:650}

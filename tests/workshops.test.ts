@@ -31,8 +31,8 @@ test("the public sitemap has unique canonical URLs and preserves page-specific d
   const urls = sitemap();
   const days = new Map(urls.map(row => [new URL(row.url).pathname, row.lastModified]));
   assert.equal(days.size, urls.length);
-  assert.equal(days.get("/rap-line-generator"), "2026-12-25");
-  assert.equal(days.get("/"), "2026-12-25");
+  assert.equal(days.get("/rap-line-generator"), "2026-12-27");
+  assert.equal(days.get("/"), "2026-12-27");
   assert.equal(days.has("/faq"), false);
   assert.equal(days.has("/bars-generator"), false);
   assert.equal(days.has("/rap-song-generator"), false);

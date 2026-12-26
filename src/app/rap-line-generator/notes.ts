@@ -1,0 +1,48 @@
+export const chapters = [
+  [
+    "What should the next line do?",
+    "Read your last line once and ask what the listener still wants to know. A line that names a place invites something to happen there. A line that makes a claim invites proof. A line that ends with an unanswered question gives the next voice a reason to speak. Choose one of those jobs before looking at the list of rhymes.",
+    "Try this original opener in Next Line.",
+    "> I carried two umbrellas to the station for the last train.",
+    "The last word points to the train, rain and lane family. There are at least two ways to finish the thought. One tells us why there are two umbrellas. The other tells us why carrying both was a mistake.",
+    "> You came out in a paper crown and took the long way through the rain.",
+    "> The second stayed folded all the way down our lane.",
+    "Read the pair with each ending. The paper crown makes the walk feel like a celebration. The folded umbrella leaves a person missing. Both endings make sense with the same first line. Pick the one that gives you somewhere to go in the next two bars. If the song is about a reunion, the folded umbrella would need an explanation.",
+    "The end sound selector offers a small set of writing prompts. A recognized last word can suggest a family. If the word you need falls outside that set, keep the original in the first box and edit the ending yourself. Read the new line in your own accent. A spelling match can still sound awkward when the stressed vowels differ.",
+  ],
+  [
+    "Keep the rhyme while fixing the sentence",
+    "Take an ending that technically rhymes but makes you speak in an unfamiliar order. Say the sentence as if you were telling a friend what happened on the walk home. Write the plain version first. Circle the part you want a listener to remember and see where it falls when you say it quickly.",
+    "For the station scene, imagine writing “Down our lane the unused umbrella I bore.” That sentence takes effort to unpack. Try “I walked home with one umbrella still folded.” Now the image is clear, but the rhyme has moved. Shift the location to the end. “One stayed folded on the walk down our lane.” You keep the picture and the end sound without asking a listener to untangle the grammar.",
+    "Try a second pass with the rhyme inside the line. “Rain in my sleeves, one dry handle in my hand.” The earlier word catches the sound of train. The end of the line is free to introduce hand, which gives the next couplet a new sound to follow. Use this trick when the available endings keep dragging the verse toward the same idea.",
+    "In the editor, leave your setup in place while you compare A and B. Edit the ending you want to keep. Read the two lines together before copying them or opening the pair in the studio. A useful test is whether someone hearing just those two lines can tell what changed.",
+  ],
+  [
+    "Build a punchline with a fair setup",
+    "A punchline works best when the listener has enough information to reach one conclusion before the last few words reveal another. Start with a claim a fictional speaker is proud of. Think of a small, visible detail that quietly undermines it. Write that detail at the end of the second line and trim the explanation after it.",
+    "> I run this whole station, even strangers know my name.\nIt’s printed on the mop cart in the lost and found exchange.",
+    "The first sentence suggests power. The second gives the speaker a perfectly ordinary reason to be known. If you prefer a warmer joke, let the speaker be in on it. “My whole crew knows the schedule, we’re the pigeons by the gate.” Now the boast belongs to a bird. You can keep the same rhythm and change who the audience is rooting for.",
+    "Use Punchline to compare a few possible turns with the same opening. Cover the last four words of each option. If you can already predict the whole joke from the first half, replace the giveaway with a more neutral verb. If the ending makes no sense, put one concrete clue back into the setup. Test it with a willing friend before taking a playful pair into a battle.",
+  ],
+  [
+    "Stretch four lines into an eight or sixteen line verse",
+    "Give each group of four a job. For an eight line scene, use the first group to establish a routine and the second to break it. Here is a sketch for the first group. Each line adds a different piece of information.",
+    "> Every Friday after closing I would sweep beside the clock.\nTap the dust out of the welcome mat and turn the ticket lock.\nTwo umbrellas by the bench, two coffees going cold.\nOne late train to wait for and a joke I never told.",
+    "For the next four, break one part of that routine. A train arrives early. The person waiting has to choose between finishing work and crossing the platform. A cup tips over. The joke finally comes out wrong. The last detail can be the turn that earns a return to the hook.",
+    "At sixteen lines you have four groups to work with. Try routine, interruption, choice and consequence. At twenty-four, add a change of speaker and a return to the opening image. Each extra group should change what a listener knows. If groups two and three both describe the same empty bench, combine the best details and try the shorter format.",
+    "Paste the draft into Lines to count below the studio. Set the target to sixteen. With eleven written lines you should see two full groups, three extra lines and five to go. Add one line to settle the current thought before starting the final group. You can also set a shorter target to find out how much to cut.",
+  ],
+  [
+    "Check written lines against the beat",
+    "The counter treats a line break as a writing boundary. A long line that wraps on a narrow phone is still one written line. Empty rows and short labels in square brackets on their own rows are skipped. If you write a direction such as “pause here” as an ordinary line, the counter includes it. Put a short direction in brackets or leave it in a separate note.",
+    "To check timing, tap four even beats and say the opening line. Repeat at the pace you want to perform. Mark the word that lands on the fourth tap. If the next sentence has already started, you have room for a rest or a longer vowel. If you still have half the line left, split the thought across two counts of four and listen again.",
+    "Try shortening the first line of the sketch to “Friday close, I swept beside the clock.” Leave a beat of space after “close.” Compare that with rushing through every syllable of “Every Friday after closing.” A short phrase can give a performer more control over emphasis even when both versions fit on the screen. Only the spoken test can settle which fits your delivery.",
+  ],
+  [
+    "Pick a hook, a set of bars or a prompt",
+    "Choose Hook when you have a phrase someone could answer. Take “two coffees going cold” out of the verse and repeat it once with a different response. In one pass ask “who’s getting on?” In another ask “who’s coming home?” Those questions put the listener on opposite sides of the same train door. Keep the question that matches your narrator.",
+    "Choose Bars if you already have objects you want to connect. For example, enter a platform scene with clock, ticket, coffee and umbrella as cues. Try eight bars and give each object one action and one consequence. If every line sounds like a list, remove the object names from the second line of each pair and write what the speaker does instead.",
+    "Choose Prompt when even the place is missing. Mix a scene and delivery, then write down one constraint of your own. Try telling the whole story before the doors shut. That gives the verse a natural end. Carry the strongest phrase into Verse when you have a speaker and a decision, or try the timed freestyle drill if you want to make the connections out loud.",
+    "Keep a copy of the strongest pair before moving to a different page. The counter works on a separate copy, so trimming there leaves the original studio text alone. For a complete song, bring the final lines to the homepage and decide whether the hook belongs before the scene or after the reveal.",
+  ],
+] as const;

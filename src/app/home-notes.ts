@@ -1,0 +1,47 @@
+export const chapters = [
+  [
+    "Start with a moment you can picture",
+    "Think of the person who will hear the song first. What would make them point at the speaker and say, “That was us”? Write that detail down before choosing a rhyme. A place, a small mistake and the exact words someone said are usually enough for a first verse. Leave out real addresses, phone numbers and anything the listener would want to keep private.",
+    "Here is a fictional brief you can adapt. Two sisters spent Saturdays selling peaches at a market. Their first stall was a folding table that leaned to the left. On the day the younger sister left for college, the older one slipped a peach into the side pocket of her bag. The phrase they always used at closing time was “save one for the road.”",
+    "A first attempt might ask for a heartfelt rap about growing up. That leaves the writer guessing what changed. Try this more specific direction in Write lyrics instead.",
+    "> Tell my younger sister why I put that peach in her bag. Start at our crooked market table. End at the bus door. Let the words “save one for the road” come back in the hook. Keep it warm, with one joke about the table.",
+    "The two places give the verse a route. The last instruction gives the writer permission to be funny without turning the whole goodbye into a roast.",
+  ],
+  [
+    "Decide who gets to tell the story",
+    "Read the brief once as each sister. The one who packed the bag can describe a decision the other person never saw. The one who found the fruit has a built-in surprise. Pick one of those discoveries for the last line. If both appear in the first four lines, you may have nowhere left to take the second verse.",
+    "For a dedication, try addressing the listener directly. Compare these two original openings written for the same moment.",
+    "> I braced the table with a paperback, you laughed and took a seat.\nYou sold the whole left corner before I got the sign out on the street.",
+    "> Halfway to campus, in the pocket where my headphones should have been,\nI found a little piece of Saturday against my fingertips again.",
+    "The first opening invites the listener into a shared memory. The second puts a question in their head about what is in the pocket. If you use both, mark the change of speaker in your working notes. Read the lines without those notes. Can a friend tell who is speaking? If the answer takes an explanation, give the second speaker a clear entrance or stay with one voice.",
+  ],
+  [
+    "Give the hook a second meaning",
+    "Say the phrase you want repeated in an ordinary speaking voice. Notice which syllables carry it. In “save one for the road,” the weight can fall on “save” and “road.” Leave some space around those words. A long explanation after “road” can bury the part you wanted people to remember.",
+    "Try a short response that someone at the back of the room could learn after one listen. Here is a possible two-line hook for the market story.",
+    "> Save one for the road, leave a little room.\nSaturday can ride with you all the way to school.",
+    "The first time around, the sisters are packing up unsold fruit. After the goodbye, the same phrase sounds like a promise. That change comes from the verse between the two hooks. If a repeated chorus starts to feel flat, change the last image before it and read the pair again before rewriting the chorus itself.",
+    "Try covering the screen and repeating the hook. If you can remember only the first half, keep that half and use the remaining space for a pause or a shorter answer. For several alternatives around the same phrase, take it to Hook in the rap line generator.",
+  ],
+  [
+    "Choose a full song layout",
+    "Use Plan a full song when you already know where the listener should enter. Starting with a hook gives a group something to join in with right away. For the market song you could open with the sisters calling across the stall. In the first verse explain how they kept the table upright. Use the next verse to reveal why there is only one person behind the table now.",
+    "Starting with a verse works when revealing the phrase too early would spoil a joke or a surprise. Open on the bus with a missing pair of headphones. Let the listener follow the hand into the pocket. By the time the hook arrives, they know why a piece of fruit matters.",
+    "For a short greeting, sketch an intro, a hook, one verse, a returning hook and an outro. Give the intro a single job such as naming the occasion. End with the personal message you would have written inside a card. An extra verse that repeats the same memory can wait for another version.",
+    "These are writing directions. The section labels help you organize the draft. They cannot set an exact running time or guarantee the way a vocal will phrase a line. If a video needs a precise cut, time your own reading before choosing the words to keep.",
+  ],
+  [
+    "Check a pasted draft without rewriting it",
+    "Choose Start from my text and leave I have lyrics selected to keep the wording you already have. Put a label such as [Verse 1] or [Hook] on a line by itself. Open Check song structure to see how many written lines belong to each section. Choose a section to select its label in the editor. An unmarked opening has its own entry, so you can still find the first line.",
+    "Try this short editing exercise. Paste the six lines below, including the empty section at the end.",
+    "> [Verse 1]\nYou sold the last box while I folded the sign.\nI kept a single peach beside the till for the long ride out of town that afternoon.\n[Hook]\nYou sold the last box while I folded the sign.\n[Outro]",
+    "The checker points back to the first occurrence of the repeated line. Select the later one and decide whether it earns a return. Here it tells us about the sale twice, so replace it with the sisters’ closing call. The long sentence also gets a breath check. Try “One peach by the till for the ride out of town.” The final label is empty. Add a goodbye or remove the label.",
+    "The length check flags more than sixteen words separated by spaces. A line full of short words can still flow well. A shorter line with several long names may need more room. Repeats ignore capitalization and extra spaces, while different punctuation can keep two similar lines apart. Read the result aloud before accepting any edit.",
+  ],
+  [
+    "Make one last pass before audio",
+    "Read once for facts and once for delivery. On the first pass, check who did what, the order of events and the spelling of any names you have permission to use. On the second, tap a steady count and mark where you naturally inhale. Move a word across a line break if you keep running out of air in the same place.",
+    "Keep a separate copy of the version that worked. Switching writing tasks in this open page lets you return to your work, but leaving the tab or reloading it can lose unfinished input. The lyrics field holds up to 3,500 characters. If the ending is missing after a paste, compare it with the original before proceeding.",
+    "Review My Lyrics lets you inspect your own text. Edit the result and copy it if the words are all you need. To continue toward a track, sign in and check the version you are approving. Open the budget comparison in a separate tab if you need to see how many credits are missing. Close that tab to return to the same edit. Make the decision about another take only after you know what you want to change.",
+  ],
+] as const;

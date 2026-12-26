@@ -12,13 +12,13 @@ export function HeroSection() {
     <section className="hero" id="top">
       <div className="hero-copy">
         <BeatEyebrow />
-        <h1><span>Turn Your</span><span>Story Into Rap</span></h1>
-        <p className="hero-lede">Tell us what happened, who it&apos;s for, and the details only your people know. Shape every bar before you hear the track.</p>
+        <h1><span>Rap Lyrics</span>{" "}<span>Generator</span></h1>
+        <p className="hero-lede">Tell one story. Write a free verse and hook, edit every line, or check the structure of your own lyrics.</p>
         <div className="hero-actions">
-          <TrackedLink className="button button-primary hero-cta" href="#studio" location="hero"><MicrophoneStage size={21} weight="bold" aria-hidden="true" />Write My Rap — Free</TrackedLink>
-          <p className="hero-promise"><MusicNotesSimple size={23} weight="duotone" aria-hidden="true" /><span>Write the lyrics free. Add the song only when the words feel right.</span></p>
+          <TrackedLink className="button button-primary hero-cta" href="#writing-job" location="hero"><MicrophoneStage size={21} weight="bold" aria-hidden="true" />Write My Rap — Free</TrackedLink>
+          <p className="hero-promise"><MusicNotesSimple size={23} weight="duotone" aria-hidden="true" /><span><a href="#write-text" style={{textDecoration:"underline"}}>I have lyrics</a> · <a href="#write-song" style={{textDecoration:"underline"}}>Plan a full song</a></span></p>
         </div>
-        <p className="microcopy">No card required. Audio is optional.</p>
+        <p className="microcopy">No card required. Optional MP3 with vocals and beat · 100 credits.</p>
         <p className="use-case-line"><CheckCircle size={23} weight="fill" aria-hidden="true" />For roasts, tributes, inside jokes, and short videos.</p>
       </div>
       <div className="story-visual" aria-label="A real moment becoming editable rap bars">

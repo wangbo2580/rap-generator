@@ -1,3 +1,5 @@
+import { FieldGuide } from "@/components/sections/FieldGuide";
+import { chapters } from "./notes";
 import { FreestylePractice } from "./FreestylePractice";
 import type { Metadata } from "next";
 import { ToolLanding, type ToolPageData } from "@/components/sections/ToolLanding";
@@ -92,6 +94,7 @@ Tonight I flip that slip and give ’em all I got.`,
         <p>Generate your draft, read it aloud and change one end rhyme directly in the editable lyrics. Then look away and run the same four cues from memory.</p>
         <HashLink className="button button-primary" href="#studio">Try my four cues</HashLink>
       </section>
+<FieldGuide title="A practice plan for four random words" chapters={chapters} back="#studio" action="Run the timer" />
     </>
   ),
   links: [

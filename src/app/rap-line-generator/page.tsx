@@ -1,3 +1,6 @@
+import { BarCount } from "./BarCount";
+import { FieldGuide } from "@/components/sections/FieldGuide";
+import { chapters } from "./notes";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell } from "@/components/layout/PageShell";
@@ -44,7 +47,9 @@ export default function Page() {
     <PageShell>
       <main>
         <ToolPageHero eyebrow="Verse, hook, punchline, bars, next line · Free" title="Rap Line Generator for Focused Bars" description="Choose Verse, Hook, Punchline, Bars, Next Line, or Prompt. Keep the lines that land and edit the rest before you take anything to a full song." href="#studio" cta="Start writing — free" note="No card required · Private by default" />
+        <div style={{textAlign:"center", margin:"6px auto 16px"}}><a style={{textDecoration:"underline"}} href="#bar-count">Already have a verse? Count my lines</a></div>
         <LineModeStudio />
+        <BarCount />
         <section className="task-section">
           <div><p className="plain-eyebrow">Built for this task</p><h2>Write the bars you need, then stop.</h2><p>Use this page when the job is smaller than a full song. Pick the mode that matches the missing piece, generate a compact draft, and read it out loud before you keep it.</p></div>
           <div className="task-points">
@@ -85,7 +90,8 @@ export default function Page() {
           </div>
         </div>
         <FAQSection faqs={faqs} title="About the rap line generator" />
-        <section className="tool-paths"><p className="plain-eyebrow">From this page</p><h2>Choose the next rap task</h2><div>
+        <FieldGuide title="Write the missing bar" chapters={chapters} back="#studio" action="Open the line studio" />
+<section className="tool-paths"><p className="plain-eyebrow">From this page</p><h2>Choose the next rap task</h2><div>
           <Link href="/">Write a full lyric draft</Link>
           <Link href="/freestyle-rap-generator">Practice freestyle</Link>
           <Link href="/rap-battle-generator">Write both sides of a battle</Link>

@@ -1,3 +1,5 @@
+import { FieldGuide } from "@/components/sections/FieldGuide";
+import { chapters } from "./notes";
 import { BattlePickup } from "@/components/sections/CoupletWorkshop";
 import { BattleExample } from "@/components/sections/WritingExamples";
 import type { Metadata } from "next";
@@ -25,7 +27,7 @@ This thermostat’s my throne, and I am not conceding until —
 
 [Round 1 · Marcus answers]
 A coat in July? Dana, that’s called being prepared,
-Your “breeze” gave Kevin goosebumps and the new intern scared.
+Your “breeze” had Kevin shivering, no desk was spared.
 Seventy-four keeps the coffee hot and every temper cool,
 You’re fighting a number on a wall — I’m fighting for a rule.
 
@@ -65,7 +67,7 @@ const data: ToolPageData = {
         <div>
           <p className="plain-eyebrow">This page’s own example</p>
           <h2>The office air-conditioning standoff, two complete rounds.</h2>
-          <p>Everything in the battle above was written for this page and nowhere else on the site. The homepage runs a different skirmish — two friends arguing over hot food at a kitchen table — while this example is the office air-conditioning standoff: Dana defending sixty-eight degrees, Marcus sliding the dial to seventy-four, two named opponents trading a boast and a comeback in each round.</p>
+          <p>Dana defends sixty-eight degrees. Marcus wants seventy-four. Give each speaker one object from the office to help make the case, then trade those objects in the second round.</p>
           <p>Read it like a script before you run the generator. Round one lands the grievance in concrete numbers; round two settles it with evidence — a desk vote, a signed-off bill — instead of louder adjectives. That structure is what to copy when you bring your own topic: a real dispute, two clear voices, and a second round that closes the argument.</p>
         </div>
         <div className="task-points">
@@ -149,6 +151,7 @@ const data: ToolPageData = {
           <p>Keep the order: battle first to find the angle, lyrics second to build it out, audio last. Editing text on every page stays free, so stay in the draft box until each line reads clean out loud before you spend anything on sound.</p>
         </div>
       </section>
+<FieldGuide title="Judge a round with a friend" chapters={chapters} back="#studio" action="Set up another battle" />
     </>
   ),
   links: [

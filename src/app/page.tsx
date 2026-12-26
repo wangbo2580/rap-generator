@@ -1,3 +1,5 @@
+import { FieldGuide } from "@/components/sections/FieldGuide";
+import { chapters } from "./home-notes";
 import type { Metadata } from "next";
 import styles from "@/components/sections/workshop.module.css";
 import { TrackedLink } from "@/components/ui/TrackedLink";
@@ -26,5 +28,6 @@ export default function HomePage() {
         <TrackedLink location="home_round" href="/diss-track-generator">Hear a playful diss</TrackedLink>
       </div>
     </section>
-    <HomeSections /><div className="section-heading home-prompt-link" style={{ padding: "0 24px" }}><p>Need a shorter writing job? The <Link href="/rap-line-generator">rap line generator</Link> switches between a verse, hook, punchline, bars, next line, or prompt. For timed practice, open the <Link href="/freestyle-rap-generator">freestyle rap generator</Link>. A stage name can start on the <Link href="/rap-name-generator">rap name generator</Link>. Occasion tracks live on the <Link href="/birthday-rap-generator">birthday rap generator</Link>.</p></div></main><Footer /></>;
+    <HomeSections /><div className="section-heading home-prompt-link" style={{ padding: "0 24px" }}><p>Need a shorter writing job? The <Link href="/rap-line-generator">rap line generator</Link> switches between a verse, hook, punchline, bars, next line, or prompt. For timed practice, open the <Link href="/freestyle-rap-generator">freestyle rap generator</Link>. A stage name can start on the <Link href="/rap-name-generator">rap name generator</Link>. Occasion tracks live on the <Link href="/birthday-rap-generator">birthday rap generator</Link>.</p></div><FieldGuide title="How to turn a story into rap lyrics" chapters={chapters} back="#writing-job" action="Choose a writing mode" />
+</main><Footer /></>;
 }

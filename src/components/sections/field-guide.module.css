@@ -1,0 +1,13 @@
+.guide {margin:clamp(36px,7vw,84px) auto;width:min(1080px,92%);display:grid;grid-template-columns: minmax(225px,1fr) minmax(0,2.25fr);gap:clamp(28px,6vw,80px);text-align:left;color:var(--navy)}
+.guide .index {align-self:start; position:sticky; top:96px}
+.guide h2 {font-size:clamp(1.65rem,2.5vw,2.2rem);line-height:1.12;margin:10px 0 22px;letter-spacing:-.035em}
+.guide nav a {display:flex;align-items:baseline;gap:12px;border-top:1px solid #c4cfc9;padding:12px 0;line-height:1.35;font-size:.93rem;font-weight:650}
+.guide nav span {font-variant-numeric:tabular-nums;color:var(--orange-dark);font-size:.8rem}
+.guide section {scroll-margin-top:110px;margin:0 0 30px;padding-bottom:16px;border-bottom:1px solid #d4dcd5}
+.guide section h3 {font-size:clamp(1.35rem,2.2vw,1.7rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 14px}
+.guide section p,.guide blockquote {margin:0 0 17px;font-size:1.025rem;line-height:1.74;color:var(--navy-soft);overflow-wrap:anywhere}
+.guide blockquote {padding:18px 22px;border-left:4px solid var(--orange-dark);background:var(--paper-soft);white-space:pre-line;font-weight:600}
+.guide .back {display:inline-block;margin-top:14px;font-weight:700}
+.guide a:hover,.guide .back {text-decoration:underline;text-underline-offset:4px}
+@media(max-width:780px),(max-height:710px){.guide .index{position:static}}
+@media(max-width:780px){.guide{display:block;width:calc(100% - 38px)}.index{margin-bottom:36px}.guide section p{font-size:1rem}}

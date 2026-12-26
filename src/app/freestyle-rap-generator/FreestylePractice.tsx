@@ -14,6 +14,7 @@ export function FreestylePractice() {
   const [remaining, setRemaining] = useState(seconds);
   const [index, setIndex] = useState(0);
   const [status, setStatus] = useState<"idle" | "running" | "paused" | "done">("idle");
+  const [skipped, setSkipped] = useState<string[]>([]);
   const [expanded, setExpanded] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const running = status === "running";
@@ -66,6 +67,7 @@ export function FreestylePractice() {
   function play() {
     if (!active) {
       setIndex(0);
+      setSkipped([]);
       setWords(nextCues(words));
       setRemaining(seconds);
       trackEvent("freestyle_round_start", { variant: String(seconds) });
@@ -93,13 +95,22 @@ export function FreestylePractice() {
       <div className={styles.actions}>
         <button className={styles.primary} onClick={play}>{running ? "Pause" : status === "paused" ? "Resume" : status === "done" ? "New round" : "Start random round"}</button>
         {status !== "done" && <button onClick={() => {
+          if (active) setSkipped(prev => [...prev, words[index]]);
           setWords(nextCues(words, index));
           setRemaining(seconds);
         }}>Skip word</button>}
+        {!active && <button onClick={() => {
+          setSkipped([]);
+          setIndex(0);
+          setRemaining(seconds);
+          setStatus("running");
+          trackEvent("freestyle_round_start", { variant: String(seconds) });
+        }}>{status === "done" ? "Replay these cues" : "Practice displayed cues"}</button>}
         {active && <button onClick={() => { setIndex(0); setStatus("idle"); setRemaining(seconds); }}>Stop</button>}
       </div>
     </div>
     {!active && <>
+      {skipped.length > 0 && <p>Skipped this round · {skipped.join(" → ")}</p>}
       <p>Say two bars for each word. Use the second bar to lead into the next scene. Skipping replaces the current word and resets its clock.</p>
       <details key={words.join("-")} className={timer.guide} open={status === "done"}>
         <summary>Read aloud · {words.join(" → ")}</summary>
