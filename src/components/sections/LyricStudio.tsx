@@ -63,13 +63,14 @@ type LyricStudioProps = {
   variant?: StudioVariant;
   storyPlaceholder?: string;
   briefNote?: string;
+  approvedReview?: { lyrics: string; onLoaded: () => void };
   exercise?: ReactNode;
   starter?: ReactNode;
   refill?: StudioRefill;
   children?: ReactNode;
 };
 
-export function LyricStudio({ defaultMode = "rap", compact = false, direct = false, variant = "standard", storyPlaceholder, briefNote, exercise, starter, refill, children }: LyricStudioProps) {
+export function LyricStudio({ defaultMode = "rap", compact = false, direct = false, variant = "standard", storyPlaceholder, briefNote, approvedReview, exercise, starter, refill, children }: LyricStudioProps) {
   const song = variant === "song-structure" || variant === "text-to-rap-song";
   const [beat, setBeat] = useDraftField("beat", "Modern hip-hop");
   const task = useContext(StudioTask);
@@ -294,6 +295,26 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
 
   type SourceDraft = { lyrics: string; result: Result | null; confirmed: string | null };
   const [otherSource, rememberSource] = useDraftField<SourceDraft | null>("otherSource", null);
+  // A handoff is approved before switching tasks. Wait for the destination's
+  // stored draft to load so it cannot overwrite the new text on remount.
+  useEffect(() => {
+    if (!approvedReview || !hydrated || state === "loading") return;
+    if (source === "ai") rememberSource({ lyrics: lyricsText, result, confirmed: confirmedVersionId });
+    setSource("own");
+    setMode(defaultMode);
+    setLyricsText(approvedReview.lyrics);
+    setResult(null);
+    setConfirmedVersionId(null);
+    setState("idle");
+    setMessage("");
+    approvedReview.onLoaded();
+    requestAnimationFrame(() => {
+      const field = document.getElementById("own-lyrics");
+      field?.focus({ preventScroll: true });
+      field?.scrollIntoView({ block: "center" });
+    });
+  }, [approvedReview, hydrated, state, source, lyricsText, result, confirmedVersionId, defaultMode, rememberSource, setSource, setMode, setLyricsText, setResult, setConfirmedVersionId]);
+
   const switchSource = (next: Source) => {
     if (next === source || state === "loading") return;
     rememberSource({ lyrics: lyricsText, result, confirmed: confirmedVersionId });

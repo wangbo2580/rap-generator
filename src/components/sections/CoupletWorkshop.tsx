@@ -2,7 +2,7 @@
 
 import { useDraftField } from "./StudioTask";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useStarter } from "./StudioStarter";
 import { angles, battleKey, families, nextLines, pendingPick, sets, suggestedFamily } from "@/lib/couplets";
 import { trackEvent } from "@/lib/analytics";
@@ -16,6 +16,8 @@ export function CoupletWorkshop({ battle = false }: { battle?: boolean }) {
   const [index, select] = useDraftField("CoupletWorkshop.index", 0);
   const [edits, edit] = useDraftField<Record<string,string>>("CoupletWorkshop.edits", {});
   const [message, tell] = useState("");
+  const endingInput = useRef<HTMLInputElement>(null);
+  const preview = useRef<HTMLParagraphElement>(null);
   const mode = battle ? "punchline" : "next_line";
   const options = battle ? sets[topic].ends : nextLines(opening, family);
   const key = (i: number) => (battle ? topic : family) + "-" + options[i];
@@ -26,12 +28,24 @@ export function CoupletWorkshop({ battle = false }: { battle?: boolean }) {
     select(i); tell("");
     trackEvent("couplet_choice", { mode, variant: String(i+1) });
   }
-  async function copy() {
+  async function copy(single: boolean) {
     try {
-      await navigator.clipboard.writeText(lyrics);
-      tell("Both lines copied.");
-      trackEvent("copy_result_click", { mode });
-    } catch { tell("Select your two lines below and copy them manually."); }
+      await navigator.clipboard.writeText(single ? ending : lyrics);
+      tell(single ? "Ending copied." : "Both lines copied.");
+      trackEvent("copy_result_click", { mode, variant: single ? "ending" : "pair" });
+    } catch {
+      if (single) {
+        endingInput.current?.focus();
+        endingInput.current?.select();
+      } else if (preview.current) {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(preview.current);
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+      tell(single ? "Copy the selected ending manually." : "Copy the selected pair manually.");
+    }
   }
   function send() {
     if (!battle) {
@@ -49,7 +63,7 @@ export function CoupletWorkshop({ battle = false }: { battle?: boolean }) {
 
   return <section className={styles.panel} aria-label={battle ? "Punchline picker" : "Next line picker"} data-clarity-mask="true">
     <h2>{battle ? "One setup, three punchlines" : "Two ways to follow your line"}</h2>
-    <p>{battle ? "Choose a premise or rewrite the setup. Try the same pause before each payoff." : "Paste your last bar. If its last word matches a sound below, we’ll suggest that rhyme family. You can also switch sounds."}</p>
+    <p>{battle ? "Choose a premise or rewrite the setup. Try the same pause before each payoff." : "Paste a bar or try the example. Pick a rhyme, then edit either ending."}</p>
     {battle && <div className={styles.actions}>{sets.map((set, i) =>
       <button key={set.label} aria-pressed={topic === i} onClick={() => {
         if (opening !== sets[topic].setup && !confirm("Replace your setup with this example?")) return;
@@ -76,11 +90,12 @@ export function CoupletWorkshop({ battle = false }: { battle?: boolean }) {
         <strong>{battle ? angles[i] : i===0 ? "A" : "B"}</strong>
         <span>{edits[key(i)] ?? text}</span>
       </button>)}</div>
-    <label>Edit the ending<input maxLength={240} value={ending} onChange={e=>{edit({...edits,[key(index)]:e.target.value});tell("");}}/></label>
-    <p className={styles.pair} aria-live="polite">{valid ? lyrics : "Fill in both lines to continue."}</p>
+    <label>Edit the ending<input ref={endingInput} maxLength={240} value={ending} onChange={e=>{edit({...edits,[key(index)]:e.target.value});tell("");}}/></label>
+    <p className={styles.pair} aria-live="polite" ref={preview}>{valid ? lyrics : "Fill in both lines to continue."}</p>
     <div className={styles.actions}>
       <button className={styles.primary} disabled={!valid} onClick={send}>{battle ? "Take both lines to Battle" : "Edit both lines in the studio"}</button>
-      <button disabled={!valid} onClick={copy}>Copy both lines</button>
+      {!battle && <button disabled={!valid} onClick={() => copy(true)}>Copy just the ending</button>}
+      <button disabled={!valid} onClick={() => copy(false)}>Copy both lines</button>
       <a href="#draft-form">AI draft options</a>
     </div>
     <p role="status">{message || "Free editable examples. No AI draft or credits used."}</p>

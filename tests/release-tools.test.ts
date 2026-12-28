@@ -6,6 +6,7 @@ import { Estimate, creditsPerMp3, estimateRenders } from "../src/app/pricing/Est
 import { CREDIT_COSTS } from "../src/server/audio-provider";
 import { sampleTracks } from "../src/lib/sample-tracks";
 import { Practice } from "../src/app/examples/Practice";
+import { readFileSync } from "node:fs";
 import { ReleaseCheck } from "../src/app/license/ReleaseCheck";
 
 test("one MP3 uses the server rate and shows both remaining balances", () => {
@@ -18,10 +19,13 @@ test("one MP3 uses the server rate and shows both remaining balances", () => {
 test("each audio example has a distinct editable writing exercise", () => {
   const templates = sampleTracks.map(track => {
     const html = renderToStaticMarkup(createElement(Practice, { id: track.id as Parameters<typeof Practice>[0]["id"] }));
-    assert.match(html, /href="\/#studio"/);
+    assert.match(html, /aria-expanded="false">Open the song editor<\/button>/);
+    assert.doesNotMatch(html, /href="\/#studio"/);
     return html.match(/<textarea[^>]*>([^<]+)<\/textarea>/)![1];
   });
   assert.equal(new Set(templates).size, 4);
+  const page = readFileSync(new URL("../src/app/examples/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /<Link\b(?=[^>]*href="\/#studio")(?=[^>]*target="_blank")(?=[^>]*rel="noopener")/);
 });
 
 test("release checklist starts unchecked and points to the policy", () => {

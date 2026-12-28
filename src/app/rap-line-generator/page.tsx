@@ -6,7 +6,8 @@ import Link from "next/link";
 import { PageShell } from "@/components/layout/PageShell";
 import { FAQSection } from "@/components/sections/FAQSection";
 import { LineModeStudio } from "@/components/sections/LineModeStudio";
-import { RelatedTools, ToolPageHero } from "@/components/sections/ToolLanding";
+import { RelatedTools } from "@/components/sections/ToolLanding";
+import styles from "./line.module.css";
 
 export const metadata: Metadata = {
   title: "Rap Line Generator – Verse, Hook, Punchline, Bars, and Next Line",
@@ -18,6 +19,7 @@ const faqs = [
   ["Is the rap line generator free?", "Yes. One complete lyric project per day and 5 verse rewrites per day are available without a payment card, and you can edit or copy the result."],
   ["What can I write on this page?", "Use Verse for 8, 16, or 24 bars, Hook for a repeatable chorus, Punchline for a setup and landing line, Bars for a cue-word run, Next Line to finish a couplet, or Prompt when you need a starter scene."],
   ["Is a rap line the same as a bar?", "People often use the terms interchangeably. This studio treats each displayed lyric line as one bar-sized writing unit."],
+  ["How do I get just the next line?", "Choose Next Line and paste your last bar. A familiar last word such as train can select an end sound for you. Otherwise, choose a sound from the list. A and B give you two editable examples. Change one, try the other, then switch back to compare. Use Copy just the ending to paste one new line under the verse in your notes. Copy both lines includes your setup too."],
   ["Does this generate a full song?", "No. It stays on partial lyrics. Use the homepage studio when you want a complete verse-and-hook draft or a full song plan."],
 ] as const;
 
@@ -46,8 +48,13 @@ export default function Page() {
   return (
     <PageShell>
       <main>
-        <ToolPageHero eyebrow="Verse, hook, punchline, bars, next line · Free" title="Rap Line Generator for Focused Bars" description="Choose Verse, Hook, Punchline, Bars, Next Line, or Prompt. Keep the lines that land and edit the rest before you take anything to a full song." href="#studio" cta="Start writing — free" note="No card required · Private by default" />
-        <div style={{textAlign:"center", margin:"6px auto 16px"}}><a style={{textDecoration:"underline"}} href="#bar-count">Already have a verse? Count my lines</a></div>
+        <header className={styles.intro}>
+          <h1>Rap Line Generator for Focused Bars</h1>
+          <div className={styles.links}>
+            <a href="#studio">Start writing free</a>
+            <a href="#bar-count">Count my lines</a>
+          </div>
+        </header>
         <LineModeStudio />
         <BarCount />
         <section className="task-section">

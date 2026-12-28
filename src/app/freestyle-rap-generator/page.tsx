@@ -101,6 +101,7 @@ Tonight I flip that slip and give ’em all I got.`,
     ["Turn your practice into a verse and hook", "/"],
     ["Try a two-sided rap battle", "/rap-battle-generator"],
     ["Need a verse, hook, or next line?", "/rap-line-generator"],
+    ["Pick four freestyle words by difficulty", "/rap-line-generator#write-prompt"],
     ["Write a stage name for the session", "/rap-name-generator"],
   ],
   faqs: [

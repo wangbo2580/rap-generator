@@ -3,8 +3,10 @@ import Link from "next/link";
 import { PageShell } from "@/components/layout/PageShell";
 import { DissRoastStudio } from "@/components/sections/DissRoastStudio";
 import { FAQSection } from "@/components/sections/FAQSection";
+import { FieldGuide } from "@/components/sections/FieldGuide";
 import { RelatedTools, ToolPageHero } from "@/components/sections/ToolLanding";
 import { boundaryAnswer, lyricsThenAudioAnswer } from "@/lib/plans";
+import { chapters } from "./notes";
 
 export const metadata: Metadata = {
   title: { absolute: "Diss Track Generator | Hear a Sample and Write Your Own" },
@@ -33,7 +35,7 @@ export default function Page() {
           <div><p className="plain-eyebrow">Built for this task</p><h2>A diss track is one joke with a boundary.</h2><p>Use the rap diss track generator to build one joke across two verses. In the birthday example, start with the candles burning down, repeat the late arrival in the hook, then reveal the slice everyone saved. Switch to Short roast when you only need a four-bar tease.</p></div>
           <div className="task-points">
             <article><span>01</span><h3>Name the relationship</h3><p>A friend, a teammate, or a fictional rival. The generator needs to know why the joke is allowed.</p></article>
-            <article><span>02</span><h3>Aim at the habit</h3><p>A missed call, a loud promise, a paused match. The specific habit is the diss. The person's worth is not.</p></article>
+            <article><span>02</span><h3>Aim at the habit</h3><p>A missed call, a loud promise, a paused match. Choose one detail everyone involved is comfortable laughing about.</p></article>
             <article><span>03</span><h3>Set the limit, then the song</h3><p>Threats, doxxing, hate, harassment, and content targeting minors are blocked. The approved lyrics can become a full MP3.</p></article>
           </div>
         </section>
@@ -53,6 +55,7 @@ export default function Page() {
             <div><span>Example of a bounded angle</span><pre>{"[Verse]\nCaptain in the lobby, then the signal gets weak—\nBig speech on Monday, disappearing by the weekend."}</pre></div>
           </div>
         </section>
+        <FieldGuide title="How to write a diss track your friend can laugh at" chapters={chapters} back="#studio" action="Try the four-bar workshop" />
         <FAQSection faqs={faqs} title="About the diss track generator" />
         <section className="tool-paths"><p className="plain-eyebrow">From this page</p><h2>Choose the next rap task</h2><div>
           <Link href="/rap-battle-generator">Rap battle generator</Link>

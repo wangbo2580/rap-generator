@@ -7,6 +7,7 @@ import { LyricStudio } from "./LyricStudio";
 import { PromptMixer } from "./PromptMixer";
 import { VerseWorkshop } from "./StoryBars";
 import type { StudioVariant } from "@/lib/lyrics-brief";
+import styles from "@/app/rap-line-generator/line.module.css";
 
 const modes = [
   { id: "verse", label: "Verse", variant: "rap-verse" as StudioVariant, compact: false, exercise: <VerseWorkshop /> as ReactNode, starter: undefined as ReactNode, note: "Write 8, 16, or 24 bars that move one scene forward." },
@@ -23,16 +24,15 @@ export function LineModeStudio() {
 
   return (
     <StudioTask.Provider value={draft}>
-      <div className="section-heading" style={{ padding: "12px 24px 0" }}>
-        <p className="plain-eyebrow">Partial lyrics</p>
-        <div className="mode-switch task-switch" role="group" aria-label="Choose a line-writing mode">
+      <div className={styles.modes}>
+        <div className={`task-switch ${styles.tabs}`} role="group" aria-label="Choose a line-writing mode">
           {modes.map((item) => (
             <button key={item.id} type="button" className={mode === item.id ? "active" : ""} aria-pressed={mode === item.id} onClick={() => setMode(item.id)}>
               {item.label}
             </button>
           ))}
         </div>
-        <p>{current.note}</p>
+        {current.id !== "next-line" && <p>{current.note}</p>}
       </div>
       <LyricStudio
         key={current.id}

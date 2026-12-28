@@ -12,6 +12,14 @@
 }
 .stage > div:last-child { justify-content: center; }
 .stage label { text-align: left; }
+.offer {
+  margin: 16px 0;
+  border-left: 4px solid #b63d0d;
+  padding: 4px 0 4px 16px;
+  line-height: 1.55;
+}
+.offer small { display: block; margin-top: 10px; }
+.stage strong { overflow-wrap: anywhere; }
 .stage select { padding-block: 6px; }
 .expand { background: transparent; color: inherit; padding: 12px 0; border: 0; text-decoration: underline; }
 .display { display: grid; gap: 8px; margin: 12px auto; }

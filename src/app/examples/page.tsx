@@ -1,4 +1,6 @@
-import { Practice } from "./Practice";
+import { Practice, PracticeSession } from "./Practice";
+import { FieldGuide } from "@/components/sections/FieldGuide";
+import { chapters } from "./notes";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -8,7 +10,7 @@ import { sampleTracks } from "@/lib/sample-tracks";
 
 export const metadata: Metadata = {
   title: "Rap Examples: Four Original Tracks with Lyrics",
-  description: "Hear four original rap examples and edit two-line templates for a hook, a birthday roast, a video opener or a fast flow. Copy your lines into the song editor.",
+  description: "Hear four original rap examples. Try a two-line hook, birthday roast, video opener or fast flow, then bring your own lines into the editor without copying.",
   alternates: { canonical: "/examples" },
 };
 
@@ -33,11 +35,27 @@ const examplesStyles = `
 .examples-practice { margin-top: 16px; line-height: 1.55; }
 .examples-practice summary { cursor: pointer; font-weight: 800; padding: 12px 0; }
 .examples-practice textarea { display: block; width: 100%; margin: 12px 0; padding: 12px; resize: vertical; background: var(--paper); color: var(--navy); border: 1px solid var(--sage); border-radius: 10px; }
-.examples-practice a { display: inline-block; margin-top: 10px; text-decoration: underline; }
+#patterns, .examples-practice, #example-editor { scroll-margin-top: 100px; }
+.examples-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.examples-actions .button { min-height: 46px; padding: 10px 15px; font-size: .92rem; }
+.examples-actions .button-primary { background: #bd400e; }
+.examples-practice [role="status"]:not(:empty) { margin-top: 12px; }
+.examples-choice { margin-top: 14px; padding: 14px; background: var(--paper-soft); border-radius: 12px; }
+.examples-choice a, .examples-choice button, .examples-offer a { display: block; width: fit-content; min-height: 44px; padding: 10px 0; text-decoration: underline; text-underline-offset: 3px; font: inherit; font-weight: 700; color: var(--navy); border: none; background: transparent; }
+#example-editor:not(:empty) { margin-top: 32px; padding: 28px; background: var(--paper-soft); border-radius: 18px; line-height: 1.5; }
+#example-editor > h2, #example-editor > p { max-width: 900px; margin: 0 auto 12px; }
+#example-editor > h2 { font-size: clamp(1.75rem, 4vw, 2.6rem); }
+#example-editor .studio-section { padding: 0; }
+.examples-offer blockquote { margin: 14px 0; padding: 14px; border-left: 3px solid var(--orange); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 12em; overflow-y: auto; background: var(--paper-card); }
 @media (max-width: 700px) {
   .examples-grid { grid-template-columns: 1fr; }
   .examples-card { padding: 22px; }
   .examples-notice { padding: 20px 18px; }
+  #example-editor:not(:empty) { padding: 16px 0; }
+  #example-editor > h2, #example-editor > p, .examples-offer { padding-inline: 12px; }
+  #example-editor .story-form, #example-editor .lyric-result { padding: 14px; }
+  #example-editor fieldset, #example-editor select { min-width: 0; max-width: 100%; }
+  #example-editor .button { padding-inline: 12px; }
 }
 `;
 
@@ -64,41 +82,43 @@ export default function ExamplesPage() {
           <h1>Rap examples</h1>
           <section className="info-intro examples-intro">
             <h2>Listen for one writing choice in each track</h2>
-            <p>Read each of these rap lyrics examples aloud, then press play to hear the original recording. On the second listen, look away and try to finish the line. Which words come back first?</p>
+            <p>Read a pair of lines aloud, then listen for the ending. Try a new version and open it in the editor without leaving this page.</p>
+            <a className="button button-primary" href="#patterns">Choose a pattern</a>
           </section>
         </div>
 
-        <div className="examples-grid">
+        <PracticeSession>
           <section className="examples-card">
-            <h2>Inside jokes: fit three clues into a hook</h2>
-            <p>Count the clues before the dash: the blue mug, the Tuesday slice and the alarm at six. The last clue does double duty. It gives the roommates a familiar detail and sets up the rhyme between <em>six</em> and <em>mix</em>.</p>
+            <h2>Fit three inside jokes into a hook</h2>
+            <p>Count the clues before the dash. There’s a blue mug, a Tuesday slice and an alarm at six. The last clue gives the roommates a familiar detail and sets up the rhyme between <em>six</em> and <em>mix</em>.</p>
             <TrackSample trackId="roommate-mix" />
           </section>
 
           <section className="examples-card">
-            <h2>Birthday roast: turn the tease into a compliment</h2>
+            <h2>Turn a birthday roast into a compliment</h2>
             <p>Stop after <em>Late to the party</em> and it sounds like a complaint. Listen for how <em>worth waiting for</em> changes the meaning. Saving a slice gives the guest a little proof that everyone wanted them there.</p>
             <TrackSample trackId="birthday-roast" />
           </section>
 
           <section className="examples-card">
-            <h2>Short video: lead with an action</h2>
+            <h2>Open a short video with action</h2>
             <p>Take the title, <cite>Make the First Move</cite>, as a cue for your opening shot. Try showing a dance step on <em>Fresh idea</em>, cutting to a new angle on <em>fast beat</em> and holding the shot through <em>right in the groove</em>.</p>
             <TrackSample trackId="first-move" />
           </section>
 
           <section className="examples-card">
-            <h2>Fast flow: hear where the phrase repeats</h2>
+            <h2>Find the repeated phrase in a fast flow</h2>
             <p className="info-content">Tap each time you hear <em>line</em> in <em>line by line</em>. The short word <em>by</em> sits between the two taps. Listen for the same vowel sound coming back in <em>mine</em> at the end. Those familiar sounds give your ear something to follow at 148 BPM. Keep tapping and <Link href="/freestyle-rap-generator">try freestyle practice with four cue words</Link>.</p>
             <TrackSample trackId="line-by-line" />
           </section>
-        </div>
+        </PracticeSession>
 
         <section className="examples-notice">
           <h2>Write a hook from your own details</h2>
           <p>In the homepage lyric studio, name the person, describe the event and add a few details only they would recognize. Generate a draft, then edit the lyrics line by line until the hook sounds like you. Choose Write lyrics to direct the narrator and hook phrase, or Start from my text when the lines are already written.</p>
-          <Link className="button button-primary" href="/#studio">Write my rap</Link>
+          <Link className="button button-primary" href="/#studio" target="_blank" rel="noopener">Write my rap in a new tab ↗</Link>
         </section>
+        <FieldGuide title="How to rewrite a rap example in your own voice" chapters={chapters} back="#patterns" action="Choose a pattern" />
       </main>
     </PageShell>
   );

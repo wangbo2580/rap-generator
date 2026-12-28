@@ -4,11 +4,16 @@ import { useDraftField } from "./StudioTask";
 
 import { useEffect, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
-import { jokes, lifetime, perspectives, readRoast, roast, roastKey, scenes, usable } from "@/lib/story-bars";
+import { jokes, perspectives, readRoast, roast, roastKey, scenes, usable } from "@/lib/story-bars";
 import { useStarter } from "./StudioStarter";
 import styles from "./workshop.module.css";
 
-function DraftActions({ text, mode }: { text: string; mode: "verse" | "roast" }) {
+type DraftActionProps = { text: string } & (
+  { mode: "verse" } | { mode: "roast"; onReview: (text: string) => void }
+);
+
+function DraftActions(props: DraftActionProps) {
+  const { text, mode } = props;
   const start = useStarter();
   const [notice, tell] = useState("");
   const valid = usable(text);
@@ -25,17 +30,7 @@ function DraftActions({ text, mode }: { text: string; mode: "verse" | "roast" })
       if (start({ lyrics: text })) trackEvent("verse_loaded", { mode });
       return;
     }
-    if (start({ lyrics: text })) {
-      trackEvent("roast_loaded", { mode: "diss" });
-      return;
-    }
-    try {
-      const old = readRoast(sessionStorage.getItem(roastKey), Date.now());
-      if (old && old !== text && !confirm("Replace the roast waiting for review in Diss?")) return;
-      sessionStorage.setItem(roastKey, JSON.stringify({ lyrics: text, until: Date.now() + lifetime }));
-      trackEvent("roast_sent", { mode, destination: "diss" });
-      location.assign("/diss-track-generator#studio");
-    } catch { tell("This tab can’t carry your draft. Copy your bars and paste them into Diss."); }
+    props.onReview(text);
   }
   return <>
     <div className={styles.actions}>
@@ -86,7 +81,7 @@ export function VerseWorkshop() {
   </section>;
 }
 
-export function RoastWorkshop() {
+export function RoastWorkshop({ onReview }: { onReview: (text: string) => void }) {
   const [setup, setSetup] = useDraftField("StoryBars.setup", jokes[0].line);
   const [turn, setTurn] = useDraftField("StoryBars.turn", jokes[0].twist);
   const [self, flip] = useDraftField("StoryBars.self", false);
@@ -117,13 +112,13 @@ export function RoastWorkshop() {
     {ready ? <>
       <label>Edit or remove any line<textarea rows={5} maxLength={3500} value={text} onChange={e => edit(e.target.value)}/></label>
       <small>Read it back. Would they laugh too? Keep the lines that land, then continue in the editor on this page.</small>
-      <DraftActions text={text} mode="roast"/>
+      <DraftActions text={text} mode="roast" onReview={onReview}/>
     </> : <p role="status">Add both the joke and the twist to build your draft.</p>}
   </section>;
 }
 
-export function RoastPickup() {
-  const start = useStarter();
+// Honor unexpired drafts from tabs still running the previous cross-page flow.
+export function RoastPickup({ onReview }: { onReview: (lyrics: string) => boolean }) {
   const [incoming, set] = useState("");
   useEffect(() => {
     try {
@@ -151,7 +146,7 @@ export function RoastPickup() {
       try {
         if (readRoast(sessionStorage.getItem(roastKey),Date.now()) !== incoming) {set("");return;}
       } catch {set("");return;}
-      if (start({lyrics:incoming})) {clear();trackEvent("roast_loaded",{mode:"diss"});}
+      if (onReview(incoming)) clear();
     }}>Use roast in Diss editor</button><button onClick={clear}>Discard incoming roast</button></div>
   </section>;
 }
