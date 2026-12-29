@@ -92,23 +92,26 @@ export default function ExamplesPage() {
             <h2>Fit three inside jokes into a hook</h2>
             <p>Count the clues before the dash. There’s a blue mug, a Tuesday slice and an alarm at six. The last clue gives the roommates a familiar detail and sets up the rhyme between <em>six</em> and <em>mix</em>.</p>
             <TrackSample trackId="roommate-mix" />
+            <p className="info-content">Keep the first line and <Link href="/rap-line-generator" target="_blank" rel="noopener">try two different follow-up lines</Link>. Which one makes the last clue land on the beat?</p>
           </section>
 
           <section className="examples-card">
             <h2>Turn a birthday roast into a compliment</h2>
             <p>Stop after <em>Late to the party</em> and it sounds like a complaint. Listen for how <em>worth waiting for</em> changes the meaning. Saving a slice gives the guest a little proof that everyone wanted them there.</p>
             <TrackSample trackId="birthday-roast" />
+            <p className="info-content">For a friend who’s in on the joke, <Link href="/diss-track-generator" target="_blank" rel="noopener">write a four-bar roast</Link> with Short roast. Save the compliment for bar four.</p>
           </section>
 
           <section className="examples-card">
             <h2>Open a short video with action</h2>
             <p>Take the title, <cite>Make the First Move</cite>, as a cue for your opening shot. Try showing a dance step on <em>Fresh idea</em>, cutting to a new angle on <em>fast beat</em> and holding the shot through <em>right in the groove</em>.</p>
             <TrackSample trackId="first-move" />
+            <p className="info-content">Before you film, <Link href="/rap-name-generator" target="_blank" rel="noopener">try a stage name and its intro bars</Link>. Say the name over the first shot and listen for where the next line starts.</p>
           </section>
 
           <section className="examples-card">
             <h2>Find the repeated phrase in a fast flow</h2>
-            <p className="info-content">Tap each time you hear <em>line</em> in <em>line by line</em>. The short word <em>by</em> sits between the two taps. Listen for the same vowel sound coming back in <em>mine</em> at the end. Those familiar sounds give your ear something to follow at 148 BPM. Keep tapping and <Link href="/freestyle-rap-generator">try freestyle practice with four cue words</Link>.</p>
+            <p className="info-content">Tap each time you hear <em>line</em> in <em>line by line</em>. The short word <em>by</em> sits between the two taps. Listen for the same vowel sound coming back in <em>mine</em> at the end. Those familiar sounds give your ear something to follow at 148 BPM. Keep tapping and <Link href="/freestyle-rap-generator" target="_blank" rel="noopener">try freestyle practice with four cue words</Link>.</p>
             <TrackSample trackId="line-by-line" />
           </section>
         </PracticeSession>
