@@ -1,0 +1,41 @@
+.card {
+  background: var(--paper-card);
+  border: 1px solid var(--line);
+  padding: clamp(16px, 3vw, 28px);
+  border-radius: 22px;
+  margin-bottom: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+.heading, .actions, .tones { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.heading { justify-content: space-between; }
+.heading h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.heading a { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.card p, .card [role="status"] { margin: 0; font-size: .94rem; line-height: 1.55; color: var(--navy-soft); }
+.card [role="status"]:empty { display: none; }
+.fields { display: flex; flex-wrap: wrap; gap: 12px; }
+.card label { display: grid; gap: 6px; min-width: 0; font-weight: 750; font-size: .9rem; }
+.fields label { flex: 1 1 145px; }
+.fields label:last-child { flex: 3 1 330px; }
+.card input, .card textarea {
+  width: 100%; min-width: 0; border-radius: 10px; border: 1px solid #9baba8;
+  background: white; color: var(--navy); font-size: 1rem; line-height: 1.55;
+  font-weight: 500; padding: 10px 12px; resize: vertical;
+}
+.tones button, .parts button {
+  background: transparent; border: 1px solid var(--line); border-radius: 24px;
+  color: var(--navy); padding: 8px 18px; min-height: 44px; font-weight: 750;
+}
+.tones [aria-pressed="true"] { background: var(--navy); color: white; }
+.parts { padding: 14px; border-radius: 14px; background: var(--paper-soft); }
+.parts pre { font: inherit; line-height: 1.65; white-space: pre-wrap; }
+.actions button { padding-inline: 16px; color: var(--navy); background: transparent; border-color: var(--line); }
+.actions button:first-child { color: white; background: #b9380b; }
+.actions button:hover { color: white; background: var(--navy); }
+.actions button:disabled { opacity: .55; }
+@media (max-width: 560px) {
+  .actions button { width: 100%; }
+  .card textarea { min-height: 216px; }
+}

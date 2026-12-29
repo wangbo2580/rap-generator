@@ -40,7 +40,7 @@ test("the public sitemap has unique canonical URLs and preserves page-specific d
   assert.equal(days.has("/faq"), false);
   assert.equal(days.has("/bars-generator"), false);
   assert.equal(days.has("/rap-song-generator"), false);
-  assert.equal(days.get("/birthday-rap-generator"), "2026-12-25");
+  assert.equal(days.get("/birthday-rap-generator"), "2026-12-29");
   for (const { url, lastModified } of urls) {
     assert.equal(new URL(url).origin, "https://rapgenerator.tools");
     assert.doesNotMatch(url, /\/(account|billing|share|api|admin)(\/|$)/);

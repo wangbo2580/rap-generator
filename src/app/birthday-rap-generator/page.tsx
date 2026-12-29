@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell } from "@/components/layout/PageShell";
 import { FAQSection } from "@/components/sections/FAQSection";
+import { FieldGuide } from "@/components/sections/FieldGuide";
+import { birthdayGuide } from "./guide";
 import { OccasionStudio } from "@/components/sections/OccasionStudio";
 import { RelatedTools, ToolPageHero } from "@/components/sections/ToolLanding";
 import { boundaryAnswer, lyricsThenAudioAnswer } from "@/lib/plans";
@@ -52,6 +54,7 @@ export default function Page() {
             <div><span>Example of a birthday hook</span><pre>{"[Hook]\nSunday stack, blue spatula, one more year in the room.\n\n[Verse]\nShe deals the cards like the week can wait,\nthen laughs when the playlist gives her away."}</pre></div>
           </div>
         </section>
+        <FieldGuide title="How to write a birthday rap people can perform together" chapters={birthdayGuide} back="#studio" action="Try the four lines" />
         <FAQSection faqs={faqs} title="About the birthday rap generator" />
         <section className="tool-paths"><p className="plain-eyebrow">From this page</p><h2>Choose the next rap task</h2><div>
           <Link href="/">Write a full lyric draft</Link>

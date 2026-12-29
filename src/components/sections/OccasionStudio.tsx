@@ -1,6 +1,7 @@
 "use client";
 
 import { StudioTask, useStudioTask } from "./StudioTask";
+import { OccasionCard } from "./OccasionCard";
 import { LyricStudio } from "./LyricStudio";
 
 const occasions = [
@@ -40,7 +41,7 @@ export function OccasionStudio() {
           ))}
         </div>
       </div>
-      <LyricStudio key={current.id} direct storyPlaceholder={current.placeholder} briefNote={current.briefNote} />
+      <LyricStudio key={current.id} direct exercise={<OccasionCard mode={current.id} />} storyPlaceholder={current.placeholder} briefNote={current.briefNote} />
     </StudioTask.Provider>
   );
 }
