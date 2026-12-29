@@ -2,13 +2,13 @@ import type { MetadataRoute } from "next";
 
 // Date of the latest substantive page edit. Never refresh dates at build time.
 const modified = {
-  "/": "2026-12-27",
-  "/rap-line-generator": "2026-12-28",
+  "/": "2026-12-29",
+  "/rap-line-generator": "2026-12-29",
   "/freestyle-rap-generator": "2026-12-28",
   "/rap-battle-generator": "2026-12-27",
   "/diss-track-generator": "2026-12-28",
   "/birthday-rap-generator": "2026-12-25",
-  "/rap-name-generator": "2026-12-22",
+  "/rap-name-generator": "2026-12-29",
   "/examples": "2026-12-28",
   "/pricing": "2026-12-27",
   "/license": "2026-12-21",

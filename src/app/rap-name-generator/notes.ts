@@ -1,0 +1,56 @@
+export const chapters = [
+  [
+    "Write a brief you could hear",
+    "Think of a moment when another person could pick your voice out of a room. What would they hear first? Maybe your jokes arrive a second late because you wait for the laugh to die down. Maybe you tell long stories but deliver the last word of every line in a whisper. Put a compact version of that description in the sound field. Save the second field for an image someone could draw.",
+    "Try “Warm drums” with “Late shifts” as the theme. A drummer finishing a closing shift might want to sound steady and generous. Another writer might remember a cold walk home after missing the bus. Both can use the same brief to get started. One could favor the musical association of Tempo while the other might latch onto Midnight. Deciding which detail matters gives you a reason to keep or reject a suggestion.",
+    "If you only have a mood, leave the theme empty. Read the personas and see whether a role feels familiar. A storyteller has a reason to remember which chair was broken. A crowd leader wants a short phrase the back row can repeat. Pick a role and try describing yesterday in one line from that viewpoint before generating again.",
+  ],
+  [
+    "What the six cards actually change",
+    "A fresh first run with “Warm drums” and “Late shifts” gives Golden Tempo, Rooftop Signal, Midnight Verse, True Story, Static Chapter and Northside Cipher. Capital letters matter here. The page uses your trimmed inputs and the round number to select pairs from two short word lists. Pressing the button again advances the round. The list is finite, so a word or even an entire set can come back.",
+    "Look at the line beneath each name. The quiet observer and the crowd leader try different ways into a verse. The description includes the traits you supplied. The intro comes from a prepared writing prompt with the candidate inserted. A suggestion can land far from what you had in mind because the word pairing follows a pattern without interpreting your life or judging your music.",
+    "If the names feel too generic, take the strongest word from a card and write a more personal variation in your notes. For example, a bus mechanic might replace a broad time reference with a detail from the depot. Keep a short list before shuffling. Generating another round changes the options in both selectors, while the sentence you wrote in the comparison stays available on this page.",
+  ],
+  [
+    "Change only the name in the first take",
+    "A strong punchline can make almost any name sound convincing. Give the candidates a fair trial by removing that advantage. In Shared intro, leave a single {name} marker and type a line you would actually deliver. The two menus choose different candidates from this round. Start with the first pair and speak the results with the same pause in the same place.",
+    "> Last bus home, Golden Tempo at the window.",
+    "> Last bus home, Rooftop Signal at the window.",
+    "Try each once at talking speed. Then put a small pause after “home” and tap the table when you reach “window.” Notice whether the second half feels crowded. In this example the repeated hard sounds in Rooftop can make the middle feel more percussive. A softer reading of Golden can leave space before Tempo. Your accent, emphasis and pace decide which effect you hear.",
+    "Now reverse the order. Read B first and A second. If your favorite keeps changing with the order, take a break and test them again without looking at their persona cards. A name that feels effortless on the third read might still be awkward for someone introducing you for the first time.",
+  ],
+  [
+    "Test a tag, a handoff and a quiet ending",
+    "Move the marker through three positions. The line below puts the name before a consonant. Listen for the boundary between the last sound of the name and “keeps.” If you lose a sound, slow down and see whether a breath fixes it. You may prefer a little silence after the introduction to make the first word of the verse land cleanly.",
+    "> {name} keeps the keys to the practice room.",
+    "Use the next line as a handoff. Ask a friend to read the beginning while you come in on the name. Do this without showing them where to pause. If the introduction needs careful coaching, consider how it will work in a noisy room. An unexpected stress can be part of the character, as long as you enjoy repeating it.",
+    "> Moving up from the back row, give it up for {name}.",
+    "Finally try ending a line on the name. Say it softly and let the last vowel hang for a moment. Can you close the thought without adding an extra filler word? A name that works as a short call may feel less natural as a final rhyme. Choose the position you expect to use most often.",
+    "> Last thing on the rehearsal tape was {name}.",
+  ],
+  [
+    "Give a duo one clear introduction",
+    "For a rap duo name, decide whether you want one shared identity or two separate stage names. The generator produces one candidate per card. You can try a shared name by writing “Two voices, one late train” as the theme and placing the marker after a plural introduction. Try “We missed the last stop, we’re {name}” in the comparison. Both performers should be able to say the line comfortably.",
+    "Next divide the sentence. Let the first voice deliver the setup and the second finish with the shared name. Trade parts. Notice whether the words still make sense from either side. A detail about a shared rehearsal space can work better here than a story only one person knows. If one partner has to explain every image, the name may belong to a solo project.",
+    "For two individual aliases, copy a favorite from the first round before changing the brief. Build a second list with the other voice in mind. Put both names on one line in a separate note and read them in each order. Listen for a repeated first syllable or endings so similar that an audience might mistake the second introduction for an echo.",
+  ],
+  [
+    "Find out what someone remembers",
+    "Make a small listening test. Say the candidate once in a normal sentence without spelling it. After a short conversation, ask the listener to write down what they remember. Keep their first spelling. It can tell you whether a word boundary disappeared, whether an unusual spelling needs a cue or whether only the second half survived.",
+    "Imagine someone writing “Roof Top Signal” after hearing Rooftop Signal. The sound made it through, but the listener divided the first word. Try writing both forms in your notes and think about which one a host would recognize when reading a lineup. If you keep the joined spelling, a brief pronunciation note could help someone who has only seen the name in print.",
+    "Try a second test with the name in plain text. Hide the artwork, remove decorative symbols and ask someone to read the words without help. Compare that first reading with your own delivery. If you love a particular pronunciation, try writing a short introduction that makes the rhythm clear before reaching for extra punctuation.",
+  ],
+  [
+    "Separate a creative choice from a public identity",
+    "The six cards cannot tell you who else performs under a name. Before printing covers or announcing a release, look for the exact words on the music services where you plan to appear. Try the joined spelling, likely misspellings from the listening test and a search with “rapper” or the name of your scene. Check the actual artist profiles and recent releases behind the results.",
+    "Keep a note with the spelling you checked, where you looked, the date and what you found. A similar name in the same scene deserves a closer look. Ask whether a listener following a recommendation could easily land on someone else’s catalog. If so, test a more distinctive second word before setting up public profiles.",
+    "Handle availability, artist search results and trademark questions are separate checks. This tool has no live directory of artists, usernames or rights. Treat an empty search as a record of that search alone. Keep a backup choice while you check the places that matter to your project. Avoid putting a real address, school or private nickname into a public introduction just to make it distinctive.",
+  ],
+  [
+    "Carry the winning line into a draft",
+    "Use Edit version A or Edit version B to take the shared sentence into the lyric editor. A card’s Edit intro button takes its own two-line example instead. Choose the shared version if you spent time fitting the name into a particular pause. Choose the card if the persona gave you an opening scene you want to develop. Copy name on the card takes only the name.",
+    "If an edit button is unavailable, check the marker first. Keep the braces, use lowercase letters and leave exactly one occurrence. Then check the completed length. A short tag such as “Yo {name}” may fall below the twenty characters needed for the editor. Give it a setting or a second thought. “Sound check at midnight with {name}” leaves space for every option in the list.",
+    "When the editor already contains work, read the replacement prompt carefully. Cancel to keep your existing brief and lines. Save a copy somewhere you control before accepting a replacement, refreshing or leaving. If the browser refuses clipboard access, select the displayed name and copy it manually. The comparison is a working space for this visit.",
+    "Finish with a line that gives the name a job. After “Last bus home, Golden Tempo at the window,” try writing what the narrator hears when the engine stops. Keep the sound going for another two lines without repeating the name. If you can still hear the same character at the end of that small scene, you have a reason to try the name in a longer verse.",
+  ],
+] as const;

@@ -4,6 +4,7 @@ import { useDraftField } from "./StudioTask";
 
 import { useEffect, useRef, useState } from "react";
 import { useStarter } from "./StudioStarter";
+import { splitEnding } from "@/lib/line-edits";
 import { angles, battleKey, families, nextLines, pendingPick, sets, suggestedFamily } from "@/lib/couplets";
 import { trackEvent } from "@/lib/analytics";
 import styles from "./workshop.module.css";
@@ -22,6 +23,9 @@ export function CoupletWorkshop({ battle = false }: { battle?: boolean }) {
   const options = battle ? sets[topic].ends : nextLines(opening, family);
   const key = (i: number) => (battle ? topic : family) + "-" + options[i];
   const ending = edits[key(index)] ?? options[index];
+  const [locks, lock] = useDraftField<Record<string,boolean>>("CoupletWorkshop.locks", {});
+  const parts = splitEnding(ending);
+  const locked = !battle && parts && locks[key(index)];
   const lyrics = opening + "\n" + ending;
   const valid = !!opening.trim() && !!ending.trim();
   function choose(i: number) {
@@ -34,7 +38,14 @@ export function CoupletWorkshop({ battle = false }: { battle?: boolean }) {
       tell(single ? "Ending copied." : "Both lines copied.");
       trackEvent("copy_result_click", { mode, variant: single ? "ending" : "pair" });
     } catch {
-      if (single) {
+      if (single && locked) {
+        const range = document.createRange();
+        const node = preview.current?.firstChild;
+        if (node) {
+          range.setStart(node, opening.length+1); range.setEnd(node, lyrics.length);
+          const s = window.getSelection(); s?.removeAllRanges(); s?.addRange(range);
+        }
+      } else if (single) {
         endingInput.current?.focus();
         endingInput.current?.select();
       } else if (preview.current) {
@@ -90,7 +101,21 @@ export function CoupletWorkshop({ battle = false }: { battle?: boolean }) {
         <strong>{battle ? angles[i] : i===0 ? "A" : "B"}</strong>
         <span>{edits[key(i)] ?? text}</span>
       </button>)}</div>
-    <label>Edit the ending<input ref={endingInput} maxLength={240} value={ending} onChange={e=>{edit({...edits,[key(index)]:e.target.value});tell("");}}/></label>
+    {locked && parts ? <label>Rewrite before “{parts.word}”
+      <input aria-label="Words before locked ending" maxLength={239-parts.word.length-parts.tail.length} value={parts.prefix.replace(/ $/,"")}
+        onChange={e=>{
+          const next=e.target.value;
+          edit({...edits,[key(index)]:(next ? next+" " : "")+parts.word+parts.tail});
+          tell("");
+        }} />
+    </label> : <label>Edit the ending<input ref={endingInput} maxLength={240} value={ending} onChange={e=>{edit({...edits,[key(index)]:e.target.value});tell("");}}/></label>}
+    {!battle && <div className={styles.actions}>
+      <button type="button" aria-pressed={!!locked} disabled={!parts || parts.word.length+parts.tail.length>=239} onClick={()=>{
+        lock({...locks,[key(index)]:!locked});tell("");
+        trackEvent("ending_lock",{mode,variant:locked?"off":"on"});
+      }}>{locked ? "Unlock last word" : "Lock last word"}</button>
+      <small>{locked ? "Only the words before the ending will change." : "Lock this option’s final word and punctuation."}</small>
+    </div>}
     <p className={styles.pair} aria-live="polite" ref={preview}>{valid ? lyrics : "Fill in both lines to continue."}</p>
     <div className={styles.actions}>
       <button className={styles.primary} disabled={!valid} onClick={send}>{battle ? "Take both lines to Battle" : "Edit both lines in the studio"}</button>

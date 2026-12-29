@@ -4,3 +4,7 @@
 .review button {display:inline-block;padding:8px 11px;max-width:100%;text-align:left;margin:4px 5px 4px 0;white-space:normal;overflow-wrap:anywhere;color:var(--navy);border:1px solid var(--sage);border-radius:8px;background:white;cursor:pointer}
 .review button:hover{border-color:var(--orange-dark)}
 .review a {text-decoration:underline;color:var(--navy);font-weight:650}
+
+.review {overflow-wrap:anywhere; min-width:0}
+.review select,.review input {display:block;width:100%;min-width:0;max-width:100%;min-height:44px;background:white;color:var(--navy);border:1px solid var(--sage);border-radius:8px;padding:8px}
+.review button:disabled {opacity:.55;cursor:default}

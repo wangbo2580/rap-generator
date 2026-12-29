@@ -34,6 +34,7 @@ export function LineModeStudio() {
         </div>
         {current.id !== "next-line" && <p>{current.note}</p>}
       </div>
+      {current.id==="bars" && <p style={{textAlign:"center",marginBottom:16}}><a style={{textDecoration:"underline"}} href="#bar-count">Count and loop four lines from my verse ↓</a></p>}
       <LyricStudio
         key={current.id}
         direct

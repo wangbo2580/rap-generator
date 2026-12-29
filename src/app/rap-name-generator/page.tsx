@@ -1,6 +1,8 @@
 import { LyricStudio } from "@/components/sections/LyricStudio";
 import type { Metadata } from "next";
 import { PageShell } from "@/components/layout/PageShell";
+import { FieldGuide } from "@/components/sections/FieldGuide";
+import { chapters } from "./notes";
 import { FAQSection } from "@/components/sections/FAQSection";
 import { RapNameGenerator } from "@/components/sections/RapNameGenerator";
 import { RelatedTools, ToolPageHero } from "@/components/sections/ToolLanding";
@@ -34,6 +36,7 @@ export default function Page() {
       <div className="tool-proof-copy"><p className="plain-eyebrow">From traits to identity</p><h2>Choose the name that already suggests a first line.</h2><p>A usable rapper name is easy to say, distinct enough to search, and connected to a voice you can keep writing from.</p><ul><li>Generate six directions from the same brief.</li><li>Compare a persona, not just spelling.</li><li>Check artist and trademark conflicts before release.</li></ul></div>
       <div className="tool-proof-example"><div><span>Example input</span><p>Quick wordplay, calm confidence, night buses, city lights.</p></div><div><span>How to test a result</span><pre>{`Name: Nightline\nPersona: Calm observer turning the last ride home into sharp, compact bars.\n\nIntro test:\nLast bus, low light, whole map in my sight—`}</pre></div></div>
     </section>
+    <FieldGuide title="How to choose a rapper name you can perform with" chapters={chapters} back="#name-tool" action="Try your own intro" />
     <FAQSection faqs={faqs} title="About the rap name generator" />
     <RelatedTools />
   </main></PageShell>;

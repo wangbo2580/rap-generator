@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, ClipboardText, LockKey, MagicWand, PencilSimpleLine, ShieldCheck, SignIn, SpinnerGap } from "@phosphor-icons/react";
+import { EndingEdit } from "./EndingEdit";
 import { DraftReview } from "./DraftReview";
 import { StudioTask, useDraftField } from "./StudioTask";
 import { useContext, FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
@@ -517,6 +518,7 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
             <textarea id="own-lyrics" className="manual-lyrics" value={lyricsText} onChange={(event) => editLyrics(event.target.value)} placeholder={'[Verse 1]\nWrite your bars here…\n\n[Hook]\nAdd the line people remember…'} maxLength={3500} required />
             <div className="manual-meta"><span>Section tags help the arrangement: [Verse], [Hook], [Bridge], [Outro]</span><b>{lyricsText.length.toLocaleString()} / 3,500</b></div>
             {canReview && !result && <DraftReview text={lyricsText} target="own-lyrics" credits={user?.credits} />}
+          {canReview && !result && state !== "loading" && <EndingEdit text={lyricsText} edit={editLyrics} />}
             <label htmlFor="manual-tone">Sound direction</label><select id="manual-tone" value={tone} onChange={(event) => setTone(event.target.value)}><option value="playful">Playful</option><option value="confident">Confident</option><option value="emotional">Emotional</option><option value="competitive">Competitive</option></select>
           </>}
 
@@ -537,6 +539,7 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
           <div className="result-top"><div><span className="result-kicker">{source === "ai" ? "AI-assisted draft" : "Your lyrics"}</span><h3>Keep the lines that sound like you.</h3></div><button type="button" className="icon-button" onClick={copy}>{copied ? <Check size={21} weight="bold" /> : <ClipboardText size={21} />}<span>{copied ? "Copied" : "Copy"}</span></button></div>
           <textarea id="editable-result" aria-label="Editable lyrics" value={lyricsText} onFocus={() => tool.next("play")} onChange={(event) => editLyrics(event.target.value)} maxLength={3500} />
           {canReview && <DraftReview text={lyricsText} target="editable-result" credits={user?.credits} />}
+          {canReview && state !== "loading" && <EndingEdit text={lyricsText} edit={editLyrics} />}
           <div className="lyric-count"><span>Edits are saved as a new version when you approve.</span><b>{lyricsText.length.toLocaleString()} / 3,500</b></div>
 
           {!confirmedVersionId ? <div className="result-next"><div><strong>Approve the words before the music.</strong><p>Your guest draft stays in this tab through sign-in. The server claims it only from the signed guest cookie.</p></div>

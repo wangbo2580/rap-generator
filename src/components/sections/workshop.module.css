@@ -68,3 +68,8 @@
 .panel .voice { display: grid; gap: 4px; }
 .voice span { white-space: pre-line; }
 .panel small + .actions { margin-top: 16px; }
+
+.loop {padding:0 0 0 2rem;margin:18px 0}
+.loop li {padding:10px 14px;line-height:1.5;white-space:pre-wrap;border-radius:10px}
+.loop li[aria-current] {background:var(--navy);color:white;font-weight:bold}
+.loop li::marker {color:var(--navy)}

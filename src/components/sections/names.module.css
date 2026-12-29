@@ -16,3 +16,15 @@
 .results article div { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
 .results button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 12px; border: 1px solid #b3b9be; border-radius: 10px; background: transparent; color: white; font-weight: 700; }
 .results button:first-child { background: var(--paper); color: var(--navy); }
+
+.tool, .results, .compare, .options > div {min-width:0}
+.results .compare {background:var(--navy);color:white;border-radius:18px;padding:clamp(14px,3vw,26px)}
+.compare h3 {font-size:1.45rem;color:white}
+.compare p {font-weight:400;overflow-wrap:anywhere}
+.compare input,.compare select {color:var(--navy);background:white;width:100%;min-width:0;border:1px solid #b3b9be;border-radius:10px;padding:10px;min-height:46px}
+.options {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.options > div {display:flex;flex-direction:column;padding:14px;border:1px solid #8091a4;border-radius:12px}
+.options label {margin:0 0 10px}
+.options select {margin-top:6px}
+.options p {flex:1}
+.options button:disabled {opacity:.58}
