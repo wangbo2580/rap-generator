@@ -1,5 +1,6 @@
 "use client";
 
+import { arrangeBattle, replyCue } from "@/lib/battle-script";
 import { useDraftField } from "./StudioTask";
 
 import { useState } from "react";
@@ -69,38 +70,112 @@ const turns = [
   "They came back twice? That explains the line,\nThey brought your frozen dinners here to trade for mine.",
 ];
 
+const reverseTurns = [
+  "An empty plate? They took one bite and ran.\nMy queue goes round the block before you heat the pan.",
+  "One pot on the stove and the whole street knows,\nBy the time your timer rings, my empty plate shows.",
+  "A second helping? Look who’s back in line.\nYour chef came down the block to get a taste of mine.",
+  "A queue that long for a dinner this small?\nI had time for a second helping before your first call.",
+];
+
 export function BattleExample() {
   const start = useStarter();
-  const [text, setText] = useState(turns);
+  const [edits, setEdits] = useState<Record<number, string>>({});
   const [two, setTwo] = useState(false);
-  const speakers = ["Microwave Max", "Slow-Cook Sam"];
-  const active = text.slice(0, two ? 4 : 2);
-  const title = (i: number) => "Round " + (i < 2 ? 1 : 2) + " — " + speakers[i % 2];
-  return <section className={styles.panel} aria-label="Kitchen battle">
+  const [names, setNames] = useState(["Microwave Max", "Slow-Cook Sam"]);
+  const [reversed, reverse] = useState(false);
+  const [copied, setCopied] = useState("");
+  const defaults = reversed ? reverseTurns : turns;
+  const text = defaults.map((line, i) => edits[i] ?? line);
+  const { turns: active, ready, validNames, lyrics } = arrangeBattle(names, text, reversed, two);
+  const [first, second] = reversed ? [1, 0] : [0, 1];
+  const edited = active.some(({ slot }) => edits[slot] !== undefined);
+
+  function chooseLength(value: boolean) {
+    setTwo(value);
+    setCopied("");
+  }
+
+  function next(i: number) {
+    if (i === 2) chooseLength(true);
+    requestAnimationFrame(() => {
+      const field = document.getElementById("battle-turn-" + i);
+      field?.focus();
+      field?.scrollIntoView({ block: "center" });
+    });
+    trackEvent("battle_turn_next", { variant: i === 2 ? "continue" : "answer" });
+  }
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(lyrics);
+      setCopied("Copied the script with both names.");
+      trackEvent("copy_result_click", { mode: "battle" });
+    } catch {
+      setCopied("Copy blocked. Select the script below to copy it manually.");
+    }
+  }
+
+  return <section className={styles.panel} aria-label="Kitchen battle" data-clarity-mask="true">
     <div className={styles.row}>
       <h2>Speed vs. flavor</h2>
       <div className={styles.actions}>
-        <button aria-pressed={!two} onClick={() => setTwo(false)}>1 round</button>
-        <button aria-pressed={two} onClick={() => setTwo(true)}>2 rounds</button>
+        <button aria-pressed={!two} onClick={() => chooseLength(false)}>1 round</button>
+        <button aria-pressed={two} onClick={() => chooseLength(true)}>2 rounds</button>
       </div>
     </div>
     <p>Fictional kitchen battle. Edit either turn. Try answering “every bite” with a different piece of evidence.</p>
-    <div className={styles.grid}>{active.map((turn, i) =>
-      <label key={i}>{title(i)}
-        <textarea value={turn} rows={4} maxLength={760} onChange={e => setText(text.map((line, j) => i === j ? e.target.value : line))} />
-      </label>)}</div>
+    <div className={styles.grid}>
+      {["Fast cook", "Slow cook"].map((role, i) => <label key={role}>{role}
+        <input autoComplete="off" value={names[i]} maxLength={36} onChange={e => {
+          setNames(names.map((name, j) => i === j ? e.target.value : name));
+          setCopied("");
+        }} />
+      </label>)}
+    </div>
     <div className={styles.actions}>
-      <button className={styles.primary} disabled={active.some(line => !line.trim())} onClick={() => {
-        if (start({ lyrics: active.map((line, i) => "[" + title(i) + "]\n" + line).join("\n\n") })) {
-          trackEvent("battle_rounds_kept", { variant: two ? "two" : "one", outcome: active.some((line,i) => line !== turns[i]) ? "edited" : "example" });
-        }
+      <button type="button" onClick={() => {
+        reverse(!reversed);
+        setCopied("");
+        trackEvent("battle_opener_swapped", { variant: reversed ? "fast" : "slow" });
+      }}>Swap opener</button>
+      <small>Sample turns change with the opener. Your edits stay with each cook.</small>
+    </div>
+    {!validNames && <p role="alert">Give each cook a different name before keeping the script.</p>}
+    {edited && <p>Read each reply against the new opening. You can rewrite either part below.</p>}
+    {active.map((_, i) => i % 2 === 0 &&
+      <div key={i} className={styles.grid} style={{ marginTop: 18 }}>
+        {[active[i], active[i + 1]].map((part, offset) => {
+          const pos = i + offset;
+          const cue = pos > 0 ? replyCue(active[pos - 1].text) : "";
+          return <div key={part.slot}>
+            <label htmlFor={"battle-turn-" + pos}>{part.title} · {offset ? "Answer" : "Opening"}</label>
+            {cue && <p id={"cue-" + pos}>Answer <q>{cue}</q></p>}
+            <textarea id={"battle-turn-" + pos} aria-describedby={cue ? "cue-" + pos : undefined}
+              value={part.text} rows={4} maxLength={760} onChange={e => {
+                setEdits({ ...edits, [part.slot]: e.target.value });
+                setCopied("");
+              }} />
+            {pos < 3 && <div className={styles.actions}>
+              <button type="button" disabled={!part.text.trim()} onClick={() => next(pos + 1)}>
+                {pos === 1 ? "Continue to round 2" : "Write reply " + (i / 2 + 1)}
+              </button>
+            </div>}
+          </div>;
+        })}
+      </div>)}
+    <div className={styles.actions}>
+      <button className={styles.primary} disabled={!ready} onClick={() => {
+        if (start({ lyrics })) trackEvent("battle_rounds_kept", { variant: two ? "two" : "one", outcome: edited ? "edited" : "example" });
       }}>Keep {two ? "both rounds" : "this round"}</button>
-      <button onClick={() => start({
-        story: "Fictional kitchen rivals debate speed versus flavor. Max cooks in seconds and Sam takes all day.",
-        person: speakers[0], responder: speakers[1], rounds: two ? "two short rounds each" : "one round each",
+      <button disabled={!ready} onClick={copy}>Copy battle script</button>
+      <button disabled={!validNames} onClick={() => start({
+        story: "Fictional kitchen rivals debate speed versus flavor. " + names[0].trim() + " cooks in seconds and " + names[1].trim() + " takes all day.",
+        person: names[first].trim(), responder: names[second].trim(), rounds: two ? "two short rounds each" : "one round each",
         limits: "Only joke about cooking. Leave out identity, appearance and private life.",
       })}>Try these rivals</button>
     </div>
+    {copied && <p role="status">{copied}</p>}
+    {copied.startsWith("Copy blocked") && <pre className={styles.pair}>{lyrics}</pre>}
   </section>;
 }
 

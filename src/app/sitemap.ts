@@ -5,7 +5,7 @@ const modified = {
   "/": "2026-12-29",
   "/rap-line-generator": "2026-12-29",
   "/freestyle-rap-generator": "2026-12-28",
-  "/rap-battle-generator": "2026-12-27",
+  "/rap-battle-generator": "2026-12-31",
   "/diss-track-generator": "2026-12-28",
   "/birthday-rap-generator": "2026-12-29",
   "/rap-name-generator": "2026-12-29",
