@@ -34,7 +34,8 @@ test("the public sitemap has unique canonical URLs and preserves page-specific d
   for (const page of ["/freestyle-rap-generator", "/examples", "/diss-track-generator"]) {
     assert.equal(days.get(page), "2026-12-28");
   }
-  for (const page of ["/", "/rap-line-generator", "/rap-name-generator"]) {
+  assert.equal(days.get("/"), "2027-01-01");
+  for (const page of ["/rap-line-generator", "/rap-name-generator"]) {
     assert.equal(days.get(page), "2026-12-29");
   }
   assert.equal(days.has("/faq"), false);
