@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, ClipboardText, LockKey, MagicWand, PencilSimpleLine, ShieldCheck, SignIn, SpinnerGap } from "@phosphor-icons/react";
+import { LineReview } from "./LineReview";
 import { SongOrder } from "./SongOrder";
 import { EndingEdit } from "./EndingEdit";
 import { DraftReview } from "./DraftReview";
@@ -521,6 +522,7 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
             {canReview && !result && <DraftReview text={lyricsText} target="own-lyrics" credits={user?.credits} />}
           {canReview && !result && state !== "loading" && <EndingEdit text={lyricsText} edit={editLyrics} />}
           {canReview && !result && state !== "loading" && <SongOrder text={lyricsText} edit={editLyrics} />}
+          {canReview && !result && state !== "loading" && <LineReview text={lyricsText} edit={editLyrics} />}
             <label htmlFor="manual-tone">Sound direction</label><select id="manual-tone" value={tone} onChange={(event) => setTone(event.target.value)}><option value="playful">Playful</option><option value="confident">Confident</option><option value="emotional">Emotional</option><option value="competitive">Competitive</option></select>
           </>}
 
@@ -543,6 +545,7 @@ export function LyricStudio({ defaultMode = "rap", compact = false, direct = fal
           {canReview && <DraftReview text={lyricsText} target="editable-result" credits={user?.credits} />}
           {canReview && state !== "loading" && <EndingEdit text={lyricsText} edit={editLyrics} />}
           {canReview && state !== "loading" && <SongOrder text={lyricsText} edit={editLyrics} />}
+          {canReview && state !== "loading" && <LineReview original={result.lyrics} key={result.versionId} text={lyricsText} edit={editLyrics} />}
           <div className="lyric-count"><span>Edits are saved as a new version when you approve.</span><b>{lyricsText.length.toLocaleString()} / 3,500</b></div>
 
           {!confirmedVersionId ? <div className="result-next"><div><strong>Approve the words before the music.</strong><p>Your guest draft stays in this tab through sign-in. The server claims it only from the signed guest cookie.</p></div>
